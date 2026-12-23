@@ -19,13 +19,13 @@
 | Duplicates, latest | 95 of 99 (96.0%); precision 96.8%, recall 90.9%; 1 merged wrongly, 3 missed |
 | Search, top ten results that fit: first run / latest | 189 of 248 (76.2%) / 253 of 289 (87.5%), from 32 searches |
 | Form filling | 21 forms, 151 fields: 103 filled correctly, 48 rightly left blank, 0 wrong, 0 blank though known |
-| Freshness: shown as open but gone at the source | 11 of 2570 openings (0.4%), in 82 feeds |
-| Freshness: at the source but not shown yet | 1 of 2535 |
-| Freshness: from posting to appearing | smartrecruiters 16 minutes in the middle, 49 at the slow end (8 openings); greenhouse 60 minutes in the middle, 60 at the slow end (1 openings) |
-| Refresh runs finished | 4 |
-| Speed on the public site, sentence to results | 399 ms in the middle, 3344 ms at the slow end, 30 searches |
+| Freshness: shown as open but gone at the source | 0 of 2371 openings (0.0%), in 81 feeds |
+| Freshness: at the source but not shown yet | 1 of 2347 |
+| Freshness: from posting to appearing | smartrecruiters 14 minutes in the middle, 48 at the slow end (9 openings); greenhouse 31 minutes in the middle, 57 at the slow end (2 openings) |
+| Refresh runs finished | 7 |
+| Speed on the public site, sentence to results | 451 ms in the middle, 880 ms at the slow end, 30 searches |
 
-Openings on the site at 2026-12-23 15:48 UTC:
+Openings on the site at 2026-12-23 16:33 UTC:
 
 | Where | Internships | Fresher jobs | All openings |
 |---|---|---|---|
@@ -33,10 +33,9 @@ Openings on the site at 2026-12-23 15:48 UTC:
 | smartrecruiters | 5 | 48 | 1834 |
 | greenhouse | 21 | 25 | 1291 |
 | himalayas | 183 | 157 | 1188 |
-| ashby | 2 | 13 | 522 |
-| lever | 14 | 20 | 497 |
+| ashby | 2 | 10 | 518 |
+| lever | 14 | 20 | 484 |
 | remotive | 0 | 0 | 6 |
-| recruitee | 0 | 0 | 3 |
 
 | City | Internships | All openings |
 |---|---|---|
@@ -46,7 +45,7 @@ Openings on the site at 2026-12-23 15:48 UTC:
 | Hyderabad | 0 | 216 |
 | Pune | 0 | 184 |
 | Noida | 5 | 116 |
-| Chennai | 0 | 113 |
+| Chennai | 0 | 114 |
 | New Delhi | 0 | 81 |
 | Coimbatore | 0 | 56 |
 | Ahmedabad | 0 | 52 |

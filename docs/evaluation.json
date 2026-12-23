@@ -194,7 +194,7 @@
   "blank_but_known": 0
  },
  "live": {
-  "measured_at": "2026-12-23T15:48:13+00:00",
+  "measured_at": "2026-12-23T16:33:49+00:00",
   "by_source": [
    {
     "source": "smartrecruiters",
@@ -219,14 +219,14 @@
    },
    {
     "source": "ashby",
-    "openings": 522,
+    "openings": 518,
     "internships": 2,
-    "fresher_jobs": 13,
+    "fresher_jobs": 10,
     "paid_internships": 1
    },
    {
     "source": "lever",
-    "openings": 497,
+    "openings": 484,
     "internships": 14,
     "fresher_jobs": 20,
     "paid_internships": 1
@@ -234,13 +234,6 @@
    {
     "source": "remotive",
     "openings": 6,
-    "internships": 0,
-    "fresher_jobs": 0,
-    "paid_internships": 0
-   },
-   {
-    "source": "recruitee",
-    "openings": 3,
     "internships": 0,
     "fresher_jobs": 0,
     "paid_internships": 0
@@ -279,7 +272,7 @@
    },
    {
     "city": "Chennai",
-    "openings": 113,
+    "openings": 114,
     "internships": 0
    },
    {
@@ -331,15 +324,15 @@
   "delay_until_shown": [
    {
     "source": "smartrecruiters",
-    "new_openings": 8,
-    "minutes_p50": 16,
-    "minutes_p95": 49
+    "new_openings": 9,
+    "minutes_p50": 14,
+    "minutes_p95": 48
    },
    {
     "source": "greenhouse",
-    "new_openings": 1,
-    "minutes_p50": 60,
-    "minutes_p95": 60
+    "new_openings": 2,
+    "minutes_p50": 31,
+    "minutes_p95": 57
    }
   ],
   "refresh_runs": [
@@ -382,50 +375,73 @@
     "added": 1199,
     "changed": 765,
     "closed": 79
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T16:08:10.219313+00:00",
+    "seconds": 294,
+    "feeds_checked": 249,
+    "feeds_failed": 0,
+    "added": 0,
+    "changed": 1138,
+    "closed": 23
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T16:21:32.408162+00:00",
+    "seconds": 19,
+    "feeds_checked": 26,
+    "feeds_failed": 0,
+    "added": 0,
+    "changed": 4,
+    "closed": 0
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T16:23:10.832789+00:00",
+    "seconds": 569,
+    "feeds_checked": 493,
+    "feeds_failed": 0,
+    "added": 3,
+    "changed": 2222,
+    "closed": 6
    }
   ],
   "recheck": {
    "total": {
-    "feeds": 82,
-    "shown": 2570,
-    "wrongly_open": 11,
-    "at_source": 2535,
+    "feeds": 81,
+    "shown": 2371,
+    "wrongly_open": 0,
+    "at_source": 2347,
     "not_shown_yet": 1
    },
    "by_source": {
     "ashby": {
      "feeds": 20,
-     "shown": 136,
-     "wrongly_open": 1,
-     "at_source": 135,
-     "not_shown_yet": 0
-    },
-    "greenhouse": {
-     "feeds": 20,
-     "shown": 344,
+     "shown": 112,
      "wrongly_open": 0,
-     "at_source": 344,
+     "at_source": 112,
      "not_shown_yet": 0
     },
     "lever": {
      "feeds": 20,
-     "shown": 214,
-     "wrongly_open": 7,
-     "at_source": 207,
+     "shown": 284,
+     "wrongly_open": 0,
+     "at_source": 284,
      "not_shown_yet": 0
     },
     "smartrecruiters": {
      "feeds": 20,
-     "shown": 1842,
+     "shown": 1675,
      "wrongly_open": 0,
-     "at_source": 1843,
+     "at_source": 1676,
      "not_shown_yet": 1
     },
-    "recruitee": {
-     "feeds": 1,
-     "shown": 3,
-     "wrongly_open": 3,
-     "at_source": 0,
+    "greenhouse": {
+     "feeds": 20,
+     "shown": 269,
+     "wrongly_open": 0,
+     "at_source": 269,
      "not_shown_yet": 0
     },
     "remotive": {
@@ -449,18 +465,18 @@
  "speed": {
   "address": "https://rolevani.vercel.app",
   "read the sentence": {
-   "p50": 154,
-   "p95": 643,
+   "p50": 199,
+   "p95": 654,
    "count": 30
   },
   "search": {
-   "p50": 228,
-   "p95": 2428,
+   "p50": 230,
+   "p95": 343,
    "count": 30
   },
   "sentence to results": {
-   "p50": 399,
-   "p95": 3344,
+   "p50": 451,
+   "p95": 880,
    "count": 30
   }
  }

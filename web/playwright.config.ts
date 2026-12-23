@@ -9,7 +9,7 @@ const shared = {
   BETTER_AUTH_SECRET: "only-for-browser-tests",
   TOKEN_ENCRYPTION_KEY: "only-for-browser-tests",
   ADMIN_EMAIL: "admin@example.test",
-  GMAIL_TEST_USERS: "",
+  GMAIL_TEST_USERS: "mira@example.test",
 };
 
 export default defineConfig({
@@ -28,7 +28,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `uv run python -m tests.seed_browser_tests && uv run uvicorn main:app --port ${API} --log-level warning`,
+      // Next.js reuses connections. By default the API closes them after 5 seconds, sometimes just as one is reused.
+      command: `uv run python -m tests.seed_browser_tests && uv run uvicorn main:app --port ${API} --log-level warning --timeout-keep-alive 120`,
       cwd: "../api",
       url: `http://127.0.0.1:${API}/api/py/health`,
       env: {
