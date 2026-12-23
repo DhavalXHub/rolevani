@@ -20,7 +20,7 @@ INDIA = re.compile(
     re.IGNORECASE,
 )
 REMOTE = re.compile(r"\bremote\b", re.IGNORECASE)
-CONNECTIONS_PER_HOST = {"recruitee": 2}
+CONNECTIONS_PER_HOST = {"recruitee": 2, "workable": 3}
 DEFAULT_CONNECTIONS = 8
 MAX_ATTEMPTS = 4
 GONE = {"missing", "no openings in India or remote"}
@@ -43,6 +43,11 @@ def smartrecruiters(data):
     return ["India"] * data["totalFound"]
 
 
+def workable(data):
+    return [f"{job.get('city', '')} {job.get('country', '')} {'remote' if job.get('telecommuting') else ''}"
+            for job in data["jobs"]]
+
+
 def recruitee(data):
     return [f"{job.get('location', '')} {'remote' if job.get('remote') else ''}" for job in data["offers"]]
 
@@ -52,6 +57,7 @@ SOURCES = {
     "lever": ("https://api.lever.co/v0/postings/{}?mode=json", lever),
     "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{}", ashby),
     "smartrecruiters": ("https://api.smartrecruiters.com/v1/companies/{}/postings?country=in&limit=1", smartrecruiters),
+    "workable": ("https://apply.workable.com/api/v1/widget/accounts/{}", workable),
     "recruitee": ("https://{}.recruitee.com/api/offers/", recruitee),
 }
 

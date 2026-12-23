@@ -1,0 +1,54 @@
+"""The search filters: one strict schema shared by the parser, the API and the database query."""
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .classify import topics
+from .places import city_index
+
+Sort = Literal["newest", "oldest", "match", "pay", "nearest"]
+
+
+class Filters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["internship", "job"] | None = None
+    level: Literal["fresher", "experienced"] | None = None
+    topic: str | None = None
+    words: str = Field("", max_length=120)
+    skills: list[str] = Field(default_factory=list, max_length=8)
+    company: str = Field("", max_length=80)
+    paid: bool = False
+    min_pay: int | None = Field(None, ge=0, le=10_000_000)
+    city: str | None = None
+    km: int = Field(50, ge=5, le=500)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
+    workplace: Literal["remote", "hybrid", "office"] | None = None
+    max_months: int | None = Field(None, ge=1, le=24)
+    posted_within_days: int | None = Field(None, ge=1, le=365)
+    sort: Sort = "newest"
+
+    @field_validator("topic")
+    @classmethod
+    def known_topic(cls, value):
+        if value is not None and value not in topics():
+            raise ValueError("unknown topic")
+        return value
+
+    @field_validator("city")
+    @classmethod
+    def known_city(cls, value):
+        if value is None:
+            return None
+        city = city_index().get(value.strip().lower())
+        if city is None:
+            raise ValueError("unknown city")
+        return city.name
+
+    @field_validator("skills")
+    @classmethod
+    def short_skills(cls, value):
+        if any(not 1 <= len(skill) <= 40 for skill in value):
+            raise ValueError("skills must be 1 to 40 characters")
+        return value

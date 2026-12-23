@@ -1,0 +1,169 @@
+import pytest
+
+from rolevani.classify import (
+    read_apply_email,
+    read_duration_months,
+    read_level,
+    read_topics,
+    read_warnings,
+)
+from rolevani.pay import read_pay
+from rolevani.places import city_index, distance_km, find_cities, read_location, read_workplace
+from rolevani.text import plain_text
+
+
+def names(cities):
+    return [city.name for city in cities]
+
+
+def test_plain_text_reads_escaped_html_and_drops_scripts():
+    source = "&lt;p&gt;Hello&amp;nbsp;there&lt;/p&gt;&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;/ul&gt;&lt;script&gt;bad()&lt;/script&gt;"
+    assert plain_text(source) == "Hello there\n\n- One"
+
+
+def test_plain_text_removes_hidden_characters():
+    assert plain_text("a\u200bb\u202ec") == "abc"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Bengaluru, KA, India", ["Bengaluru"]),
+    ("Bangalore (EcoWorld)", ["Bengaluru"]),
+    ("bangalore, , India", ["Bengaluru"]),
+    ("India - Hyderabad", ["Hyderabad"]),
+    ("Gurugram / Noida, Uttar Pradesh", ["Gurugram", "Noida"]),
+    ("Greater Noida", ["Greater Noida"]),
+    ("Indianapolis, Indiana", []),
+])
+def test_find_cities(text, expected):
+    assert names(find_cities(text)) == expected
+
+
+def test_ahmedabad_at_50_km_includes_gandhinagar_but_not_surat():
+    index = city_index()
+    here = index["ahmedabad"]
+
+    def far(name):
+        return distance_km(here.lat, here.lon, index[name].lat, index[name].lon)
+
+    assert index["gandhinagar"].state == "Gujarat"
+    assert far("gandhinagar") < 50 < far("surat")
+
+
+@pytest.mark.parametrize("texts, country, remote, in_india, open_remote", [
+    (["Bengaluru"], "", False, True, False),
+    (["Remote - India"], "", False, True, False),
+    (["Remote"], "", True, False, True),
+    (["Remote - US"], "", True, False, False),
+    (["Remote, Poland"], "", True, False, False),
+    (["Worldwide"], "", True, False, True),
+    (["London, United Kingdom"], "", False, False, False),
+    (["Salem, Oregon"], "US", False, False, False),
+    (["Noida, Uttar Pradesh"], "IN", False, True, False),
+])
+def test_read_location(texts, country, remote, in_india, open_remote):
+    location = read_location(texts, country, remote)
+    assert (location.in_india, location.open_remote) == (in_india, open_remote)
+
+
+@pytest.mark.parametrize("declared, texts, expected", [
+    ("OnSite", ["Pune"], "office"),
+    ("hybrid", ["Pune"], "hybrid"),
+    ("", ["Remote - India"], "remote"),
+    (None, ["Pune"], None),
+])
+def test_read_workplace(declared, texts, expected):
+    assert read_workplace(declared, texts) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Stipend: ₹15,000 per month", ("paid", 15000, 15000, "month")),
+    ("Stipend of Rs. 10,000 - 15,000/month.", ("paid", 10000, 15000, "month")),
+    ("Stipend: 20k INR per month", ("paid", 20000, 20000, "month")),
+    ("CTC: 3-5 LPA", ("paid", 300000, 500000, "year")),
+    ("Salary: ₹6 lakhs per annum", ("paid", 600000, 600000, "year")),
+    ("Salary ₹25,000/- per month", ("paid", 25000, 25000, "month")),
+    ("This is a paid internship.", ("paid", None, None, None)),
+    ("This is an unpaid internship.", ("unpaid", None, None, None)),
+    ("With loan offerings ranging from ₹50,000 to ₹5 Lakh, we enable instant personal loans.", ("unstated", None, None, None)),
+    ("Sustain an average ticket size of at least ₹15,000 within the salaried segment.", ("unstated", None, None, None)),
+    ("Accident & Life: 2x Annual Base Pay (minimum INR 10L, maximum INR 50L).", ("unstated", None, None, None)),
+    ("We offer a competitive salary and benefits.", ("unstated", None, None, None)),
+    ("You will be paid attention to. 5 years of experience.", ("unstated", None, None, None)),
+    ("Compensation team of 12 people per year.", ("unstated", None, None, None)),
+])
+def test_read_pay(text, expected):
+    pay = read_pay(text)
+    assert (pay.status, pay.minimum, pay.maximum, pay.period) == expected
+
+
+def test_pay_field_of_a_feed():
+    assert read_pay("", "5000000 - 15000000 INR per-year-salary").maximum == 15_000_000
+    assert read_pay("", "₹49L – ₹61L per year").minimum == 4_900_000
+    assert read_pay("", "20000 - 25000 INR per month").maximum == 25_000
+
+
+def test_foreign_pay_is_kept_as_text_and_not_converted():
+    pay = read_pay("", declared="$120K – $150K")
+    assert (pay.status, pay.minimum, pay.quote) == ("paid", None, "$120K – $150K")
+
+
+@pytest.mark.parametrize("title, text, kind, expected", [
+    ("Product Management Intern", "", "", "internship"),
+    ("Internal Audit Manager", "", "", "experienced"),
+    ("Internship Program Manager", "", "", "experienced"),
+    ("Data Analyst", "", "Intern", "internship"),
+    ("Senior Business Analyst", "", "Intern", "experienced"),
+    ("Trainee - Finance", "", "", "fresher"),
+    ("Senior Graduate Recruiter", "", "", "experienced"),
+    ("Software Engineer II", "", "", "experienced"),
+    ("Software Engineer", "You have 3+ years of experience in Go.", "", "experienced"),
+    ("Software Engineer", "0-1 years of experience.", "", "fresher"),
+    ("Software Engineer", "Our company has served customers for 20 years.", "", None),
+])
+def test_read_level(title, text, kind, expected):
+    assert read_level(title, text, kind) == expected
+
+
+def test_ai_topic_covers_related_roles_but_not_letters_inside_words():
+    assert "ai" in read_topics("Machine Learning Intern")
+    assert "ai" in read_topics("NLP Engineer")
+    assert "ai" not in read_topics("Email Marketing Associate")
+    assert "ai" not in read_topics("Retail Manager")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("This is a 6-month internship.", 6),
+    ("Duration: 3 to 6 months", 6),
+    ("Internship period: 8 weeks", 1.8),
+    ("You need 6 months of experience as an intern.", None),
+    ("We grew 3x in 6 months.", None),
+])
+def test_read_duration(text, expected):
+    assert read_duration_months(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Send your resume to jobs@acme.in with the subject Intern.", "jobs@acme.in"),
+    ("To apply, write to Careers@acme.in", "careers@acme.in"),
+    ("If you need an accommodation to apply, email help@acme.in with your application.", None),
+    ("Agencies should not send resumes to jobs@acme.in", None),
+    ("Our founder is reachable at ceo@acme.in", None),
+])
+def test_read_apply_email(text, expected):
+    assert read_apply_email(text) == expected
+
+
+@pytest.mark.parametrize("text, email, codes", [
+    ("Pay a registration fee of Rs 500 to confirm.", None, ["fee"]),
+    ("Contact on WhatsApp 9876543210 for details.", None, ["chat_only"]),
+    ("Share your Aadhaar and bank details with HR.", None, ["documents"]),
+    ("Send your CV.", "acmehiring@gmail.com", ["free_email"]),
+    ("Maintain trackers for lease expiries, security deposits and lock-in periods.", None, []),
+    ("Model processing fee yields and collection costs.", None, []),
+    ("Define data exchange requirements, and telegram/message structures.", None, []),
+    ("We never ask candidates for a registration fee.", None, []),
+    ("You will build our WhatsApp integration.", None, []),
+    ("Work with a kind team on search.", "jobs@acme.in", []),
+])
+def test_read_warnings(text, email, codes):
+    assert [warning["code"] for warning in read_warnings(text, email)] == codes

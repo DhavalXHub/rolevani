@@ -1027,6 +1027,12 @@
  },
  {
   "source": "lever",
+  "slug": "paytm",
+  "india": 182,
+  "remote": 0
+ },
+ {
+  "source": "lever",
   "slug": "people-ai",
   "india": 0,
   "remote": 4
@@ -1077,6 +1083,12 @@
   "source": "lever",
   "slug": "zeta",
   "india": 24,
+  "remote": 3
+ },
+ {
+  "source": "recruitee",
+  "slug": "make",
+  "india": 0,
   "remote": 3
  },
  {

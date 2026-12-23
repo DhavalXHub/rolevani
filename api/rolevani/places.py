@@ -1,0 +1,117 @@
+"""Find Indian cities and remote work in location text."""
+import json
+import math
+import re
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+INDIA = re.compile(r"\b(india|ind|bharat)\b", re.IGNORECASE)
+REMOTE = re.compile(r"\b(remote|work from home|wfh|anywhere|distributed|home[- ]based)\b", re.IGNORECASE)
+HYBRID = re.compile(r"\bhybrid\b", re.IGNORECASE)
+OPEN_REGIONS = {"", "all countries", "global", "globally", "worldwide", "international", "apac", "asia", "asia pacific"}
+FILLER = re.compile(
+    r"\b(remote|work from home|wfh|anywhere|distributed|home[- ]based|hybrid|fully|first|friendly|position|job|"
+    r"role|office|in the world|or|and|the|region|based|only)\b",
+    re.IGNORECASE,
+)
+EARTH_RADIUS_KM = 6371
+
+
+@dataclass(frozen=True)
+class City:
+    name: str
+    state: str
+    lat: float
+    lon: float
+    population: int
+
+
+@cache
+def city_index():
+    """Map each lower-case name and alias to its largest city, plus "name, state" for repeated names."""
+    index = {}
+    for row in json.loads((Path(__file__).parent / "data" / "cities.json").read_text(encoding="utf-8")):
+        city = City(row["name"], row["state"], row["lat"], row["lon"], row["population"])
+        for name in [row["name"].lower(), *row.get("aliases", [])]:
+            index.setdefault(name, city)
+        index[f"{row['name']}, {row['state']}".lower()] = city
+    return index
+
+
+@cache
+def _city_pattern():
+    names = sorted(city_index(), key=len, reverse=True)
+    return re.compile(r"(?<![a-z])(" + "|".join(map(re.escape, names)) + r")(?![a-z])")
+
+
+def find_cities(text):
+    found = []
+    for match in _city_pattern().finditer(re.sub(r"\s+,", ",", text.lower())):
+        city = city_index()[match.group(1)]
+        if city not in found:
+            found.append(city)
+    return found
+
+
+def distance_km(lat1, lon1, lat2, lon2):
+    lat1, lon1, lat2, lon2 = map(math.radians, (lat1, lon1, lat2, lon2))
+    half = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(half))
+
+
+@dataclass(frozen=True)
+class Location:
+    cities: tuple
+    in_india: bool
+    open_remote: bool
+
+    @property
+    def suits_india(self):
+        return self.in_india or self.open_remote
+
+
+def read_location(texts, country="", remote=False):
+    """Decide whether someone in India could take the job.
+
+    A remote job tied to another country does not count. One that names no country does, and stays
+    marked as open_remote so that the page can say the country was not stated.
+    """
+    cities, in_india, open_remote = [], country.upper() in {"IN", "INDIA", "IND"}, False
+    for text in texts:
+        names_india = bool(INDIA.search(text)) or in_india
+        # Some Indian city names also exist abroad, so other text must not name a different country.
+        found = find_cities(text) if names_india or not country else []
+        found = [city for city in found if names_india or _only_places(text, city)]
+        cities += [city for city in found if city not in cities]
+        in_india = in_india or names_india or bool(found)
+        if REMOTE.search(text) or remote:
+            rest = re.sub(r"[^a-z ]+", " ", FILLER.sub(" ", text.lower()))
+            open_remote = open_remote or " ".join(rest.split()) in OPEN_REGIONS
+    return Location(tuple(cities), in_india, open_remote and not in_india)
+
+
+INDIAN_STATE = re.compile(
+    r"\b(andhra pradesh|assam|bihar|chhattisgarh|delhi|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|"
+    r"kerala|madhya pradesh|maharashtra|odisha|punjab|rajasthan|tamil nadu|telangana|uttar pradesh|uttarakhand|"
+    r"west bengal|ka|mh|ts|tn|gj|hr|up|dl|wb|kl)\b"
+)
+LARGE_CITY = 250_000
+
+
+def _only_places(text, city):
+    """Without the word India, trust a city only when it is large or its state is named."""
+    return city.population >= LARGE_CITY or bool(INDIAN_STATE.search(text.lower()))
+
+
+def read_workplace(declared, texts):
+    """Return remote, hybrid, office or None when the listing does not say."""
+    declared = re.sub(r"[^a-z]", "", (declared or "").lower())
+    if declared in {"remote", "hybrid"}:
+        return declared
+    joined = " ".join(texts)
+    if HYBRID.search(joined):
+        return "hybrid"
+    if REMOTE.search(joined):
+        return "remote"
+    return "office" if declared in {"onsite", "office"} else None
