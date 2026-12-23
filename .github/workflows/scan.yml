@@ -90,7 +90,7 @@ jobs:
           PY
           grep -ciE "traceback|error" "$RUNNER_TEMP/api.log" || true
           tail -n 20 "$RUNNER_TEMP/api.log"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: zap-local
@@ -106,7 +106,7 @@ jobs:
         run: |
           mkdir -p zap && chmod 777 zap
           docker run --rm -v "$PWD/zap:/zap/wrk" "$ZAP" zap-baseline.py -t https://rolevani.vercel.app -m 2 -J live.json -r live.html || echo "ZAP ended with $?"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: zap-live
