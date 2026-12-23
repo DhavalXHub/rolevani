@@ -151,3 +151,7 @@
   margin-bottom: 8px;
   font-weight: 600;
 }
+
+.points {
+  white-space: nowrap;
+}

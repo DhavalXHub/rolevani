@@ -32,6 +32,7 @@
 }
 
 .box input::placeholder {
+  text-overflow: ellipsis;
   color: var(--color-text-secondary);
   opacity: 1;
 }
@@ -123,5 +124,11 @@
 
   .box > :last-child {
     flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .box input::placeholder {
+    font-size: 14.5px;
   }
 }

@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import AxeBuilder from "@axe-core/playwright";
 import { signInAs } from "./signIn";
 import { expect, type Page, test } from "./visitor";
 
@@ -141,3 +142,18 @@ test("deleting the account removes everything and signs out", async ({ page }) =
   await page.waitForURL("**/");
   expect((await page.request.get("/api/py/profile")).status()).toBe(401);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`account pages have no accessibility faults (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAs(page, "Admin", `admin@example.test`);
+    await confirmProfile(page);
+    await save(page, colorScheme === "light" ? "Mumbai" : "Pune");
+    for (const path of ["/interested", "/apply", "/tracker", "/profile", "/admin"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [path, id, nodes[0]?.html.slice(0, 200)])).toEqual([]);
+    }
+  });
+}

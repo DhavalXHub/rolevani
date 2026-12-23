@@ -6,6 +6,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { ChevronDown, LocateFixed, X } from "lucide-react";
 import { type CSSProperties, useEffect, useId, useState } from "react";
 import { api } from "@/lib/api";
+import { formatMonth } from "@/lib/format";
 import { type Filters, NO_FILTERS } from "@/lib/types";
 import styles from "./FilterBar.module.css";
 
@@ -43,6 +44,20 @@ const DURATIONS: Option[] = [
   { value: "6", label: "Up to 6 months" },
 ];
 const DISTANCES = [10, 25, 50, 100, 200];
+
+function nextMonths(): Option[] {
+  const today = new Date();
+  return Array.from({ length: 8 }, (_, index) => {
+    const month = new Date(Date.UTC(today.getFullYear(), today.getMonth() + index, 15));
+    const value = month.toISOString().slice(0, 7);
+    return { value, label: `Starts ${formatMonth(value)}` };
+  });
+}
+
+function graduationYears(): Option[] {
+  const first = new Date().getFullYear();
+  return [0, 1, 2, 3, 4].map((add) => ({ value: String(first + add), label: `Finishing in ${first + add}` }));
+}
 
 function withCurrent(options: Option[], value: string | null, label: string) {
   return value && !options.some((option) => option.value === value)
@@ -206,9 +221,13 @@ type Props = {
 };
 
 export function FilterBar({ filters, topics, settled, onChange, onClear }: Props) {
-  const hidden = [filters.workplace, filters.level, filters.max_months].filter(
-    (value) => value !== null,
-  ).length;
+  const hidden = [
+    filters.workplace,
+    filters.level,
+    filters.max_months,
+    filters.start_month,
+    filters.graduation_year,
+  ].filter((value) => value !== null).length;
   const [showMore, setShowMore] = useState(false);
   const isOpen = showMore || hidden > 0;
   const pay = filters.min_pay !== null ? String(filters.min_pay) : filters.paid ? "paid" : null;
@@ -280,6 +299,28 @@ export function FilterBar({ filters, topics, settled, onChange, onClear }: Props
             )}
             value={filters.max_months?.toString() ?? null}
             onChange={(value) => onChange({ max_months: value ? Number(value) : null })}
+          />
+          <Choice
+            label="Starts"
+            order={8}
+            options={withCurrent(
+              nextMonths(),
+              filters.start_month,
+              `Starts ${formatMonth(filters.start_month)}`,
+            )}
+            value={filters.start_month}
+            onChange={(value) => onChange({ start_month: value })}
+          />
+          <Choice
+            label="Finishing college"
+            order={9}
+            options={withCurrent(
+              graduationYears(),
+              filters.graduation_year?.toString() ?? null,
+              `Finishing in ${filters.graduation_year}`,
+            )}
+            value={filters.graduation_year?.toString() ?? null}
+            onChange={(value) => onChange({ graduation_year: value ? Number(value) : null })}
           />
         </>
       )}

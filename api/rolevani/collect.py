@@ -40,7 +40,7 @@ LIVE_SECONDS = 12
 COLUMNS = (
     "external_id", "company", "title", "description", "listing_url", "apply_url", "apply_email", "level", "topics",
     "location_text", "cities", "in_india", "workplace", "pay_status", "pay_min", "pay_max", "pay_period",
-    "pay_quote", "duration_months", "warnings", "posted_at", "deadline_at", "expires_at", "content_hash", "feed_id",
+    "pay_quote", "duration_months", "start_at", "graduation_years", "warnings", "posted_at", "deadline_at", "expires_at", "content_hash", "feed_id",
 )
 SAVE = f"""
     INSERT INTO listings ({", ".join(COLUMNS)}) VALUES ({", ".join(f"%({name})s" for name in COLUMNS)})

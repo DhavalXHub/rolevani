@@ -13,8 +13,8 @@ const OPEN = new Set(["interested", "prepared"]);
 
 export function ApplyView() {
   const { me } = useMe();
-  const { data, setData, error } = useLoad(getApplications, me?.signed_in);
-  const { data: profile } = useLoad(getProfile, me?.signed_in);
+  const { data, setData, error } = useLoad(getApplications, me?.signed_in === true);
+  const { data: profile } = useLoad(getProfile, me?.signed_in === true);
   const [openId, setOpenId] = useState<number | null>(null);
 
   useEffect(() => {

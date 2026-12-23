@@ -11,7 +11,7 @@ import styles from "./DetailPanel.module.css";
 export function MatchReasons({ listingId }: { listingId: number }) {
   const { me } = useMe();
   const load = useCallback(() => getMatches([listingId]), [listingId]);
-  const { data } = useLoad(load, me?.signed_in);
+  const { data } = useLoad(load, me?.signed_in === true);
   if (!data) return null;
   const match = data[listingId];
   if (!match) {
@@ -33,7 +33,7 @@ export function MatchReasons({ listingId }: { listingId: number }) {
         {match.parts.map((part) => (
           <li key={part.name}>
             <span>{part.reason}</span>
-            <span>
+            <span className={styles.points}>
               {part.points} of {part.of}
             </span>
           </li>

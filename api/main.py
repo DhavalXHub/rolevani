@@ -183,10 +183,16 @@ def list_listings(
 
 
 @app.get("/api/py/listings/new")
-def count_new(filters: SearchFilters, after: Annotated[int, Query(ge=1)]):
+def look_for_changes(
+    filters: SearchFilters,
+    after: Annotated[int, Query(ge=1)],
+    shown: Annotated[str, Query(max_length=1500, pattern=r"^(\d{1,12}(,\d{1,12}){0,99})?$")] = "",
+):
+    """Tell an open results page how many openings are new, and which of those it shows have closed."""
     with connect() as connection:
         total = search.count(connection, filters, after=after)
-    return JSONResponse({"total": total}, headers={"Cache-Control": SHARED_CACHE})
+        closed = search.closed_among(connection, [int(number) for number in shown.split(",") if number])
+    return JSONResponse({"total": total, "closed": closed}, headers={"Cache-Control": SHARED_CACHE})
 
 
 @app.get("/api/py/listings/{listing_id}")

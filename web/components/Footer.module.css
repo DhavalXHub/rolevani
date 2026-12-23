@@ -18,6 +18,11 @@
   gap: 0 20px;
 }
 
+.footer p {
+  color: inherit;
+  font-size: inherit;
+}
+
 .footer a {
   color: inherit;
   text-underline-offset: 3px;

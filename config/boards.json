@@ -3,13 +3,15 @@
   "source": "ashby",
   "slug": "abacum",
   "india": 0,
-  "remote": 17
+  "remote": 17,
+  "company": "Abacum"
  },
  {
   "source": "ashby",
   "slug": "abundant",
   "india": 1,
-  "remote": 0
+  "remote": 0,
+  "company": "Abundant"
  },
  {
   "source": "ashby",
@@ -33,7 +35,8 @@
   "source": "ashby",
   "slug": "agave",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Agave"
  },
  {
   "source": "ashby",
@@ -45,13 +48,15 @@
   "source": "ashby",
   "slug": "aios",
   "india": 0,
-  "remote": 19
+  "remote": 19,
+  "company": "AIOS"
  },
  {
   "source": "ashby",
   "slug": "aiprise",
   "india": 8,
-  "remote": 4
+  "remote": 4,
+  "company": "AiPrise"
  },
  {
   "source": "ashby",
@@ -63,7 +68,8 @@
   "source": "ashby",
   "slug": "alchemy",
   "india": 0,
-  "remote": 14
+  "remote": 14,
+  "company": "Alchemy"
  },
  {
   "source": "ashby",
@@ -75,7 +81,8 @@
   "source": "ashby",
   "slug": "aligned",
   "india": 0,
-  "remote": 3
+  "remote": 3,
+  "company": "Aligned"
  },
  {
   "source": "ashby",
@@ -87,7 +94,8 @@
   "source": "ashby",
   "slug": "anima",
   "india": 0,
-  "remote": 6
+  "remote": 6,
+  "company": "Anima"
  },
  {
   "source": "ashby",
@@ -99,7 +107,8 @@
   "source": "ashby",
   "slug": "apollo",
   "india": 4,
-  "remote": 24
+  "remote": 24,
+  "company": "Apollo"
  },
  {
   "source": "ashby",
@@ -135,7 +144,8 @@
   "source": "ashby",
   "slug": "astro-mechanica",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Astro Mechanica"
  },
  {
   "source": "ashby",
@@ -147,7 +157,8 @@
   "source": "ashby",
   "slug": "atlan",
   "india": 5,
-  "remote": 1
+  "remote": 1,
+  "company": "Atlan"
  },
  {
   "source": "ashby",
@@ -159,7 +170,8 @@
   "source": "ashby",
   "slug": "atob",
   "india": 0,
-  "remote": 5
+  "remote": 5,
+  "company": "AtoB"
  },
  {
   "source": "ashby",
@@ -183,7 +195,8 @@
   "source": "ashby",
   "slug": "avoca",
   "india": 1,
-  "remote": 1
+  "remote": 1,
+  "company": "Avoca"
  },
  {
   "source": "ashby",
@@ -219,7 +232,8 @@
   "source": "ashby",
   "slug": "bolna",
   "india": 11,
-  "remote": 0
+  "remote": 0,
+  "company": "Bolna"
  },
  {
   "source": "ashby",
@@ -237,7 +251,8 @@
   "source": "ashby",
   "slug": "bree",
   "india": 0,
-  "remote": 11
+  "remote": 11,
+  "company": "Bree"
  },
  {
   "source": "ashby",
@@ -261,13 +276,15 @@
   "source": "ashby",
   "slug": "bureau",
   "india": 16,
-  "remote": 1
+  "remote": 1,
+  "company": "Bureau"
  },
  {
   "source": "ashby",
   "slug": "camber",
   "india": 0,
-  "remote": 3
+  "remote": 3,
+  "company": "Camber"
  },
  {
   "source": "ashby",
@@ -279,13 +296,15 @@
   "source": "ashby",
   "slug": "cambly",
   "india": 1,
-  "remote": 7
+  "remote": 7,
+  "company": "Cambly"
  },
  {
   "source": "ashby",
   "slug": "campfire",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Campfire"
  },
  {
   "source": "ashby",
@@ -303,7 +322,8 @@
   "source": "ashby",
   "slug": "cardboard",
   "india": 7,
-  "remote": 0
+  "remote": 0,
+  "company": "Cardboard"
  },
  {
   "source": "ashby",
@@ -315,25 +335,29 @@
   "source": "ashby",
   "slug": "cerebras",
   "india": 4,
-  "remote": 85
+  "remote": 85,
+  "company": "Cerebras"
  },
  {
   "source": "ashby",
   "slug": "chestnut",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "Chestnut"
  },
  {
   "source": "ashby",
   "slug": "cinder",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Cinder"
  },
  {
   "source": "ashby",
   "slug": "circuithub",
   "india": 0,
-  "remote": 9
+  "remote": 9,
+  "company": "CircuitHub"
  },
  {
   "source": "ashby",
@@ -345,31 +369,36 @@
   "source": "ashby",
   "slug": "classdojo",
   "india": 0,
-  "remote": 13
+  "remote": 13,
+  "company": "ClassDojo"
  },
  {
   "source": "ashby",
   "slug": "clickhouse",
   "india": 3,
-  "remote": 202
+  "remote": 202,
+  "company": "ClickHouse"
  },
  {
   "source": "ashby",
   "slug": "clickup",
   "india": 0,
-  "remote": 42
+  "remote": 42,
+  "company": "ClickUp"
  },
  {
   "source": "ashby",
   "slug": "clipboard",
   "india": 0,
-  "remote": 32
+  "remote": 32,
+  "company": "Clipboard"
  },
  {
   "source": "ashby",
   "slug": "clueso",
   "india": 2,
-  "remote": 1
+  "remote": 1,
+  "company": "Clueso"
  },
  {
   "source": "ashby",
@@ -447,7 +476,8 @@
   "source": "ashby",
   "slug": "curri",
   "india": 0,
-  "remote": 28
+  "remote": 28,
+  "company": "Curri"
  },
  {
   "source": "ashby",
@@ -459,13 +489,15 @@
   "source": "ashby",
   "slug": "deepgram",
   "india": 1,
-  "remote": 30
+  "remote": 30,
+  "company": "Deepgram"
  },
  {
   "source": "ashby",
   "slug": "demandbase",
   "india": 2,
-  "remote": 11
+  "remote": 11,
+  "company": "Demandbase"
  },
  {
   "source": "ashby",
@@ -483,7 +515,8 @@
   "source": "ashby",
   "slug": "double",
   "india": 0,
-  "remote": 11
+  "remote": 11,
+  "company": "Double"
  },
  {
   "source": "ashby",
@@ -507,7 +540,8 @@
   "source": "ashby",
   "slug": "eightsleep",
   "india": 0,
-  "remote": 6
+  "remote": 6,
+  "company": "Eight Sleep"
  },
  {
   "source": "ashby",
@@ -519,19 +553,22 @@
   "source": "ashby",
   "slug": "elevenlabs",
   "india": 1,
-  "remote": 65
+  "remote": 65,
+  "company": "ElevenLabs"
  },
  {
   "source": "ashby",
   "slug": "eloquentai",
   "india": 0,
-  "remote": 6
+  "remote": 6,
+  "company": "Eloquent AI"
  },
  {
   "source": "ashby",
   "slug": "encord",
   "india": 1,
-  "remote": 0
+  "remote": 0,
+  "company": "Encord"
  },
  {
   "source": "ashby",
@@ -543,13 +580,15 @@
   "source": "ashby",
   "slug": "fieldguide",
   "india": 0,
-  "remote": 29
+  "remote": 29,
+  "company": "Fieldguide"
  },
  {
   "source": "ashby",
   "slug": "finch",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "Finch"
  },
  {
   "source": "ashby",
@@ -567,19 +606,22 @@
   "source": "ashby",
   "slug": "firstwork",
   "india": 4,
-  "remote": 9
+  "remote": 9,
+  "company": "FirstWork"
  },
  {
   "source": "ashby",
   "slug": "flai",
   "india": 0,
-  "remote": 14
+  "remote": 14,
+  "company": "Flai"
  },
  {
   "source": "ashby",
   "slug": "fleek",
   "india": 2,
-  "remote": 0
+  "remote": 0,
+  "company": "Fleek"
  },
  {
   "source": "ashby",
@@ -627,7 +669,8 @@
   "source": "ashby",
   "slug": "garage",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Garage"
  },
  {
   "source": "ashby",
@@ -651,7 +694,8 @@
   "source": "ashby",
   "slug": "govdash",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "GovDash"
  },
  {
   "source": "ashby",
@@ -663,7 +707,8 @@
   "source": "ashby",
   "slug": "greptile",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Greptile"
  },
  {
   "source": "ashby",
@@ -675,7 +720,8 @@
   "source": "ashby",
   "slug": "harvey",
   "india": 6,
-  "remote": 316
+  "remote": 316,
+  "company": "Harvey"
  },
  {
   "source": "ashby",
@@ -699,13 +745,15 @@
   "source": "ashby",
   "slug": "hud",
   "india": 0,
-  "remote": 7
+  "remote": 7,
+  "company": "HUD"
  },
  {
   "source": "ashby",
   "slug": "humanarchive",
   "india": 9,
-  "remote": 0
+  "remote": 0,
+  "company": "Human Archive"
  },
  {
   "source": "ashby",
@@ -765,7 +813,8 @@
   "source": "ashby",
   "slug": "kalshi",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Kalshi"
  },
  {
   "source": "ashby",
@@ -777,7 +826,8 @@
   "source": "ashby",
   "slug": "kivo-health",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "Kivo Health"
  },
  {
   "source": "ashby",
@@ -813,13 +863,15 @@
   "source": "ashby",
   "slug": "latent",
   "india": 0,
-  "remote": 9
+  "remote": 9,
+  "company": "Latent"
  },
  {
   "source": "ashby",
   "slug": "legionhealth",
   "india": 0,
-  "remote": 145
+  "remote": 145,
+  "company": "Legion Health"
  },
  {
   "source": "ashby",
@@ -831,7 +883,8 @@
   "source": "ashby",
   "slug": "lightdash",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Lightdash"
  },
  {
   "source": "ashby",
@@ -843,13 +896,15 @@
   "source": "ashby",
   "slug": "litellm",
   "india": 1,
-  "remote": 0
+  "remote": 0,
+  "company": "LiteLLM"
  },
  {
   "source": "ashby",
   "slug": "litmus",
   "india": 7,
-  "remote": 26
+  "remote": 26,
+  "company": "Litmus"
  },
  {
   "source": "ashby",
@@ -861,13 +916,15 @@
   "source": "ashby",
   "slug": "luminai",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Luminai"
  },
  {
   "source": "ashby",
   "slug": "lyzr",
   "india": 17,
-  "remote": 5
+  "remote": 5,
+  "company": "Lyzr"
  },
  {
   "source": "ashby",
@@ -879,7 +936,8 @@
   "source": "ashby",
   "slug": "mach9",
   "india": 0,
-  "remote": 3
+  "remote": 3,
+  "company": "Mach9"
  },
  {
   "source": "ashby",
@@ -903,7 +961,8 @@
   "source": "ashby",
   "slug": "moderntreasury",
   "india": 0,
-  "remote": 3
+  "remote": 3,
+  "company": "Modern Treasury"
  },
  {
   "source": "ashby",
@@ -951,19 +1010,22 @@
   "source": "ashby",
   "slug": "notion",
   "india": 1,
-  "remote": 107
+  "remote": 107,
+  "company": "Notion"
  },
  {
   "source": "ashby",
   "slug": "novig",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Novig"
  },
  {
   "source": "ashby",
   "slug": "nowadays",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Nowadays"
  },
  {
   "source": "ashby",
@@ -993,7 +1055,8 @@
   "source": "ashby",
   "slug": "openai",
   "india": 11,
-  "remote": 639
+  "remote": 639,
+  "company": "OpenAI"
  },
  {
   "source": "ashby",
@@ -1011,31 +1074,36 @@
   "source": "ashby",
   "slug": "orca",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Orca"
  },
  {
   "source": "ashby",
   "slug": "outset",
   "india": 0,
-  "remote": 29
+  "remote": 29,
+  "company": "Outset"
  },
  {
   "source": "ashby",
   "slug": "overview",
   "india": 1,
-  "remote": 43
+  "remote": 43,
+  "company": "Overview"
  },
  {
   "source": "ashby",
   "slug": "padlet",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "Padlet"
  },
  {
   "source": "ashby",
   "slug": "paradigm",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Paradigm"
  },
  {
   "source": "ashby",
@@ -1065,19 +1133,22 @@
   "source": "ashby",
   "slug": "permitflow",
   "india": 0,
-  "remote": 26
+  "remote": 26,
+  "company": "PermitFlow"
  },
  {
   "source": "ashby",
   "slug": "perplexity",
   "india": 0,
-  "remote": 71
+  "remote": 71,
+  "company": "Perplexity"
  },
  {
   "source": "ashby",
   "slug": "phantom",
   "india": 0,
-  "remote": 18
+  "remote": 18,
+  "company": "Phantom"
  },
  {
   "source": "ashby",
@@ -1095,7 +1166,8 @@
   "source": "ashby",
   "slug": "pocket",
   "india": 0,
-  "remote": 5
+  "remote": 5,
+  "company": "Pocket"
  },
  {
   "source": "ashby",
@@ -1113,19 +1185,22 @@
   "source": "ashby",
   "slug": "posh",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Posh"
  },
  {
   "source": "ashby",
   "slug": "posthog",
   "india": 0,
-  "remote": 6
+  "remote": 6,
+  "company": "PostHog"
  },
  {
   "source": "ashby",
   "slug": "prefect",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Prefect"
  },
  {
   "source": "ashby",
@@ -1167,7 +1242,8 @@
   "source": "ashby",
   "slug": "pylon",
   "india": 0,
-  "remote": 19
+  "remote": 19,
+  "company": "Pylon"
  },
  {
   "source": "ashby",
@@ -1185,7 +1261,8 @@
   "source": "ashby",
   "slug": "railway",
   "india": 0,
-  "remote": 7
+  "remote": 7,
+  "company": "Railway"
  },
  {
   "source": "ashby",
@@ -1203,25 +1280,29 @@
   "source": "ashby",
   "slug": "reach",
   "india": 0,
-  "remote": 6
+  "remote": 6,
+  "company": "Reach"
  },
  {
   "source": "ashby",
   "slug": "reacher",
   "india": 0,
-  "remote": 25
+  "remote": 25,
+  "company": "Reacher"
  },
  {
   "source": "ashby",
   "slug": "realitydefender",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Reality Defender"
  },
  {
   "source": "ashby",
   "slug": "redis",
   "india": 2,
-  "remote": 21
+  "remote": 21,
+  "company": "Redis"
  },
  {
   "source": "ashby",
@@ -1245,7 +1326,8 @@
   "source": "ashby",
   "slug": "replit",
   "india": 0,
-  "remote": 31
+  "remote": 31,
+  "company": "Replit"
  },
  {
   "source": "ashby",
@@ -1257,13 +1339,15 @@
   "source": "ashby",
   "slug": "revenuecat",
   "india": 0,
-  "remote": 7
+  "remote": 7,
+  "company": "RevenueCat"
  },
  {
   "source": "ashby",
   "slug": "roboflow",
   "india": 0,
-  "remote": 27
+  "remote": 27,
+  "company": "Roboflow"
  },
  {
   "source": "ashby",
@@ -1293,7 +1377,8 @@
   "source": "ashby",
   "slug": "sarvam",
   "india": 46,
-  "remote": 1
+  "remote": 1,
+  "company": "Sarvam"
  },
  {
   "source": "ashby",
@@ -1311,19 +1396,22 @@
   "source": "ashby",
   "slug": "semgrep",
   "india": 0,
-  "remote": 16
+  "remote": 16,
+  "company": "Semgrep"
  },
  {
   "source": "ashby",
   "slug": "servicetitan",
   "india": 17,
-  "remote": 44
+  "remote": 44,
+  "company": "ServiceTitan"
  },
  {
   "source": "ashby",
   "slug": "shadeform",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Shadeform"
  },
  {
   "source": "ashby",
@@ -1335,13 +1423,15 @@
   "source": "ashby",
   "slug": "sierra",
   "india": 0,
-  "remote": 23
+  "remote": 23,
+  "company": "Sierra"
  },
  {
   "source": "ashby",
   "slug": "sieve",
   "india": 3,
-  "remote": 1
+  "remote": 1,
+  "company": "Sieve"
  },
  {
   "source": "ashby",
@@ -1353,7 +1443,8 @@
   "source": "ashby",
   "slug": "signoz",
   "india": 16,
-  "remote": 0
+  "remote": 0,
+  "company": "SigNoz"
  },
  {
   "source": "ashby",
@@ -1377,7 +1468,8 @@
   "source": "ashby",
   "slug": "snowflake",
   "india": 10,
-  "remote": 164
+  "remote": 164,
+  "company": "Snowflake"
  },
  {
   "source": "ashby",
@@ -1389,7 +1481,8 @@
   "source": "ashby",
   "slug": "sola",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Sola"
  },
  {
   "source": "ashby",
@@ -1419,13 +1512,15 @@
   "source": "ashby",
   "slug": "spruceid",
   "india": 0,
-  "remote": 7
+  "remote": 7,
+  "company": "SpruceID"
  },
  {
   "source": "ashby",
   "slug": "stable",
   "india": 0,
-  "remote": 5
+  "remote": 5,
+  "company": "Stable"
  },
  {
   "source": "ashby",
@@ -1443,13 +1538,15 @@
   "source": "ashby",
   "slug": "supabase",
   "india": 0,
-  "remote": 80
+  "remote": 80,
+  "company": "Supabase"
  },
  {
   "source": "ashby",
   "slug": "tailor",
   "india": 0,
-  "remote": 34
+  "remote": 34,
+  "company": "Tailor"
  },
  {
   "source": "ashby",
@@ -1461,13 +1558,15 @@
   "source": "ashby",
   "slug": "tavus",
   "india": 0,
-  "remote": 9
+  "remote": 9,
+  "company": "Tavus"
  },
  {
   "source": "ashby",
   "slug": "tekion",
   "india": 20,
-  "remote": 17
+  "remote": 17,
+  "company": "Tekion"
  },
  {
   "source": "ashby",
@@ -1479,7 +1578,8 @@
   "source": "ashby",
   "slug": "tennr",
   "india": 0,
-  "remote": 23
+  "remote": 23,
+  "company": "Tennr"
  },
  {
   "source": "ashby",
@@ -1497,13 +1597,15 @@
   "source": "ashby",
   "slug": "thoughtworks",
   "india": 1,
-  "remote": 16
+  "remote": 16,
+  "company": "Thoughtworks"
  },
  {
   "source": "ashby",
   "slug": "triomics",
   "india": 4,
-  "remote": 3
+  "remote": 3,
+  "company": "Triomics"
  },
  {
   "source": "ashby",
@@ -1527,7 +1629,8 @@
   "source": "ashby",
   "slug": "uplane",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "Uplane"
  },
  {
   "source": "ashby",
@@ -1545,7 +1648,8 @@
   "source": "ashby",
   "slug": "vector",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Vector"
  },
  {
   "source": "ashby",
@@ -1563,19 +1667,22 @@
   "source": "ashby",
   "slug": "versemedical",
   "india": 0,
-  "remote": 33
+  "remote": 33,
+  "company": "Verse Medical"
  },
  {
   "source": "ashby",
   "slug": "vetcove",
   "india": 0,
-  "remote": 28
+  "remote": 28,
+  "company": "Vetcove"
  },
  {
   "source": "ashby",
   "slug": "vitalize",
   "india": 0,
-  "remote": 14
+  "remote": 14,
+  "company": "Vitalize"
  },
  {
   "source": "ashby",
@@ -1617,7 +1724,8 @@
   "source": "ashby",
   "slug": "zapier",
   "india": 1,
-  "remote": 1
+  "remote": 1,
+  "company": "Zapier"
  },
  {
   "source": "ashby",
@@ -2499,19 +2607,22 @@
   "source": "lever",
   "slug": "100ms",
   "india": 11,
-  "remote": 0
+  "remote": 0,
+  "company": "100ms"
  },
  {
   "source": "lever",
   "slug": "aleph",
   "india": 3,
-  "remote": 3
+  "remote": 3,
+  "company": "Aleph"
  },
  {
   "source": "lever",
   "slug": "binance",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Binance"
  },
  {
   "source": "lever",
@@ -2523,7 +2634,8 @@
   "source": "lever",
   "slug": "bolster",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Bolster"
  },
  {
   "source": "lever",
@@ -2541,13 +2653,15 @@
   "source": "lever",
   "slug": "coupa",
   "india": 9,
-  "remote": 14
+  "remote": 14,
+  "company": "Coupa"
  },
  {
   "source": "lever",
   "slug": "cred",
   "india": 14,
-  "remote": 0
+  "remote": 0,
+  "company": "CRED"
  },
  {
   "source": "lever",
@@ -2559,25 +2673,29 @@
   "source": "lever",
   "slug": "dozee",
   "india": 28,
-  "remote": 0
+  "remote": 0,
+  "company": "Dozee"
  },
  {
   "source": "lever",
   "slug": "entrata",
   "india": 15,
-  "remote": 9
+  "remote": 9,
+  "company": "Entrata"
  },
  {
   "source": "lever",
   "slug": "fampay",
   "india": 9,
-  "remote": 0
+  "remote": 0,
+  "company": "FamPay"
  },
  {
   "source": "lever",
   "slug": "fi",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Fi"
  },
  {
   "source": "lever",
@@ -2589,13 +2707,15 @@
   "source": "lever",
   "slug": "gridware",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Gridware"
  },
  {
   "source": "lever",
   "slug": "hevodata",
   "india": 38,
-  "remote": 0
+  "remote": 0,
+  "company": "Hevo Data"
  },
  {
   "source": "lever",
@@ -2613,31 +2733,36 @@
   "source": "lever",
   "slug": "lyrahealth",
   "india": 18,
-  "remote": 165
+  "remote": 165,
+  "company": "Lyra Health"
  },
  {
   "source": "lever",
   "slug": "mashgin",
   "india": 0,
-  "remote": 1
+  "remote": 1,
+  "company": "Mashgin"
  },
  {
   "source": "lever",
   "slug": "meesho",
   "india": 63,
-  "remote": 0
+  "remote": 0,
+  "company": "Meesho"
  },
  {
   "source": "lever",
   "slug": "mindtickle",
   "india": 17,
-  "remote": 1
+  "remote": 1,
+  "company": "Mindtickle"
  },
  {
   "source": "lever",
   "slug": "moonpay",
   "india": 4,
-  "remote": 9
+  "remote": 9,
+  "company": "MoonPay"
  },
  {
   "source": "lever",
@@ -2649,7 +2774,8 @@
   "source": "lever",
   "slug": "netomi",
   "india": 6,
-  "remote": 12
+  "remote": 12,
+  "company": "Netomi"
  },
  {
   "source": "lever",
@@ -2661,25 +2787,29 @@
   "source": "lever",
   "slug": "outreach",
   "india": 4,
-  "remote": 8
+  "remote": 8,
+  "company": "Outreach"
  },
  {
   "source": "lever",
   "slug": "paytm",
   "india": 182,
-  "remote": 0
+  "remote": 0,
+  "company": "Paytm"
  },
  {
   "source": "lever",
   "slug": "people-ai",
   "india": 0,
-  "remote": 4
+  "remote": 4,
+  "company": "People.ai"
  },
  {
   "source": "lever",
   "slug": "pocketfm",
   "india": 1,
-  "remote": 8
+  "remote": 8,
+  "company": "Pocket FM"
  },
  {
   "source": "lever",
@@ -2691,7 +2821,8 @@
   "source": "lever",
   "slug": "quartzy",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Quartzy"
  },
  {
   "source": "lever",
@@ -2703,19 +2834,22 @@
   "source": "lever",
   "slug": "smartcuts",
   "india": 0,
-  "remote": 2
+  "remote": 2,
+  "company": "Smartcuts"
  },
  {
   "source": "lever",
   "slug": "sysdig",
   "india": 1,
-  "remote": 29
+  "remote": 29,
+  "company": "Sysdig"
  },
  {
   "source": "lever",
   "slug": "tala",
   "india": 4,
-  "remote": 2
+  "remote": 2,
+  "company": "Tala"
  },
  {
   "source": "lever",
@@ -2727,7 +2861,8 @@
   "source": "lever",
   "slug": "toptal",
   "india": 0,
-  "remote": 17
+  "remote": 17,
+  "company": "Toptal"
  },
  {
   "source": "lever",
@@ -2745,7 +2880,8 @@
   "source": "lever",
   "slug": "veeva",
   "india": 26,
-  "remote": 685
+  "remote": 685,
+  "company": "Veeva"
  },
  {
   "source": "lever",
@@ -2763,7 +2899,8 @@
   "source": "lever",
   "slug": "zeta",
   "india": 24,
-  "remote": 3
+  "remote": 3,
+  "company": "Zeta"
  },
  {
   "source": "lever",

@@ -18,6 +18,7 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"(?<!\d)(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)")
 LINK = re.compile(r"(?:https?://)?(?:www\.)?((linkedin\.com/in|github\.com)/[\w%.-]+)", re.I)
 YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+PERIOD = re.compile(r"\b(?:19|20)\d{2}\s?(?:-|–|to)\s?(?:(?:19|20)?\d{2}|present|now)\b|\b(?:19|20)\d{2}\b", re.I)
 RESULT = re.compile(r"\b(?:cgpa|gpa|percentage)\b\D{0,5}\d{1,2}(?:\.\d+)?(?:\s*/\s*\d+)?|\b\d{2}(?:\.\d+)?\s?%", re.I)
 SCHOOL = re.compile(r"\b(university|college|institute|school|academy|iit|nit|iiit|vidyalaya|polytechnic)\b", re.I)
 COURSE = re.compile(r"\b(b\.?\s?tech|b\.?e\b|m\.?\s?tech|b\.?sc|m\.?sc|bca|mca|bba|mba|b\.?com|m\.?com|b\.?a\b|bachelor|master|diploma|ph\.?d|hsc|ssc|class (?:x|xii|10|12)|1[02]th)", re.I)
@@ -115,14 +116,20 @@ def _studies(lines):
             studies.append({})
         study, years = studies[-1], YEAR.findall(line)
         if starts:
-            study.setdefault("course", line[:120])
+            study.setdefault("course", _without_details(line))
         if SCHOOL.search(line):
-            study.setdefault("school", line[:120])
+            study.setdefault("school", _without_details(line))
         if years:
             study["end_year"] = max(map(int, years))
         if result := RESULT.search(line):
             study.setdefault("result", result.group())
     return [study for study in studies if study.get("course") or study.get("school")][:6]
+
+
+def _without_details(line):
+    """Remove the years and the result, which have their own fields."""
+    line = PERIOD.sub(" ", RESULT.sub(" ", line))
+    return re.sub(r"\s+", " ", line).strip(" ,;:|()-–")[:120]
 
 
 def _entries(lines, title):

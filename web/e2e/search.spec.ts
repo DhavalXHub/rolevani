@@ -1,3 +1,5 @@
+import AxeBuilder from "@axe-core/playwright";
+import { Pool } from "pg";
 import { expect, test } from "./visitor";
 
 const results = "[aria-label='Matching openings'] li";
@@ -68,14 +70,14 @@ test("no results offers changes with counts, and never widens by itself", async 
 });
 
 test("show more adds the next page without repeats", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(`/?filters=${encodeURIComponent(JSON.stringify({ topic: "software" }))}`);
   await expect(page.locator(results)).toHaveCount(25);
   await page.getByRole("button", { name: "Show more" }).click();
-  await expect(page.locator(results)).toHaveCount(39);
+  await expect(page.locator(results)).toHaveCount(30);
   const ids = await page
     .locator(`${results} [data-listing]`)
     .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-listing")));
-  expect(new Set(ids).size).toBe(39);
+  expect(new Set(ids).size).toBe(30);
 });
 
 test("a listing that asks for a fee shows a warning with the reason", async ({ page }) => {
@@ -142,3 +144,58 @@ test("asking twice quickly shows only the last answer", async ({ page }) => {
   await page.waitForTimeout(2000);
   await expect(page.locator(results)).toContainText("Design Intern");
 });
+
+test("an open page shows a new opening and drops a closed one", async ({ page }, info) => {
+  // Each browser changes its own place, so that no other test sees the difference.
+  const place = { chromium: "Kochi", phone: "Jaipur", firefox: "Nagpur", webkit: "Bhopal" }[
+    info.project.name
+  ];
+  const database = new Pool({ connectionString: process.env.TEST_MIGRATION_DATABASE_URL, max: 1 });
+  const add = async (title: string) => {
+    const { rows } = await database.query(
+      `INSERT INTO listings (feed_id, external_id, company, title, description, listing_url, apply_url, topics, cities,
+         location_text, in_india, pay_status, warnings, content_hash, posted_at)
+       SELECT feed_id, $1, company, $2, description, listing_url, apply_url, '{}', $3, '', true, pay_status, '[]', $1, now()
+       FROM listings WHERE external_id = 'more-1' RETURNING id`,
+      [`${title}-${place}-${Date.now()}`, title, [place]],
+    );
+    await database.query(
+      "INSERT INTO listing_places (listing_id, city, state, lat, lon) VALUES ($1, '', '', $2, $3)",
+      [rows[0].id, ...spot],
+    );
+    return rows[0].id;
+  };
+  const city = await (await page.request.get("/api/py/cities")).json();
+  expect(city).toContain(place);
+  const spot = {
+    Kochi: [9.94, 76.26],
+    Jaipur: [26.92, 75.79],
+    Nagpur: [21.15, 79.08],
+    Bhopal: [23.25, 77.4],
+  }[place as string] as number[];
+  const first = await add("Opening that will close");
+  await page.clock.install();
+  await page.goto(`/?filters=${encodeURIComponent(JSON.stringify({ city: place }))}`);
+  await expect(page.locator(results)).toContainText(["Opening that will close"]);
+  await add("Opening that is new");
+  await database.query("UPDATE listings SET closed_at = now() WHERE id = $1", [first]);
+  await page.clock.runFor(61_000);
+  await expect(page.locator(results).filter({ hasText: "Opening that will close" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show 1 new opening" }).click();
+  await expect(page.locator(results)).toContainText(["Opening that is new"]);
+  await database.query("DELETE FROM listings WHERE $1 = ANY(cities)", [place]);
+  await database.end();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`public pages have no accessibility faults (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const path of ["/", "/profile", "/privacy", "/extension", "/nothing-here"]) {
+      await page.goto(path);
+      if (path === "/") await page.locator("[data-listing]").first().click();
+      await page.waitForLoadState("networkidle");
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [path, id, nodes[0]?.html.slice(0, 200)])).toEqual([]);
+    }
+  });
+}

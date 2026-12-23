@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type Application, deleteApplication, draftApplication, getApplications } from "@/lib/account";
-import { APPLY_LABELS, formatPay } from "@/lib/format";
+import { APPLY_LABELS, payText } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { useMe } from "@/lib/useMe";
 import { AccountPage, Problem } from "./AccountPage";
@@ -16,7 +16,7 @@ import { PasteListing } from "./PasteListing";
 export function InterestedView() {
   const { me } = useMe();
   const router = useRouter();
-  const { data, setData, error, setError } = useLoad(getApplications, me?.signed_in);
+  const { data, setData, error, setError } = useLoad(getApplications, me?.signed_in === true);
   const [chosen, setChosen] = useState<number[]>([]);
   const [isPasting, setIsPasting] = useState(false);
   const saved = data?.filter((entry) => entry.status === "interested") ?? [];
@@ -79,7 +79,7 @@ export function InterestedView() {
                 <CheckboxInput
                   label={`${entry.snapshot.title}, ${entry.snapshot.company}`}
                   description={[
-                    formatPay(entry.snapshot),
+                    payText(entry.snapshot),
                     APPLY_LABELS[entry.method],
                     entry.is_closed ? "Closed by the employer" : "",
                     entry.snapshot.warnings.length ? "Has a warning" : "",

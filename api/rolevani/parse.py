@@ -1,6 +1,7 @@
 """Turn a typed or spoken sentence into filters with rules alone."""
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from functools import cache
 
 from rapidfuzz import fuzz, process
@@ -8,6 +9,7 @@ from rapidfuzz import fuzz, process
 from .classify import topics
 from .filters import Filters
 from .places import city_index, find_cities
+from .study import AT_ONCE, GRADUATES, MONTH, STUDY_YEAR, finishing_year, next_month
 
 INTERNSHIP = re.compile(r"\b(interns?|internships?|intenships?|internsip|industrial training|summer training)\b")
 JOB = re.compile(r"\b(jobs?|full[- ]?time|placements?|naukri|vacanc(y|ies)|openings? for (a )?job)\b")
@@ -31,6 +33,7 @@ POSTED = (
     (re.compile(r"\b(posted )?(this week|last week|past week|last 7 days|recent(ly)?( posted)?)\b"), 7),
     (re.compile(r"\b(posted )?(this month|last month|past month|last 30 days)\b"), 30),
 )
+START = re.compile(rf"\b(?:(?:start(?:ing|s)?|join(?:ing)?|begin(?:ning)?)(?: in| from| by)?|from|in|for) {MONTH}\b")
 POSTED_DAYS = re.compile(r"\b(?:in |from )?(?:the )?(?:last|past) (\d{1,3}) days\b")
 SORTS = (
     ("oldest", re.compile(r"\boldest( first)?\b")),
@@ -144,6 +147,15 @@ def parse(text, previous=None):
         found["km"] = min(500, max(5, int(match.group(1))))
     if match := reader.take(MONTHS):
         found["max_months"] = NUMBER_WORDS.get(match.group(1)) or min(24, max(1, int(match.group(1))))
+    today = date.today()
+    if match := reader.take(START):
+        found["start_month"] = f"{next_month(match.group(1), today):%Y-%m}"
+    elif reader.take(AT_ONCE):
+        found["start_month"] = f"{today:%Y-%m}"
+    if match := reader.take(GRADUATES):
+        found["graduation_year"] = int(re.findall(r"20[2-3]\d", match.group())[0])
+    elif match := reader.take(STUDY_YEAR):
+        found["graduation_year"] = finishing_year(match.group(1), today)
     if match := reader.take(POSTED_DAYS):
         found["posted_within_days"] = min(365, max(1, int(match.group(1))))
     for pattern, days in POSTED:

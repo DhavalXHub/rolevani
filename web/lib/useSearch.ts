@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { checkSources, countNew, moreListings, searchListings, understand } from "./api";
+import { checkSources, lookForChanges, moreListings, searchListings, understand } from "./api";
 import {
   type Filters,
   type Listing,
@@ -12,6 +12,7 @@ import {
 } from "./types";
 
 const POLL_EVERY_MS = 60_000;
+const MOST_CHECKED = 100;
 const POLL_FOR_MS = 10 * 60_000;
 
 function readAddress(): Filters {
@@ -108,14 +109,31 @@ export function useSearch() {
     return () => running.current?.abort();
   }, [run, askFrom]);
 
+  // The newest value, read by the timer below without restarting it.
+  const shown = useRef<number[]>([]);
+  shown.current = [...(reply?.items ?? []), ...unstated].slice(0, MOST_CHECKED).map(({ id }) => id);
+
+  const removeClosed = useCallback((closed: Set<number>) => {
+    const isOpen = ({ id }: Listing) => !closed.has(id);
+    setUnstated((items) => items.filter(isOpen));
+    setReply((current) => {
+      if (!current) return current;
+      const items = current.items.filter(isOpen);
+      const confirmed = current.totals.confirmed - (current.items.length - items.length);
+      return { ...current, items, totals: { ...current.totals, confirmed } };
+    });
+  }, []);
+
   const upto = reply?.upto;
   useEffect(() => {
     if (!upto) return;
     let isCurrent = true;
     const look = async () => {
       if (document.visibilityState !== "visible") return;
-      const { total } = await countNew(filters, upto);
-      if (isCurrent) setFresh(total);
+      const { total, closed } = await lookForChanges(filters, upto, shown.current);
+      if (!isCurrent) return;
+      setFresh(total);
+      if (closed.length) removeClosed(new Set(closed));
     };
     const ignore = () => undefined; // The saved results stay on screen; the next look tries again.
     checkSources(filters)
@@ -128,7 +146,7 @@ export function useSearch() {
       clearInterval(timer);
       clearTimeout(end);
     };
-  }, [filters, upto]);
+  }, [filters, upto, removeClosed]);
 
   function change(part: Partial<Filters>) {
     setUnderstood(null);

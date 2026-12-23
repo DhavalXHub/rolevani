@@ -46,7 +46,7 @@ const getOverview = () => api<Overview>("/admin");
 
 export function AdminView() {
   const { me } = useMe();
-  const { data, error, setError, reload } = useLoad(getOverview, me?.signed_in);
+  const { data, error, setError, reload } = useLoad(getOverview, me?.signed_in === true);
   const last = data?.runs.find((run) => run.finished_at);
   const isStale = !last || Date.now() - new Date(last.started_at).getTime() > STALE_HOURS * 3_600_000;
 
@@ -82,6 +82,7 @@ export function AdminView() {
           </section>
           <section>
             <h2>Refresh runs</h2>
+            {data.runs.length === 0 && <p>None yet.</p>}
             <ul>
               {data.runs.map((run) => (
                 <li key={run.id}>
@@ -123,6 +124,7 @@ export function AdminView() {
           </section>
           <section>
             <h2>Changes by the admin</h2>
+            {data.audit.length === 0 && <p>None yet.</p>}
             <ul>
               {data.audit.map((entry) => (
                 <li key={entry.at}>

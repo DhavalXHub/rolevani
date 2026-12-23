@@ -62,6 +62,7 @@ def test_resume_details_are_suggested():
     assert (facts.full_name, facts.email, facts.city) == ("Asha Test", "asha@example.test", "Ahmedabad")
     assert facts.skills == ["Python", "SQL", "React", "Machine learning", "Computer vision", "Firebase"]
     assert [study.end_year for study in facts.studies] == [2027, 2023]
+    assert (facts.studies[0].course, facts.studies[0].school) == ("B.Tech in Computer Engineering", "Test University")
     assert [project.name for project in facts.projects] == ["Bus timetable reader", "Notes app"]
 
 

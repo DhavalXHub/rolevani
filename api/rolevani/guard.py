@@ -16,7 +16,7 @@ COOKIES = ("__Secure-better-auth.session_token", "better-auth.session_token")
 # action: (per guest or user, everyone together, window in seconds)
 LIMITS = {
     "search": (60, 3_000, 60),
-    "check": (10, 200, 60),
+    "check": (30, 300, 60),
     "voice": (20, 80, 86_400),
     "draft": (30, 150, 86_400),
     "upload": (10, 200, 86_400),

@@ -34,7 +34,7 @@ function fillGaps(facts: Facts, suggested: Facts): Facts {
 
 export function ProfileView() {
   const { me, refresh } = useMe();
-  const { data, setData, error, setError, reload } = useLoad(getProfile, me?.signed_in);
+  const { data, setData, error, setError, reload } = useLoad(getProfile, me?.signed_in === true);
   const [hasConsent, setHasConsent] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [version, setVersion] = useState(0);

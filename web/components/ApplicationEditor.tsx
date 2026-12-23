@@ -5,7 +5,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState } from "react";
 import { type Application, changeApplication, draftApplication, type Profile } from "@/lib/account";
-import { formatPay } from "@/lib/format";
+import { payText } from "@/lib/format";
 import { Problem } from "./AccountPage";
 import styles from "./ApplicationEditor.module.css";
 import { EmailApply } from "./EmailApply";
@@ -64,7 +64,7 @@ export function ApplicationEditor({ application, profile, onChange }: Props) {
       <header>
         <h2>{snapshot.title}</h2>
         <p>
-          {snapshot.company}. {formatPay(snapshot)}.
+          {snapshot.company}. {payText(snapshot)}.
         </p>
         {application.is_closed && <p className={styles.notice}>The employer closed this listing.</p>}
       </header>

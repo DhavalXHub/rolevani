@@ -13,7 +13,9 @@ export function CoverageLine({ coverage }: { coverage: Coverage[] }) {
           <li key={entry.source}>
             {entry.source === "himalayas" ? <a href="https://himalayas.app">{entry.label}</a> : null}
             {entry.source === "remotive" ? <a href="https://remotive.com">{entry.label}</a> : null}
-            {DIRECTORIES.has(entry.source) ? "" : `${entry.label}, ${entry.companies} companies`}
+            {DIRECTORIES.has(entry.source)
+              ? ""
+              : `${entry.label}, ${entry.companies} ${entry.companies === 1 ? "company" : "companies"}`}
             {`: checked ${formatAge(entry.latest_check)}`}
             {entry.failing > 0 && `, ${entry.failing} could not be read last time`}
           </li>

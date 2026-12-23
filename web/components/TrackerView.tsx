@@ -21,7 +21,7 @@ const OPTIONS = STATUSES.map((status) => ({ value: status, label: LABELS[status]
 
 export function TrackerView() {
   const { me } = useMe();
-  const { data, setData, error, setError } = useLoad(getApplications, me?.signed_in);
+  const { data, setData, error, setError } = useLoad(getApplications, me?.signed_in === true);
 
   async function move(entry: Application, status: Status) {
     try {

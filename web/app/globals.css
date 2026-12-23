@@ -74,3 +74,9 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* The component library's reset removes underlines, but a link inside text must not rely on colour. */
+:is(p, li) > a:not([class]) {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+}

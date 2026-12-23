@@ -85,7 +85,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, phone, firefox, webkit]
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: phone, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
     services:
       postgres:
         image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
@@ -117,7 +121,7 @@ jobs:
         working-directory: api
       - run: npm ci
         working-directory: web
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: web
       - run: npm run build
         working-directory: web

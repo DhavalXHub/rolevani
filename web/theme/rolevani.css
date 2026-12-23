@@ -643,6 +643,10 @@
     --astryx-section-padding: var(--spacing-3);
   }
 
+  .astryx-text-input {
+    min-height: 44px;
+  }
+
   .astryx-selector {
     min-height: 44px;
     padding-block: 0;
