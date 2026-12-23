@@ -54,6 +54,18 @@ def city_label(city):
     return city.name if city_index()[city.name.lower()] == city else f"{city.name}, {city.state}"
 
 
+# Indian names that also exist abroad, such as "Salem, Oregon" and "Hyderabad, Pakistan".
+ABROAD = re.compile(
+    r"^[a-z .-]{0,20},\s*(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|idaho|illinois|indiana|"
+    r"iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|"
+    r"new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|"
+    r"south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|ontario|"
+    r"united states|usa|us|u\.s\.a?\.?|canada|united kingdom|uk|england|pakistan|bangladesh|nepal|sri lanka|thailand|malaysia|indonesia|"
+    r"philippines|vietnam|china|japan|singapore|australia|new zealand|south africa|nigeria|kenya|egypt|uae|united arab emirates|"
+    r"saudi arabia|qatar|kuwait|oman|bahrain|germany|france|spain|portugal|italy|ireland|netherlands|poland|romania|turkey|brazil|"
+    r"mexico|argentina|trinidad( and tobago)?)\b")
+
+
 @cache
 def _city_pattern():
     names = sorted(city_index(), key=len, reverse=True)
@@ -62,7 +74,10 @@ def _city_pattern():
 
 def find_cities(text):
     found = []
-    for match in _city_pattern().finditer(" ".join(text.lower().split()).replace(" ,", ",")):
+    tidy = " ".join(text.lower().split()).replace(" ,", ",")
+    for match in _city_pattern().finditer(tidy):
+        if ABROAD.search(tidy[match.end():]):
+            continue
         city = city_index()[match.group(1)]
         if city not in found:
             found.append(city)
@@ -94,10 +109,10 @@ def read_location(texts, country="", remote=False):
     """
     cities, in_india, open_remote = [], country.upper() in {"IN", "INDIA", "IND"}, False
     names_elsewhere = names_region = False
-    for text in texts:
-        names_india = bool(INDIA.search(text)) or in_india
-        # Some Indian city names also exist abroad, so other text must not name a different country.
-        found = find_cities(text) if names_india or not country else []
+    for index, text in enumerate(texts):
+        names_india = bool(INDIA.search(text)) or in_india or bool(ONLY_A_STATE.fullmatch(text.strip()) and not country)
+        # Some Indian city names also exist abroad. The country belongs to the first place, and others may be elsewhere.
+        found = find_cities(text) if names_india or not country or index else []
         found = [city for city in found if names_india or _only_places(text, city)]
         cities += [city for city in found if city not in cities]
         in_india = in_india or names_india or bool(found)
@@ -119,6 +134,10 @@ INDIAN_STATE = re.compile(
     r"west bengal|ka|mh|ts|tn|gj|hr|up|dl|wb|kl)\b"
 )
 LARGE_CITY = 250_000
+# Punjab is left out, because Pakistan has one too.
+ONLY_A_STATE = re.compile(
+    r"(andhra pradesh|assam|bihar|chhattisgarh|goa|gujarat|haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|"
+    r"maharashtra|odisha|rajasthan|tamil nadu|telangana|uttar pradesh|uttarakhand|west bengal)", re.I)
 
 
 def _only_places(text, city):

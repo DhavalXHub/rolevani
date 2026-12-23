@@ -8,7 +8,7 @@ from typing import Annotated
 
 import httpx
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -72,11 +72,24 @@ async def record_request(request: Request, call_next):
     return response
 
 
+def _explain(part):
+    """Say what is wrong when it is a length or one of our own rules. The refused value is never repeated."""
+    if part["type"] == "string_too_long":
+        return f"at most {part['ctx']['max_length']} characters"
+    if part["type"] == "value_error":
+        return str(part["ctx"]["error"])
+    return ""
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, error: RequestValidationError):
     # The last name in the path; a number there is only a place in a list.
-    fields = sorted({next((step for step in reversed(part["loc"]) if isinstance(step, str)), "input").replace("_", " ") for part in error.errors()})
-    return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
+    problems = {}
+    for part in error.errors():
+        name = next((step for step in reversed(part["loc"]) if isinstance(step, str)), "input").replace("_", " ")
+        problems[name] = _explain(part)
+    listed = "; ".join(f"{name} ({reason})" if reason else name for name, reason in sorted(problems.items()))
+    return JSONResponse({"detail": f"Check these values: {listed}.", "request_id": request.state.request_id}, 422)
 
 
 @app.exception_handler(psycopg.DataError)
@@ -96,9 +109,17 @@ def best_matches(connection, facts, filters, section, offset, upto):
     return newest[offset:offset + search.PAGE_SIZE]
 
 
-def read_filters(filters: Annotated[str, Query(max_length=2000)] = "{}"):
+def read_filters(
+    filters: Annotated[str, Query(max_length=2000)] = "{}",
+    # Where the visitor is comes in a header, because hosts write addresses to their logs.
+    x_position: Annotated[str | None, Header(max_length=20, pattern=r"^-?\d{1,2}(\.\d{1,2})?,-?\d{1,3}(\.\d{1,2})?$")] = None,
+):
     try:
-        return Filters.model_validate_json(filters)
+        found = Filters.model_validate_json(filters)
+        if x_position:
+            lat, lon = map(float, x_position.split(","))
+            found = Filters.model_validate(found.model_dump() | {"lat": lat, "lon": lon})
+        return found
     except ValidationError as error:
         fields = sorted({str(part["loc"][-1]) if part["loc"] else "filters" for part in error.errors()})
         raise HTTPException(422, f"Check these filters: {', '.join(fields)}.") from error
@@ -255,7 +276,7 @@ def look_for_changes(
     with connect() as connection:
         total = search.count(connection, filters, after=after)
         closed = search.closed_among(connection, [int(number) for number in shown.split(",") if number])
-    return JSONResponse({"total": total, "closed": closed}, headers={"Cache-Control": SHARED_CACHE})
+    return JSONResponse({"total": total, "closed": closed}, headers={"Cache-Control": SHARED_CACHE if filters.lat is None else "no-store"})
 
 
 @app.get("/api/py/listings/{listing_id}")

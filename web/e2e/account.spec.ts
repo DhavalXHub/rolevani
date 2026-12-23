@@ -255,3 +255,17 @@ test("removing the first entry leaves the second one's year", async ({ page }) =
   await expect(years).toHaveCount(1);
   await expect(years).toHaveValue("2022");
 });
+
+test("a refused profile says why, beside the button", async ({ page }) => {
+  await signInAs(page, "Kiran");
+  await page.goto("/profile");
+  await page.getByLabel("City").fill("Manali");
+  const confirm = page.getByRole("button", { name: "Everything here is correct" });
+  await confirm.click();
+  const reason = page.getByText("That place is not in our list. Try the nearest larger city");
+  await expect(reason).toBeInViewport();
+  await page.getByLabel("City").fill("Shimla");
+  await confirm.click();
+  await expect(page.getByText("Your profile is confirmed.")).toBeAttached();
+  await expect(reason).toBeHidden();
+});

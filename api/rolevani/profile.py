@@ -20,7 +20,7 @@ def _known_city(value):
         return ""
     city = city_index().get(value.strip().lower())
     if city is None:
-        raise ValueError("unknown city")
+        raise ValueError("That place is not in our list. Try the nearest larger city")
     return city_label(city)
 
 
