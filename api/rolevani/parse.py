@@ -15,6 +15,8 @@ INTERNSHIP = re.compile(r"\b(interns?|internships?|intenships?|internsip|industr
 JOB = re.compile(r"\b(jobs?|full[- ]?time|placements?|naukri|vacanc(y|ies)|openings? for (a )?job)\b")
 FRESHER = re.compile(r"\b(freshers?|fresh graduates?|entry[- ]level|no experience|without experience|graduates?|new grads?|beginners?|0 years?)\b")
 LITTLE_EXPERIENCE = re.compile(r"\b(?:[01]|zero|one) ?(?:(?:-|to) ?\d ?)?\+? years?(?: of)? experience\b")
+# "Bina" is Hindi for "without", and also a town.
+NO_EXPERIENCE = re.compile(r"\b(?:bina|without any|with no) (?:kisi )?(?:experience|anubhav)(?: ke)?\b")
 EXPERIENCED = re.compile(r"\b(experienced|senior|lead(?!s? gen)|(\d{1,2})\+? years?( of)? experience)\b")
 UNPAID = re.compile(r"\b(unpaid|without stipend)\b")
 PAID = re.compile(r"\b(paid|stipend|with (a )?(salary|pay)|paise wali|paisa)\b")
@@ -83,6 +85,7 @@ FILLER = {
     "annum", "available", "currently", "best", "top", "real", "right", "tell", "if", "has", "will", "should", "could",
     "include", "karna", "karni", "karne", "chahta", "chahte", "chahti", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
 }
+GENERAL_WORDS = {"developer", "programmer", "coding", "engineering"}
 NEAR_ME = re.compile(r"\b(near ?by|(near|around|close to) me|in my (area|city)|mere paas|near)\s*$|\b(near|around|close to) me\b")
 NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
 RESET = re.compile(r"\b(start over|clear (all|everything|filters)|reset|new search)\b")
@@ -115,9 +118,12 @@ class Parsed:
 
 @cache
 def _topic_words():
-    """Every query word with its topic, longest first, so "machine learning" is read before "learning"."""
+    """Every query word with its topic, longest first, so "machine learning" is read before "learning".
+
+    Words that fit several fields come last, so "cloud developer" is read as cloud.
+    """
     words = {word: name for name, topic in topics().items() for word in topic["query_words"]}
-    return sorted(words.items(), key=lambda item: -len(item[0]))
+    return sorted(words.items(), key=lambda item: (item[0] in GENERAL_WORDS, -len(item[0])))
 
 
 @cache
@@ -210,7 +216,7 @@ def parse(text, previous=None):
     for name, pattern in SORTS:
         if reader.take(pattern):
             found.setdefault("sort", name)
-    if reader.take(LITTLE_EXPERIENCE):
+    if reader.take(NO_EXPERIENCE) or reader.take(LITTLE_EXPERIENCE):
         found["level"] = "fresher"
     elif reader.take(EXPERIENCED):
         found["level"] = "experienced"
@@ -225,6 +231,8 @@ def parse(text, previous=None):
     unpaid = reader.take(UNPAID)
     while reader.take(PAID):
         found["paid"] = not unpaid
+    if unpaid:
+        found |= {"paid": False, "min_pay": None}
     for name, pattern in (("remote", REMOTE), ("hybrid", HYBRID), ("office", OFFICE)):
         while reader.take(pattern):
             found.setdefault("workplace", name)
@@ -280,7 +288,7 @@ def parse(text, previous=None):
         filters = Filters(**found)
     # Say what was left out: there is no filter for "not" or for the most pay, and a stray number has no meaning here.
     numbers = re.findall(r"\b\d[\d,]{3,}\b", reader.text)
-    unused = [part.group().strip() for part in (refused, most_pay) if part] + [city_label(city) for city in cities[1:]] + numbers
+    unused = [part.group().strip() for part in (refused, most_pay, unpaid) if part] + [city_label(city) for city in cities[1:]] + numbers
     if near_me and not cities and "state" not in found and filters.lat is None:
         unused.append("near me")
     return Parsed(filters, corrections, left, unused)

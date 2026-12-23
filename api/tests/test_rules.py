@@ -315,3 +315,16 @@ def test_a_bare_remote_with_another_country_is_not_open_to_india():
     assert read_location(["Remote - Global"], "US", True).open_remote
     assert read_location(["Remote"], "", True).open_remote
     assert read_location(["Remote"], "IN", True).in_india
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Stipend: ₹15,000 per month + PPO opportunity", ("paid", 15000)),
+    ("Stipend: ₹5,000-10,000 per month based on performance", ("paid", 10000)),
+    ("You may earn a stipend of ₹10,000 per month based on performance", ("unstated", None)),
+    ("After conversion the salary is ₹50,000 per month", ("unstated", None)),
+    ("Stipend: possible after 2 months, ₹5,000 per month", ("unstated", None)),
+])
+def test_a_stated_stipend_beside_a_later_promise(text, expected):
+    pay = read_pay(text, None, True)
+    assert (pay.status, pay.maximum) == expected
+    assert pay.quote is None or pay.quote == text

@@ -104,6 +104,19 @@ def test_minimum_pay_and_remote(world):
     assert titles(database, topic="ai", workplace="remote", city="Ahmedabad") == ["AI Intern (Remote)"]
 
 
+def test_office_openings_that_do_not_say_so_are_offered(world):
+    database, *_ = world
+    asked = {"kind": "internship", "topic": "ai", "city": "Ahmedabad"}
+    silent = {row["title"] for row in search.find(database, Filters(**asked)) if row["workplace"] is None}
+    assert silent and silent <= set(titles(database, "unstated", workplace="office", **asked))
+    assert not silent & set(titles(database, workplace="office", **asked))
+
+
+def test_internships_ignore_a_level_left_from_an_earlier_search(world):
+    database, *_ = world
+    assert titles(database, kind="internship", topic="ai", level="experienced") == titles(database, kind="internship", topic="ai")
+
+
 def test_no_results_offers_changes_with_true_counts(world):
     database, *_ = world
     nothing = Filters(kind="internship", topic="ai", city="Mumbai", km=5)

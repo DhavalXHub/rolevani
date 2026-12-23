@@ -29,6 +29,8 @@ CONDITIONAL = re.compile(
     re.I,
 )
 AFTER_CONVERSION = re.compile(r"\b(lpa|ctc|per annum|full[- ]time (offer|role|employment|position))\b", re.I)
+# "Stipend: ₹15,000 per month + PPO" states the stipend first and what may follow after it.
+LABELLED = re.compile(r"^\W*(\w+ ){0,2}(stipend|remuneration|pay|salary)\W{0,2}[:–-]", re.I)
 SAYS_PAID = re.compile(
     r"\b(paid internship|paid intern|stipend (will be|is) (provided|paid|offered)|stipend[- ]based|"
     r"(competitive|attractive|monthly|fixed) stipend|this is a paid)\b",
@@ -145,19 +147,24 @@ def _read_sentence(sentence):
 
 def read_pay(text, declared=None, internship=False):
     """Return the pay a listing states. `declared` is the pay field of the feed, when it has one."""
-    quotes = [declared] if declared else []
+    quotes, whole = [declared] if declared else [], {}
     for sentence in _statements(text):
         sentence = _before_benefits(sentence)
         if not PAY_WORD.search(sentence):
             continue
         # In an internship advert, a yearly package or a later amount describes the job offered afterwards.
-        if internship and (AFTER_CONVERSION.search(sentence) or CONDITIONAL.search(sentence)):
-            continue
+        later = [found.start() for found in (AFTER_CONVERSION.search(sentence), CONDITIONAL.search(sentence)) if found]
+        if internship and later:
+            head = sentence[:min(later)]
+            if not LABELLED.search(head) or not _read_sentence(head):
+                continue
+            whole[head] = sentence
+            sentence = head
         quotes.append(sentence)
     for quote in quotes:
         found = _read_sentence(quote)
         if found:
-            return Pay("paid", *found, quote[:MAX_QUOTE])
+            return Pay("paid", *found, whole.get(quote, quote)[:MAX_QUOTE])
     if declared and re.search(r"\d", declared):
         return Pay("paid", quote=declared[:MAX_QUOTE])
     # An amount without a clear period is quoted as it stands.

@@ -57,9 +57,11 @@ def load(connection, user, application_id, lock=False):
     return row | {"method": method(row["snapshot"])}
 
 
-def load_all(connection, user):
+def load_all(connection, user, with_text=False):
+    """Return a user's applications. Without the text of each listing, hundreds of them stay a small answer."""
+    fields = FIELDS if with_text else FIELDS.replace("application.snapshot,", "application.snapshot - 'description' AS snapshot,")
     rows = connection.execute(
-        f"""SELECT {FIELDS} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
+        f"""SELECT {fields} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
             WHERE application.user_id = %s ORDER BY application.updated_at DESC, application.id DESC""",  # noqa: S608
         (user.id,),
     ).fetchall()

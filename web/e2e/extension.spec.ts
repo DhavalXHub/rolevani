@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -91,6 +91,23 @@ async function fill(url: string, timeout = 5000) {
   return form;
 }
 
+const score = {
+  forms: 0,
+  fields: 0,
+  filled_correctly: 0,
+  left_blank_correctly: 0,
+  wrong: 0,
+  blank_but_known: 0,
+};
+test.afterAll(() => {
+  // For the evaluation report: SAVE_FORM_SCORE=1 npx playwright test extension --project=chromium --workers=1
+  if (process.env.SAVE_FORM_SCORE)
+    writeFileSync(
+      fileURLToPath(new URL("../../eval/forms.json", import.meta.url)),
+      `${JSON.stringify(score, null, 1)}\n`,
+    );
+});
+
 for (const file of FORMS) {
   const name = file.replace(".html", "");
   test(`fills ${name} correctly and submits nothing`, async () => {
@@ -105,6 +122,12 @@ for (const file of FORMS) {
       }),
     );
     expect(fields.length).toBeGreaterThan(0);
+    for (const { expected, value } of fields) {
+      score.fields += 1;
+      if (value === expected) score[value ? "filled_correctly" : "left_blank_correctly"] += 1;
+      else score[value ? "wrong" : "blank_but_known"] += 1;
+    }
+    score.forms += 1;
     expect(fields.filter((field) => field.value !== field.expected)).toEqual([]);
     expect(await form.locator("input:checked").count()).toBe(0);
     expect(await form.evaluate(() => document.title)).not.toBe("SUBMITTED");

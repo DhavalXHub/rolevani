@@ -281,7 +281,7 @@ def export_everything(user: Me):
     with connect() as connection:
         data = {"account": {"name": user.name, "email": user.email}, "profile": read_profile(user),
                 "applications": [row | {"events": applications.events(connection, user, row["id"])}
-                                 for row in applications.load_all(connection, user)]}
+                                 for row in applications.load_all(connection, user, with_text=True)]}
     return Response(json.dumps(data, default=str, ensure_ascii=False, indent=2), media_type="application/json",
                     headers={"Content-Disposition": 'attachment; filename="rolevani-data.json"'})
 

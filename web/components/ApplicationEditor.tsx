@@ -61,11 +61,11 @@ export function ApplicationEditor({ application, profile, unsaved, onChange }: P
     onChange(changed);
   }
 
-  async function attempt(action: () => Promise<Application>) {
+  async function attempt(action: () => Promise<void>) {
     setError("");
     setIsWorking(true);
     try {
-      show(await action());
+      await action();
     } catch (problem) {
       setError((problem as Error).message);
     }
@@ -96,7 +96,14 @@ export function ApplicationEditor({ application, profile, unsaved, onChange }: P
             size="lg"
             isDisabled={!profile.confirmed_at}
             isLoading={isWorking}
-            onClick={() => attempt(() => draftApplication(application.id))}
+            onClick={() =>
+              attempt(async () => {
+                // A draft writes no subject, so one that was typed stays.
+                const drafted = await draftApplication(application.id);
+                show({ ...drafted, subject: application.subject });
+                setSubject(subject);
+              })
+            }
           />
           {note && <p className={styles.quiet}>A new draft replaces the note and answers.</p>}
         </div>
@@ -143,7 +150,9 @@ export function ApplicationEditor({ application, profile, unsaved, onChange }: P
             variant="primary"
             size="lg"
             isLoading={isWorking}
-            onClick={() => attempt(() => changeApplication(application.id, { subject, note, answers }))}
+            onClick={() =>
+              attempt(async () => show(await changeApplication(application.id, { subject, note, answers })))
+            }
           />
           <p className={styles.quiet}>Save before you apply.</p>
         </div>

@@ -70,3 +70,12 @@ Nothing critical or high.
 |---|---|---|
 | Medium | "B.Com" and "2023 - 2024" were removed from drafts as if they were a web address and a phone number | Fixed, test |
 | Low | 9 more: "near me" and a second city were ignored without a word, Hindi "karna" became Karnal, a bare "Remote" beside another country counted as open to India, a company's boast lowered a match score, removing an education entry showed the wrong year, a note was lost when leaving the page, "Show more" failed after 1,025 results, and on Android the level meter could keep the microphone from the browser's recogniser | Fixed; tests for six. The Android fix is not tried on a real phone |
+
+## Round 5
+
+Nothing critical or high.
+
+| Severity | Found | Done |
+|---|---|---|
+| Medium | "In office" hid every opening that does not say where the work is done, which is most of them | They are now offered under "may match, but do not say", test |
+| Low | 10 more: "unpaid" kept a paid filter, "cloud developer" was read as software, a stipend beside "PPO" was read as not stated, a draft replaced a typed subject, weekly visitors were signed out, the application lists sent whole job texts, "Preferred first name" was left blank, "I sent it" confirmed nothing, internships with "experienced" found nothing, "bina experience" searched in the town of Bina | Fixed; tests for nine |

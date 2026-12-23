@@ -94,15 +94,19 @@ export function EmailApply({ application, onChange }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                 />
-                <Button
-                  label="I sent it"
-                  size="lg"
-                  clickAction={() =>
-                    attempt(async () =>
-                      onChange(await changeApplication(application.id, { status: "applied" })),
-                    )
-                  }
-                />
+                {["interested", "prepared"].includes(application.status) ? (
+                  <Button
+                    label="I sent it"
+                    size="lg"
+                    clickAction={() =>
+                      attempt(async () =>
+                        onChange(await changeApplication(application.id, { status: "applied" })),
+                      )
+                    }
+                  />
+                ) : (
+                  <p role="status">Marked as applied.</p>
+                )}
               </>
             )}
             {me?.signed_in && me.may_send && !me.gmail_connected && (

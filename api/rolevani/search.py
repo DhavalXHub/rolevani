@@ -41,7 +41,7 @@ def position(filters):
 def build(filters):
     """Return (conditions, softer, values).
 
-    `softer` holds pairs of (confirmed, not stated) for pay and level. A listing that does not state them
+    `softer` holds pairs of (confirmed, not stated) for pay, level, way of working and the like. A listing that does not state them
     is never counted as a match; it goes to its own section.
     """
     where, softer, values = [OPEN], [], {"lat": None, "lon": None, "words": ""}
@@ -52,7 +52,7 @@ def build(filters):
     if filters.level == "fresher" and filters.kind != "internship":
         accepted = "listing.level = 'fresher'" if filters.kind == "job" else "listing.level IN ('fresher', 'internship')"
         softer.append((accepted, "listing.level IS NULL"))
-    elif filters.level == "experienced":
+    elif filters.level == "experienced" and filters.kind != "internship":
         softer.append(("listing.level = 'experienced'", "listing.level IS NULL"))
     if filters.topic:
         where.append("listing.topics @> ARRAY[%(topic)s]")
@@ -72,7 +72,11 @@ def build(filters):
     elif filters.paid:
         softer.append(("listing.pay_status = 'paid'", "listing.pay_status = 'unstated'"))
     if filters.workplace:
-        where.append("listing.workplace = %(workplace)s")
+        if filters.workplace == "remote":
+            where.append("listing.workplace = %(workplace)s")
+        else:
+            # Most employers do not say that a job is at the office.
+            softer.append(("listing.workplace = %(workplace)s", "listing.workplace IS NULL"))
         values["workplace"] = filters.workplace
     if filters.max_months:
         softer.append(("listing.duration_months <= %(max_months)s", "listing.duration_months IS NULL"))

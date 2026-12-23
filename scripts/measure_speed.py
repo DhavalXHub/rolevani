@@ -1,10 +1,11 @@
-"""Time searches one after another and print the middle and slow end in milliseconds.
+"""Time searches one after another and save the middle and slow end, in milliseconds, to eval/speed.json.
 
 From api/:  uv run python ../scripts/measure_speed.py https://rolevani.vercel.app
 """
 import json
 import sys
 import time
+from pathlib import Path
 
 import httpx
 
@@ -35,7 +36,9 @@ def main(origin):
             for name, seconds in (("read the sentence", read - started), ("search", done - read), ("sentence to results", done - started)):
                 found[name].append(1000 * seconds)
             time.sleep(PAUSE)
-    print(json.dumps({name: summary(times) for name, times in found.items()}, indent=1))
+    text = json.dumps({"address": origin} | {name: summary(times) for name, times in found.items()}, indent=1)
+    (Path(__file__).parents[1] / "eval/speed.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(text)
 
 
 if __name__ == "__main__":

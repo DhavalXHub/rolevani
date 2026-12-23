@@ -98,6 +98,10 @@ def test_requests_that_were_once_misread(text, expected):
     ("jobs in delhi", {"state": None, "city": "New Delhi"}),
     ("react js internship", {"skills": ["react"], "words": ""}),
     ("node js developer internship", {"skills": ["node.js"], "words": ""}),
+    ("bina experience wali job ahmedabad mein", {"kind": "job", "level": "fresher", "city": "Ahmedabad"}),
+    ("flutter developer jobs", {"topic": "mobile"}),
+    ("cloud developer jobs", {"topic": "cloud"}),
+    ("embedded developer jobs", {"topic": "hardware"}),
     ("mujhe internship karna hai", {"kind": "internship", "city": None, "words": ""}),
     ("next.js jobs", {"skills": ["next.js"], "words": ""}),
 ])
@@ -126,3 +130,10 @@ def test_a_new_search_does_not_keep_the_old_one(text):
 def test_a_short_answer_changes_the_search(text, change):
     before = parse("marketing internships in mumbai").filters
     assert parse(text, before).filters.model_dump() == before.model_dump() | change
+
+
+def test_unpaid_ends_a_paid_filter_and_is_reported():
+    earlier = parse("paid internships in pune above 10000").filters
+    changed = parse("unpaid ones", earlier)
+    assert (changed.filters.paid, changed.filters.min_pay, changed.filters.city) == (False, None, "Pune")
+    assert changed.unused == ["unpaid"]

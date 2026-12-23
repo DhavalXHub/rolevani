@@ -7,12 +7,11 @@
     "percent": 99.2
    },
    "test": {
-    "right": 46,
+    "right": 47,
     "of": 55,
-    "percent": 83.6
+    "percent": 85.5
    },
    "wrong_in_test": [
-    "bina experience wali job ahmedabad mein",
     "grphic designer jobs",
     "jobs with 12 lpa package",
     "logistics jobs in Mundra",
@@ -30,12 +29,11 @@
     "percent": 97.7
    },
    "test": {
-    "right": 50,
+    "right": 51,
     "of": 55,
-    "percent": 90.9
+    "percent": 92.7
    },
    "wrong_in_test": [
-    "bina experience wali job ahmedabad mein",
     "logistics jobs in Mundra",
     "second year btech internships",
     "internships starting next month",
@@ -187,5 +185,283 @@
    "with_no_result": []
   }
  },
- "live": null
+ "forms": {
+  "forms": 21,
+  "fields": 151,
+  "filled_correctly": 103,
+  "left_blank_correctly": 48,
+  "wrong": 0,
+  "blank_but_known": 0
+ },
+ "live": {
+  "measured_at": "2026-12-23T15:48:13+00:00",
+  "by_source": [
+   {
+    "source": "smartrecruiters",
+    "openings": 1834,
+    "internships": 5,
+    "fresher_jobs": 48,
+    "paid_internships": 0
+   },
+   {
+    "source": "greenhouse",
+    "openings": 1291,
+    "internships": 21,
+    "fresher_jobs": 25,
+    "paid_internships": 4
+   },
+   {
+    "source": "himalayas",
+    "openings": 1188,
+    "internships": 183,
+    "fresher_jobs": 157,
+    "paid_internships": 44
+   },
+   {
+    "source": "ashby",
+    "openings": 522,
+    "internships": 2,
+    "fresher_jobs": 13,
+    "paid_internships": 1
+   },
+   {
+    "source": "lever",
+    "openings": 497,
+    "internships": 14,
+    "fresher_jobs": 20,
+    "paid_internships": 1
+   },
+   {
+    "source": "remotive",
+    "openings": 6,
+    "internships": 0,
+    "fresher_jobs": 0,
+    "paid_internships": 0
+   },
+   {
+    "source": "recruitee",
+    "openings": 3,
+    "internships": 0,
+    "fresher_jobs": 0,
+    "paid_internships": 0
+   }
+  ],
+  "by_city": [
+   {
+    "city": "Bengaluru",
+    "openings": 1747,
+    "internships": 21
+   },
+   {
+    "city": "Gurugram",
+    "openings": 322,
+    "internships": 3
+   },
+   {
+    "city": "Mumbai",
+    "openings": 248,
+    "internships": 5
+   },
+   {
+    "city": "Hyderabad",
+    "openings": 216,
+    "internships": 0
+   },
+   {
+    "city": "Pune",
+    "openings": 184,
+    "internships": 0
+   },
+   {
+    "city": "Noida",
+    "openings": 116,
+    "internships": 5
+   },
+   {
+    "city": "Chennai",
+    "openings": 113,
+    "internships": 0
+   },
+   {
+    "city": "New Delhi",
+    "openings": 81,
+    "internships": 0
+   },
+   {
+    "city": "Coimbatore",
+    "openings": 56,
+    "internships": 0
+   },
+   {
+    "city": "Ahmedabad",
+    "openings": 52,
+    "internships": 0
+   },
+   {
+    "city": "Hosur",
+    "openings": 40,
+    "internships": 0
+   },
+   {
+    "city": "Sanand",
+    "openings": 27,
+    "internships": 0
+   },
+   {
+    "city": "Thiruvananthapuram",
+    "openings": 25,
+    "internships": 0
+   },
+   {
+    "city": "Faridabad",
+    "openings": 23,
+    "internships": 3
+   },
+   {
+    "city": "Gandhinagar",
+    "openings": 18,
+    "internships": 1
+   }
+  ],
+  "near_ahmedabad": {
+   "openings": 96,
+   "internships": 1,
+   "fresher_jobs": 4
+  },
+  "delay_until_shown": [
+   {
+    "source": "smartrecruiters",
+    "new_openings": 8,
+    "minutes_p50": 16,
+    "minutes_p95": 49
+   },
+   {
+    "source": "greenhouse",
+    "new_openings": 1,
+    "minutes_p50": 60,
+    "minutes_p95": 60
+   }
+  ],
+  "refresh_runs": [
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T13:23:17.453562+00:00",
+    "seconds": 550,
+    "feeds_checked": 499,
+    "feeds_failed": 31,
+    "added": 3568,
+    "changed": 0,
+    "closed": 0
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T14:41:16.193110+00:00",
+    "seconds": 468,
+    "feeds_checked": 475,
+    "feeds_failed": 344,
+    "added": 987,
+    "changed": 860,
+    "closed": 2
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T15:10:51.107902+00:00",
+    "seconds": 218,
+    "feeds_checked": 126,
+    "feeds_failed": 0,
+    "added": 2,
+    "changed": 2147,
+    "closed": 146
+   },
+   {
+    "trigger": "workflow_dispatch",
+    "started_at": "2026-12-23T15:16:18.871568+00:00",
+    "seconds": 355,
+    "feeds_checked": 313,
+    "feeds_failed": 0,
+    "added": 1199,
+    "changed": 765,
+    "closed": 79
+   }
+  ],
+  "recheck": {
+   "total": {
+    "feeds": 82,
+    "shown": 2570,
+    "wrongly_open": 11,
+    "at_source": 2535,
+    "not_shown_yet": 1
+   },
+   "by_source": {
+    "ashby": {
+     "feeds": 20,
+     "shown": 136,
+     "wrongly_open": 1,
+     "at_source": 135,
+     "not_shown_yet": 0
+    },
+    "greenhouse": {
+     "feeds": 20,
+     "shown": 344,
+     "wrongly_open": 0,
+     "at_source": 344,
+     "not_shown_yet": 0
+    },
+    "lever": {
+     "feeds": 20,
+     "shown": 214,
+     "wrongly_open": 7,
+     "at_source": 207,
+     "not_shown_yet": 0
+    },
+    "smartrecruiters": {
+     "feeds": 20,
+     "shown": 1842,
+     "wrongly_open": 0,
+     "at_source": 1843,
+     "not_shown_yet": 1
+    },
+    "recruitee": {
+     "feeds": 1,
+     "shown": 3,
+     "wrongly_open": 3,
+     "at_source": 0,
+     "not_shown_yet": 0
+    },
+    "remotive": {
+     "feeds": 1,
+     "shown": 6,
+     "wrongly_open": 0,
+     "at_source": 6,
+     "not_shown_yet": 0
+    },
+    "himalayas": {
+     "feeds": 0,
+     "shown": 25,
+     "wrongly_open": 0,
+     "at_source": 0,
+     "not_shown_yet": 0
+    }
+   },
+   "feeds_that_did_not_answer": {}
+  }
+ },
+ "speed": {
+  "address": "https://rolevani.vercel.app",
+  "read the sentence": {
+   "p50": 154,
+   "p95": 643,
+   "count": 30
+  },
+  "search": {
+   "p50": 228,
+   "p95": 2428,
+   "count": 30
+  },
+  "sentence to results": {
+   "p50": 399,
+   "p95": 3344,
+   "count": 30
+  }
+ }
 }

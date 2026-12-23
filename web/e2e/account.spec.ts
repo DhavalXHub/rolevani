@@ -56,7 +56,10 @@ test("applying by email shows the exact message and offers Gmail", async ({ page
   await confirmProfile(page);
   await save(page, "Pune");
   await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await page.getByLabel("Subject").fill("My own subject");
   await page.getByRole("button", { name: "Write a draft from my profile" }).click();
+  await expect(page.getByLabel("Your note")).not.toHaveValue("");
+  await expect(page.getByLabel("Subject")).toHaveValue("My own subject");
   await page.getByLabel("Your note").fill("I would like to join your marketing team.");
   await expect(page.getByRole("button", { name: "Review the email" })).toBeHidden();
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -70,6 +73,7 @@ test("applying by email shows the exact message and offers Gmail", async ({ page
     /^https:\/\/mail\.google\.com\/mail\/\?.*jobs%40acme\.test/,
   );
   await message.getByRole("button", { name: "I sent it" }).click();
+  await expect(page.getByText("Marked as applied.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Marketing Intern/ })).toHaveAttribute(
     "aria-current",
     "true",

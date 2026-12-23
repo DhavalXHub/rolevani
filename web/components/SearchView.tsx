@@ -162,8 +162,8 @@ export function SearchView({ first }: { first: FirstReply | null }) {
                 <section className={styles.unstated}>
                   <h2>These may match, but do not say</h2>
                   <p>
-                    {reply.totals.unstated.toLocaleString("en-IN")} more openings leave out the pay, level or
-                    length you asked for. Check with the employer.
+                    {reply.totals.unstated.toLocaleString("en-IN")} more openings leave out something you
+                    asked for, such as the pay, the level or the way of working. Check with the employer.
                   </p>
                   <ResultList
                     items={unstated}
