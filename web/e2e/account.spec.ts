@@ -42,6 +42,11 @@ test("profile, match reasons, saving and preparing two applications together", a
   await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
   await listed.nth(0).click();
   await expect(page.getByLabel("Your note")).toHaveValue("My own words, not saved yet.");
+  // Nor must a look at another page.
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await page.getByRole("link", { name: "Apply", exact: true }).click();
+  await expect(page.getByLabel("Your note")).toHaveValue("My own words, not saved yet.");
   await page.getByText("Where each claim in the draft comes from").click();
   await expect(page.getByText("B.Tech in Computer Engineering").first()).toBeVisible();
 });
@@ -228,4 +233,21 @@ test("signing in stores no address and no browser details", async ({ page }) => 
   );
   await database.end();
   expect(rows).toEqual([{ address: "", browser: "", image: null }]);
+});
+
+test("removing the first entry leaves the second one's year", async ({ page }) => {
+  await signInAs(page, "Jaya");
+  await page.goto("/profile");
+  const add = page.getByRole("button", { name: "Add education" });
+  const years = page.getByLabel("Year of finishing");
+  await add.click();
+  await years.nth(0).fill("2027");
+  await add.click();
+  await years.nth(1).fill("2022");
+  await page
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
+  await expect(years).toHaveCount(1);
+  await expect(years).toHaveValue("2022");
 });

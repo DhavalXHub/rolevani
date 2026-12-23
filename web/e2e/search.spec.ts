@@ -328,3 +328,10 @@ test("going back keeps the search that is in the address", async ({ page }) => {
   await expect(titles).toHaveCount(before.length);
   await expect(titles.first()).toContainText("Marketing");
 });
+
+test("near me points to the location button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("What are you looking for?").fill("internships near me");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("To search near you, choose Place")).toBeVisible();
+});

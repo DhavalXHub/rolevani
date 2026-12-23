@@ -2,7 +2,7 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { type Application, getApplications, getProfile } from "@/lib/account";
 import { useLoad } from "@/lib/useLoad";
 import { useMe } from "@/lib/useMe";
@@ -11,13 +11,14 @@ import { ApplicationEditor, type Unsaved } from "./ApplicationEditor";
 import styles from "./ApplyView.module.css";
 
 const OPEN = new Set(["interested", "prepared"]);
+/** Outside the page, so that a note typed here is still there after a look at the profile. */
+const unsaved = new Map<number, Unsaved>();
 
 export function ApplyView() {
   const { me } = useMe();
   const { data, setData, error } = useLoad(getApplications, me?.signed_in === true);
   const { data: profile, error: profileError, reload } = useLoad(getProfile, me?.signed_in === true);
   const [openId, setOpenId] = useState<number | null>(null);
-  const unsaved = useRef(new Map<number, Unsaved>());
 
   useEffect(() => {
     const id = Number(new URLSearchParams(window.location.search).get("id"));
@@ -78,7 +79,7 @@ export function ApplyView() {
             key={current.id}
             application={current}
             profile={profile}
-            unsaved={unsaved.current}
+            unsaved={unsaved}
             onChange={replace}
           />
         </div>

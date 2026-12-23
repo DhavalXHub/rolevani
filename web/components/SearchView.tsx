@@ -28,6 +28,9 @@ const INITIALS =
   /\b(ai|aiml|apm|asic|bdr|bim|cad|hr|hvac|ml|nlp|qa|scm|sde|sdet|sdr|seo|soc|sre|ui|ux|vlsi)\b/g;
 const withInitials = (words: string) => words.replace(INITIALS, (word) => word.toUpperCase());
 
+/** The API pages no further than this. Another filter is quicker than reading on. */
+const MOST_SHOWN = 1000;
+
 export function SearchView({ first }: { first: FirstReply | null }) {
   const { me } = useMe();
   const search = useSearch(first);
@@ -61,6 +64,9 @@ export function SearchView({ first }: { first: FirstReply | null }) {
         ...Object.entries(understood.corrections).map(([typed, read]) => `Read “${typed}” as “${read}”.`),
         understood.topic_includes.length
           ? `This field covers ${understood.topic_includes.slice(0, 6).map(withInitials).join(", ")}.`
+          : "",
+        understood.unexplained.includes("near me")
+          ? "To search near you, choose Place and then “Use my location”."
           : "",
         understood.unexplained.length ? `Not used: “${understood.unexplained.join(" ")}”.` : "",
       ].filter(Boolean)
@@ -131,7 +137,7 @@ export function SearchView({ first }: { first: FirstReply | null }) {
           {reply && (
             <div className={styles.results} data-stale={isLoading || undefined}>
               <ResultList items={reply.items} openId={openId} onOpen={setOpenId} label="Matching openings" />
-              {reply.items.length < total && (
+              {reply.items.length < Math.min(total, MOST_SHOWN) && (
                 <Button label="Show more" size="lg" clickAction={() => search.loadMore("confirmed")} />
               )}
               {!isLoading && total === 0 && (
@@ -165,7 +171,7 @@ export function SearchView({ first }: { first: FirstReply | null }) {
                     onOpen={setOpenId}
                     label="Openings that leave something out"
                   />
-                  {unstated.length < reply.totals.unstated && (
+                  {unstated.length < Math.min(reply.totals.unstated, MOST_SHOWN) && (
                     <Button label="Show more" size="lg" clickAction={() => search.loadMore("unstated")} />
                   )}
                 </section>

@@ -36,6 +36,13 @@ NOT_FOR_APPLYING = re.compile(
 )
 
 
+def asked_years(text):
+    """Return each number of years of experience that the listing asks of the applicant."""
+    return [int(match.group(1)) for sentence in sentences(text)
+            if EXPERIENCE_WORD.search(sentence) and (ASKS.search(sentence) or not BOASTS.search(sentence))
+            for match in YEARS.finditer(sentence) if int(match.group(1)) <= MOST_YEARS_ASKED]
+
+
 def read_level(title, text, employment_type=""):
     """Return internship, fresher, experienced or None when the listing does not say."""
     if INTERN_TITLE.search(title) and not RUNS_INTERNSHIPS.search(title):
@@ -47,9 +54,7 @@ def read_level(title, text, employment_type=""):
         return "fresher"
     if SENIOR_TITLE.search(title):
         return "experienced"
-    years = [int(match.group(1)) for sentence in sentences(text)
-             if EXPERIENCE_WORD.search(sentence) and (ASKS.search(sentence) or not BOASTS.search(sentence))
-             for match in YEARS.finditer(sentence) if int(match.group(1)) <= MOST_YEARS_ASKED]
+    years = asked_years(text)
     if years:
         return "experienced" if max(years) >= 2 else "fresher"
     return "fresher" if FRESHER_TEXT.search(text) else None

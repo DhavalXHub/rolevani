@@ -3,13 +3,13 @@ import time
 import pytest
 
 from rolevani.classify import (
+    asked_years,
     read_apply_email,
     read_duration_months,
     read_level,
     read_topics,
     read_warnings,
 )
-from rolevani.match import YEARS
 from rolevani.pay import read_pay
 from rolevani.places import city_index, distance_km, find_cities, read_location, read_workplace
 from rolevani.text import plain_text
@@ -253,7 +253,7 @@ def test_only_a_denial_about_the_fee_counts(text, codes):
 ])
 def test_no_listing_makes_reading_slow(text):
     started = time.perf_counter()
-    list(YEARS.finditer(plain_text(text)))
+    asked_years(plain_text(text))
     assert time.perf_counter() - started < 1
 
 
@@ -308,3 +308,10 @@ def test_years_a_company_boasts_of_are_not_asked_of_the_applicant(title, text, l
 def test_other_currencies_are_never_read_as_rupees(text):
     pay = read_pay(text)
     assert (pay.minimum, pay.maximum) == (None, None)
+
+
+def test_a_bare_remote_with_another_country_is_not_open_to_india():
+    assert not read_location(["Remote"], "US", True).suits_india
+    assert read_location(["Remote - Global"], "US", True).open_remote
+    assert read_location(["Remote"], "", True).open_remote
+    assert read_location(["Remote"], "IN", True).in_india

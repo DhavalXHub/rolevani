@@ -61,3 +61,12 @@ Each round: all tests, types, lint and security checks; the app used as a guest 
 | Medium | "Node js" missed listings that say "Node.js" | Fixed, test |
 | Medium | The fix for missing rupee signs read some dollar salaries as rupees. The evaluation caught it before it was merged | Fixed, test; the scores are now part of the tests |
 | Low | 6 more: Back lost a search, a batch range, a "Show more" that did nothing, unclear profile errors, a blank panel while details load, words wrongly called "not used" | Fixed |
+
+## Round 4
+
+Nothing critical or high.
+
+| Severity | Found | Done |
+|---|---|---|
+| Medium | "B.Com" and "2023 - 2024" were removed from drafts as if they were a web address and a phone number | Fixed, test |
+| Low | 8 more: "near me" and a second city were ignored without a word, Hindi "karna" became Karnal, a bare "Remote" beside another country counted as open to India, a company's boast lowered a match score, removing an education entry showed the wrong year, a note was lost when leaving the page, "Show more" failed after 1,025 results, and on Android the level meter could keep the microphone from the browser's recogniser | Fixed; tests for six. The Android fix is not tried on a real phone |

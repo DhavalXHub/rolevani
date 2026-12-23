@@ -98,6 +98,7 @@ def test_requests_that_were_once_misread(text, expected):
     ("jobs in delhi", {"state": None, "city": "New Delhi"}),
     ("react js internship", {"skills": ["react"], "words": ""}),
     ("node js developer internship", {"skills": ["node.js"], "words": ""}),
+    ("mujhe internship karna hai", {"kind": "internship", "city": None, "words": ""}),
     ("next.js jobs", {"skills": ["next.js"], "words": ""}),
 ])
 def test_pay_places_and_frameworks_in_ordinary_words(text, expected):
@@ -106,8 +107,12 @@ def test_pay_places_and_frameworks_in_ordinary_words(text, expected):
 
 
 def test_what_cannot_be_used_is_reported():
-    assert parse("internship with stipend below 10000").unexplained == ["below 10000"]
-    assert parse("internship 20272").unexplained == ["20272"]
+    assert parse("internship with stipend below 10000").unused == ["below 10000"]
+    assert parse("internship 20272").unused == ["20272"]
+    assert parse("internships near me").unused == ["near me"]
+    assert parse("internship in mumbai or pune").unused == ["Pune"]
+    assert parse("internships near pune").unused == []
+    assert parse("jobs in delhi ncr").unused == []
 
 
 @pytest.mark.parametrize("text", ["Remote software internships", "Paid marketing internships", "In Pune finance jobs"])

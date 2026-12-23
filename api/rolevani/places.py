@@ -108,7 +108,8 @@ def read_location(texts, country="", remote=False):
             open_remote = True
             names_region = names_region or bool(rest) or "anywhere" in text.lower()
     # "Remote" beside "Boise, Idaho" means remote from Idaho, unless an entry says "Global" or "Asia".
-    open_remote = open_remote and (names_region or not names_elsewhere)
+    # A country given beside a bare "Remote" is where the person must be.
+    open_remote = open_remote and (names_region or not (names_elsewhere or country))
     return Location(tuple(cities), in_india, open_remote and not in_india)
 
 

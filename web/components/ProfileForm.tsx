@@ -179,9 +179,12 @@ export function ProfileForm({ facts: initial, isConfirmed, typed, onSave }: Prop
         <section key={name} className={styles.section}>
           <h2>{title}</h2>
           {entriesOf(name).map((entry, index) => (
-            // Entries have no other identity, and are only added at the end or removed.
-            // biome-ignore lint/suspicious/noArrayIndexKey: see above
-            <fieldset key={index} className={`${styles.group} ${styles.entry}`}>
+            // Entries have no identity of their own. With their number in the key, removing one draws the rest afresh.
+            <fieldset
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              key={`${entriesOf(name).length}-${index}`}
+              className={`${styles.group} ${styles.entry}`}
+            >
               <legend className="visually-hidden">
                 {title} {index + 1}
               </legend>

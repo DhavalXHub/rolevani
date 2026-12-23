@@ -101,6 +101,7 @@ def read_ashby(data, company):
         if not job.get("isListed", True):
             continue
         address = (job.get("address") or {}).get("postalAddress") or {}
+        country = address.get("addressCountry") or ""
         others = [place.get("location") or "" for place in job.get("secondaryLocations") or []]
         listings.append(RawListing(
             external_id=job["id"],
@@ -110,7 +111,8 @@ def read_ashby(data, company):
             listing_url=job["jobUrl"],
             apply_url=job.get("applyUrl") or job["jobUrl"],
             locations=[job.get("location") or "", *others],
-            country=address.get("addressCountry") or "",
+            # For a remote job this is the office's address, which does not say where the person must be.
+            country="" if job.get("isRemote") and country not in {"IN", "India"} else country,
             remote=bool(job.get("isRemote")),
             workplace=job.get("workplaceType") or "",
             employment_type=job.get("employmentType") or "",

@@ -81,8 +81,9 @@ FILLER = {
     "kaam", "koi", "achhi", "achha", "liye", "nayi", "naya", "naye", "zyada", "jyada", "upar", "kam", "using", "use",
     "learn", "where", "what", "how", "sort", "by", "short", "paying", "pays", "summer", "winter", "systems",
     "annum", "available", "currently", "best", "top", "real", "right", "tell", "if", "has", "will", "should", "could",
-    "include", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
+    "include", "karna", "karni", "karne", "chahta", "chahte", "chahti", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
 }
+NEAR_ME = re.compile(r"\b(near ?by|(near|around|close to) me|in my (area|city)|mere paas|near)\s*$|\b(near|around|close to) me\b")
 NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
 RESET = re.compile(r"\b(start over|clear (all|everything|filters)|reset|new search)\b")
 FOLLOW_UP = re.compile(r"^\s*(only|just|sirf|also|and|but|now|instead|make it|change|what about|how about|show only|within|sort)\b")
@@ -108,6 +109,8 @@ class Parsed:
     filters: Filters
     corrections: dict = field(default_factory=dict)
     unexplained: list = field(default_factory=list)
+    # Understood, but there is no filter for it, so a model could not help either.
+    unused: list = field(default_factory=list)
 
 
 @cache
@@ -232,6 +235,7 @@ def parse(text, previous=None):
     if reader.take(FRESHER):
         found["level"] = "fresher"
 
+    near_me = reader.take(NEAR_ME)
     cities = find_cities(reader.text)
     if cities:
         found["city"] = city_label(cities[0])
@@ -276,5 +280,7 @@ def parse(text, previous=None):
         filters = Filters(**found)
     # Say what was left out: there is no filter for "not" or for the most pay, and a stray number has no meaning here.
     numbers = re.findall(r"\b\d[\d,]{3,}\b", reader.text)
-    unexplained = [*(part.group().strip() for part in (refused, most_pay) if part), *left, *numbers]
-    return Parsed(filters, corrections, unexplained)
+    unused = [part.group().strip() for part in (refused, most_pay) if part] + [city_label(city) for city in cities[1:]] + numbers
+    if near_me and not cities and "state" not in found and filters.lat is None:
+        unused.append("near me")
+    return Parsed(filters, corrections, left, unused)

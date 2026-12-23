@@ -133,7 +133,7 @@ def understand(sentence: Sentence, request: Request, user: Annotated[User | None
     return {
         "filters": filters,
         "corrections": parsed.corrections,
-        "unexplained": left,
+        "unexplained": [*left, *parsed.unused],
         "topic_includes": topics()[topic]["title_words"] if topic else [],
     }
 

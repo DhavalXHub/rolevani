@@ -71,7 +71,11 @@ class Facts(Strict):
     wants_paid_only: bool = False
 
 
-CONTACT = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]{1,60}\.(?:com|in|io|dev|org|net|co|me|app)(?:/\S*)?|\S{1,64}@\S{1,80}|(?<!\d)\+?\d[\d -]{8,16}\d", re.I)
+# Links, addresses and numbers of ten digits or more. "B.Com", "ASP.NET" and "2023 - 2024" are not contact details.
+CONTACT = re.compile(
+    r"(?:https?://|www\.)\S+|\S{1,64}@\S{1,80}|\b[\w-]{1,60}\.[a-z]{2,6}/\S+|"
+    r"\b(?!(?:socket|draw|asp|ado)\.)[\w-]{3,60}\.(?-i:com|in|io|dev|org|net|co|me|app)\b|"
+    r"(?<!\d)\+?(?:\d[ -]{0,2}){9,14}\d", re.I)
 
 
 def citable(facts: Facts) -> dict[str, str]:
