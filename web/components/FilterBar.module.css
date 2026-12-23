@@ -98,6 +98,20 @@
   font-weight: 600;
 }
 
+.place .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.place .check input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--color-accent);
+}
+
 .place input,
 .place select {
   min-height: 44px;

@@ -52,7 +52,7 @@ If the text does not say, the answer is "not stated". The app never guesses.
 2. If something remains, [`understand.py`](../api/rolevani/understand.py) asks a language model to help. The model can only fill in the same filters, and its answer is checked. If the model is down, the rules' answer is used.
 3. The filters appear on the page, where they can be changed. That is why a mistake here is a small one.
 
-**Voice** is in [`useVoice.ts`](../web/lib/useVoice.ts). It uses the browser's own speech recognition where that exists. Otherwise it records up to 15 seconds and sends them to a speech service. Either way the result is text, and then the steps above apply.
+**Voice** is in [`useVoice.ts`](../web/lib/useVoice.ts). It uses the browser's own speech recognition where that exists. A pause of two and a half seconds ends the sentence, so there is time to think. Otherwise it records up to 15 seconds and sends them to a speech service. Either way the result is text, and then the steps above apply.
 
 ## 4. Searching
 

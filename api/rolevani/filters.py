@@ -26,6 +26,8 @@ class Filters(BaseModel):
     lat: float | None = Field(None, ge=-90, le=90)
     lon: float | None = Field(None, ge=-180, le=180)
     workplace: Literal["remote", "hybrid", "office"] | None = None
+    # "Ahmedabad or remote": remote openings count as well as those near the place.
+    or_remote: bool = False
     max_months: int | None = Field(None, ge=1, le=24)
     start_month: str | None = Field(None, pattern=r"^20[2-3]\d-(0[1-9]|1[0-2])$")
     graduation_year: int | None = Field(None, ge=2020, le=2039)

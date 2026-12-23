@@ -104,6 +104,17 @@ def test_minimum_pay_and_remote(world):
     assert titles(database, topic="ai", workplace="remote", city="Ahmedabad") == ["AI Intern (Remote)"]
 
 
+def test_a_place_or_remote_finds_both(world):
+    database, *_ = world
+    asked = {"kind": "internship", "topic": "ai"}
+    near, remote = (set(titles(database, **asked, **place)) for place in ({"city": "Ahmedabad"}, {"workplace": "remote"}))
+    assert near and remote and not near & remote
+    assert set(titles(database, city="Ahmedabad", or_remote=True, **asked)) == near | remote
+    assert set(titles(database, state="Gujarat", or_remote=True, **asked)) >= near | remote
+    offered = [offer["label"] for offer in search.suggestions(database, Filters(topic="legal", city="Ahmedabad", or_remote=True))]
+    assert "Include remote openings" not in offered
+
+
 def test_office_openings_that_do_not_say_so_are_offered(world):
     database, *_ = world
     asked = {"kind": "internship", "topic": "ai", "city": "Ahmedabad"}

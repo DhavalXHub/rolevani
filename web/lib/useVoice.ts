@@ -9,6 +9,7 @@ export type VoiceState =
 type Recognition = EventTarget & {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   start(): void;
   stop(): void;
   abort(): void;
@@ -25,6 +26,11 @@ type SpeechWindow = Window & {
 };
 
 const LONGEST_RECORDING_MS = 15_000;
+/** People stop to think inside a sentence, so only a longer silence ends it. */
+const SILENCE_MS = 2_500;
+/** The first bar of the level meter. */
+const SPEAKING_LEVEL = 0.12;
+const LONGEST_LISTENING_MS = 30_000;
 
 /** Speech to text: the browser's own recogniser where there is one, otherwise a short recording sent to Whisper. */
 export function useVoice(onText: (text: string, isFinal: boolean) => void) {
@@ -72,7 +78,12 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
     // On Android only one of them can hear the microphone, so the recogniser gets it and there is no meter.
     const isShared = !(Recognizer && /Android/i.test(navigator.userAgent));
-    const stopMeter = isShared ? watchLevel(stream, setLevel) : () => undefined;
+    let lastLoud = 0;
+    const measure = (loudness: number) => {
+      setLevel(loudness);
+      if (loudness > SPEAKING_LEVEL) lastLoud = Date.now();
+    };
+    const stopMeter = isShared ? watchLevel(stream, measure) : () => undefined;
     const release = () => {
       stopMeter();
       for (const track of stream.getTracks()) track.stop();
@@ -82,10 +93,16 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
     const record = () => {
       const recorder = new MediaRecorder(stream);
       const parts: Blob[] = [];
-      const timer = setTimeout(() => recorder.state === "recording" && recorder.stop(), LONGEST_RECORDING_MS);
+      const stopRecording = () => recorder.state === "recording" && recorder.stop();
+      const timer = setTimeout(stopRecording, LONGEST_RECORDING_MS);
+      const pause = setInterval(
+        () => lastLoud > 0 && Date.now() - lastLoud > SILENCE_MS && stopRecording(),
+        250,
+      );
       recorder.ondataavailable = (event) => parts.push(event.data);
       recorder.onstop = async () => {
         clearTimeout(timer);
+        clearInterval(pause);
         cleanUp();
         const waiting = attempt.current;
         setState("processing");
@@ -105,9 +122,10 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
           setState("failed");
         }
       };
-      stopRef.current = () => recorder.state === "recording" && recorder.stop();
+      stopRef.current = stopRecording;
       cleanupRef.current = () => {
         clearTimeout(timer);
+        clearInterval(pause);
         recorder.onstop = null;
         if (recorder.state === "recording") recorder.stop();
         release();
@@ -130,18 +148,32 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       }
     };
     const recognition = new Recognizer();
+    let earlier = "";
     let heard = "";
     let handedOver = false;
+    let isDone = false;
+    let silence: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      isDone = true;
+      recognition.stop();
+    };
+    const longest = setTimeout(finish, LONGEST_LISTENING_MS);
+    // Android repeats words when it listens without a break, so there it is started again instead.
+    recognition.continuous = isShared;
     recognition.lang = "en-IN";
     recognition.interimResults = true;
     recognition.onresult = ({ results }) => {
-      heard = Array.from(results, (result) => result[0]?.transcript ?? "").join(" ");
+      const now = Array.from(results, (result) => result[0]?.transcript.trim() ?? "").join(" ");
+      heard = `${earlier} ${now}`.trim();
+      clearTimeout(silence);
+      silence = setTimeout(finish, SILENCE_MS);
       onTextRef.current(heard, false);
     };
     recognition.onerror = ({ error }) => {
       if (error === "network" || error === "service-not-allowed" || error === "language-not-supported") {
         // Some browsers offer the recogniser but have no service behind it.
         handedOver = true;
+        clearTimeout(longest);
         if (isShared) record();
         else void listenAgain();
       } else if (error === "not-allowed") {
@@ -152,12 +184,20 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
     };
     recognition.onend = () => {
       if (handedOver) return;
+      if (!isDone && heard !== earlier) {
+        // The browser stopped at a short pause. Keep listening until the silence is long enough.
+        earlier = heard;
+        recognition.start();
+        return;
+      }
       cleanUp();
-      setState(heard.trim() ? "ready" : "unclear");
-      if (heard.trim()) onTextRef.current(heard.trim(), true);
+      setState(heard ? "ready" : "unclear");
+      if (heard) onTextRef.current(heard, true);
     };
-    stopRef.current = () => recognition.stop();
+    stopRef.current = finish;
     cleanupRef.current = () => {
+      clearTimeout(silence);
+      clearTimeout(longest);
       recognition.onend = null;
       recognition.abort();
       release();

@@ -148,7 +148,8 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
   }
 
   const near = `Within ${filters.km} km of ${filters.city ?? "you"}`;
-  const label = filters.state ? `In ${filters.state}` : isSet ? near : "Place";
+  const where = filters.state ? `In ${filters.state}` : near;
+  const label = isSet ? where + (filters.or_remote ? ", or remote" : "") : "Place";
   return (
     <div
       className={styles.filter}
@@ -191,6 +192,16 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
                   ))}
               </select>
             </label>
+            {isSet && filters.workplace === null && (
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={filters.or_remote}
+                  onChange={(event) => onChange({ or_remote: event.target.checked })}
+                />
+                Include remote openings
+              </label>
+            )}
             {problem && <p role="alert">{problem}</p>}
             <Button label="Show openings here" variant="primary" onClick={apply} />
             <Button
@@ -212,7 +223,9 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
           type="button"
           className={styles.clear}
           aria-label="Clear place"
-          onClick={() => onChange({ city: null, state: null, lat: null, lon: null, km: NO_FILTERS.km })}
+          onClick={() =>
+            onChange({ city: null, state: null, lat: null, lon: null, km: NO_FILTERS.km, or_remote: false })
+          }
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -281,7 +294,7 @@ export function FilterBar({ filters, topics, settled, onChange, onClear }: Props
           order={5}
           options={WORKPLACES}
           value={filters.workplace}
-          onChange={(value) => onChange({ workplace: value as Filters["workplace"] })}
+          onChange={(value) => onChange({ workplace: value as Filters["workplace"], or_remote: false })}
         />
       )}
       {(showMore || filters.level !== null) && (

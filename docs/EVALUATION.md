@@ -7,8 +7,8 @@
 <!-- scores -->
 | Test | Result |
 |---|---|
-| Requests, all filters right: tuning set | 130 of 131 (99.2%) rules only; 128 of 131 (97.7%) with a model |
-| Requests, all filters right: **test set** | 47 of 55 (85.5%) rules only; **51 of 55 (92.7%) with a model** |
+| Requests, all filters right: tuning set | 131 of 132 (99.2%) rules only; 129 of 132 (97.7%) with a model |
+| Requests, all filters right: **test set** | 49 of 55 (89.1%) rules only; **51 of 55 (92.7%) with a model** |
 | Voice: word error rate | 10.1% |
 | Voice: same filters as the typed sentence | 32 of 40 (80.0%) |
 | Voice: time to text | 0.54 s in the middle, 0.72 s at the slow end |
@@ -110,3 +110,4 @@ Found and fixed:
 14. **"bina experience wali job ahmedabad mein"** searched in Bina, a town. "Bina" is also Hindi for "without". This sentence is in the test set, so its fix makes that score slightly less independent.
 15. **"Fortune 100 brand"** put software internships under marketing, because "brand" alone meant marketing.
 16. **Eight pairs were merged wrongly** in the first run, mostly shops of one chain in one city.
+17. **"Can you find me the internship that is paid and looking for AI role and it should be at Ahmedabad or remote?"**, spoken by the owner on the live site, gave irrelevant results. Two faults were found. The browser's recogniser could stop at the first short pause and search for half a sentence, which is the likely cause but was not observed. And "Ahmedabad or remote" became remote only. Every clip and sentence in these sets was short and had one place, so none of them showed it. Both are fixed, and this sentence is now in the tuning set. The same fix ignores more small talk, which also raised the rules-only test score from 47 to 49.
