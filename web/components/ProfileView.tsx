@@ -72,10 +72,15 @@ export function ProfileView() {
   }
 
   async function save(facts: Facts) {
-    await attempt(async () => {
+    setMessage("");
+    try {
       setData(await saveProfile(facts, true));
       setMessage("Your profile is confirmed. Drafts and match scores now use it.");
-    });
+      return "";
+    } catch (problem) {
+      // Shown beside the button, because the top of this long page is out of sight.
+      return (problem as Error).message;
+    }
   }
 
   return (

@@ -37,24 +37,30 @@ export function send<T>(path: string, data: unknown, method = "POST"): Promise<T
   });
 }
 
-function query(filters: Filters, more: Record<string, string | number> = {}) {
+/** Ask with these filters. The device position goes in a header, because hosts write addresses to their logs. */
+function ask<T>(
+  path: string,
+  { lat, lon, ...filters }: Filters,
+  more: Record<string, string | number> = {},
+  init: RequestInit = {},
+) {
   const values = Object.entries(more).map(([name, value]) => [name, String(value)]);
-  return new URLSearchParams([["filters", JSON.stringify(filters)], ...values]).toString();
+  const query = new URLSearchParams([["filters", JSON.stringify(filters)], ...values]);
+  const headers: HeadersInit = lat === null || lon === null ? {} : { "X-Position": `${lat},${lon}` };
+  return api<T>(`${path}?${query}`, { ...init, headers });
 }
 
 export const understand = (text: string, previous: Filters | null) =>
   send<Understood>("/understand", { text, previous });
 
 export const searchListings = (filters: Filters, signal?: AbortSignal) =>
-  api<SearchReply>(`/listings?${query(filters)}`, { signal });
+  ask<SearchReply>("/listings", filters, {}, { signal });
 
 export const moreListings = (filters: Filters, section: Section, offset: number, upto: number) =>
-  api<{ items: Listing[] }>(`/listings?${query(filters, { section, offset, upto })}`);
+  ask<{ items: Listing[] }>("/listings", filters, { section, offset, upto });
 
 export const lookForChanges = (filters: Filters, after: number, shown: number[]) =>
-  api<{ total: number; closed: number[] }>(
-    `/listings/new?${query(filters, { after, shown: shown.join(",") })}`,
-  );
+  ask<{ total: number; closed: number[] }>("/listings/new", filters, { after, shown: shown.join(",") });
 
 export const getListing = (id: number) => api<ListingDetail>(`/listings/${id}`);
 

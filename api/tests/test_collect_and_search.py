@@ -112,6 +112,27 @@ def test_office_openings_that_do_not_say_so_are_offered(world):
     assert not silent & set(titles(database, workplace="office", **asked))
 
 
+def test_a_copy_is_shown_when_its_original_has_expired(world):
+    database, *_ = world
+    database.execute("BEGIN")
+    first, second = [row["id"] for row in database.execute(
+        "SELECT id FROM listings WHERE closed_at IS NULL AND same_as IS NULL ORDER BY id LIMIT 2").fetchall()]
+    database.execute("UPDATE listings SET expires_at = now() - interval '1 day' WHERE id = %s", (first,))
+    database.execute("UPDATE listings SET same_as = %s WHERE id = %s", (first, second))
+    collect.free_from_expired(database)
+    assert database.execute("SELECT same_as FROM listings WHERE id = %s", (second,)).fetchone()["same_as"] is None
+    database.rollback()
+
+
+def test_the_position_is_read_from_a_header_and_never_shared(world):
+    from main import app
+    client = TestClient(app, headers={"Origin": "http://testserver"})
+    reply = client.get("/api/py/listings/new", params={"filters": "{}", "after": 1}, headers={"X-Position": "23.03,72.59"})
+    assert reply.status_code == 200 and reply.headers["cache-control"] == "no-store"
+    assert "public" in client.get("/api/py/listings/new", params={"filters": "{}", "after": 1}).headers["cache-control"]
+    assert client.get("/api/py/listings", headers={"X-Position": "1;2"}).status_code == 422
+
+
 def test_internships_ignore_a_level_left_from_an_earlier_search(world):
     database, *_ = world
     assert titles(database, kind="internship", topic="ai", level="experienced") == titles(database, kind="internship", topic="ai")

@@ -95,7 +95,8 @@ type Props = {
   isConfirmed: boolean;
   /** Always holds what is typed, saved or not. */
   typed: RefObject<Facts | null>;
-  onSave: (facts: Facts) => Promise<void>;
+  /** Returns what is wrong, or nothing when it was saved. */
+  onSave: (facts: Facts) => Promise<string>;
 };
 
 export function ProfileForm({ facts: initial, isConfirmed, typed, onSave }: Props) {
@@ -128,7 +129,7 @@ export function ProfileForm({ facts: initial, isConfirmed, typed, onSave }: Prop
     }
     setProblem("");
     setIsSaving(true);
-    await onSave(collect());
+    setProblem(await onSave(collect()));
     setIsSaving(false);
   }
 
@@ -255,7 +256,15 @@ export function ProfileForm({ facts: initial, isConfirmed, typed, onSave }: Prop
           size="lg"
           isLoading={isSaving}
         />
-        {problem ? <p role="alert">{problem}</p> : <p>Only details you confirm are used in drafts.</p>}
+        {problem ? (
+          <p role="alert">{problem}</p>
+        ) : (
+          <p>
+            {isConfirmed
+              ? "Confirmed. Save again after a change."
+              : "Only details you confirm are used in drafts."}
+          </p>
+        )}
       </div>
     </form>
   );

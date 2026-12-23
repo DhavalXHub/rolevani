@@ -86,6 +86,10 @@ FILLER = {
     "include", "karna", "karni", "karne", "chahta", "chahte", "chahti", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
 }
 GENERAL_WORDS = {"developer", "programmer", "coding", "engineering"}
+# "IT" is a field here, but "it" is also an ordinary word.
+IT = re.compile(r"\b(information technology|it(?= (?:jobs?|interns?|internships?|sector|companies|company|field|freshers?|roles?|industry|openings?)\b))\b")
+# "3-5 lpa" asks for at least 3.
+PAY_RANGE = re.compile(r"\b(\d[\d,.]{0,11}) ?(k|thousand|lakhs?|lpa)? ?(?:-|–|to) ?(?:rs\.?|₹)? ?\d[\d,.]{0,11} ?(k|thousand|lakhs?|lpa)\b")
 NEAR_ME = re.compile(r"\b(near ?by|(near|around|close to) me|in my (area|city)|mere paas|near)\s*$|\b(near|around|close to) me\b")
 NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
 RESET = re.compile(r"\b(start over|clear (all|everything|filters)|reset|new search)\b")
@@ -188,6 +192,7 @@ def parse(text, previous=None):
     """Read a sentence. With `previous`, a follow-up such as "only remote ones" changes that search."""
     lowered = re.sub(r"[“”\"!?]", " ", text.lower()).replace("’", "'")
     lowered = SPOKEN_AMOUNT.sub(_spoken_amount, lowered)
+    lowered = PAY_RANGE.sub(lambda match: f"{match.group(1)} {match.group(2) or match.group(3)}", IT.sub("software", lowered))
     corrections = {}
     lowered = JS.sub(lambda match: match.group(1) + (".js" if match.group(1) in {"node", "next"} else ""), lowered)
     reader = _Reader(_correct_spelling(re.sub(r"[ \t\n]+", " ", lowered), corrections))
@@ -258,6 +263,8 @@ def parse(text, previous=None):
     if skills:
         found["skills"] = skills[:8]
     for word, name in _topic_words():
+        if word == "engineering" and not FILLER.issuperset(reader.text.partition(" engineering")[0].split()[-1:]):
+            continue  # "Chemical engineering" is not software, so the words are searched for.
         if reader.take(re.compile(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])")):
             found.setdefault("topic", name)
 

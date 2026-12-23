@@ -335,3 +335,17 @@ test("near me points to the location button", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByText("To search near you, choose Place")).toBeVisible();
 });
+
+test("searching near the device keeps its position out of every address", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 23.0258, longitude: 72.5873 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Place", exact: true }).click();
+  const asked = page.waitForRequest((request) => request.url().includes("/api/py/listings?"));
+  await page.getByRole("button", { name: "Use my location" }).click();
+  const request = await asked;
+  expect(request.headers()["x-position"]).toBe("23.03,72.59");
+  expect(request.url()).not.toContain("23.0");
+  expect(page.url()).not.toContain("23.0");
+  await expect(page.getByRole("button", { name: /Within 50 km of you/ })).toBeVisible();
+});

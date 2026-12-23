@@ -322,9 +322,33 @@ def test_a_bare_remote_with_another_country_is_not_open_to_india():
     ("Stipend: ₹5,000-10,000 per month based on performance", ("paid", 10000)),
     ("You may earn a stipend of ₹10,000 per month based on performance", ("unstated", None)),
     ("After conversion the salary is ₹50,000 per month", ("unstated", None)),
+    ("Stipend is ₹25,000 per month with a possibility of a PPO.", ("paid", 25000)),
+    ("You will receive a stipend of ₹20,000 per month and may get a PPO.", ("paid", 20000)),
+    ("A stipend of ₹20,000 per month after 3 months", ("unstated", None)),
+    ("Pay: ₹15,000.00 - ₹20,000.00 per month", ("paid", 20000)),
     ("Stipend: possible after 2 months, ₹5,000 per month", ("unstated", None)),
 ])
 def test_a_stated_stipend_beside_a_later_promise(text, expected):
     pay = read_pay(text, None, True)
     assert (pay.status, pay.maximum) == expected
     assert pay.quote is None or pay.quote == text
+
+
+def test_pay_as_a_heading():
+    assert read_pay("Pay\n₹20,000 per month", None, True).maximum == 20000
+    assert read_pay("Pay\nWe pay suppliers ₹20,000 per month", None, True).status == "unstated"
+
+
+@pytest.mark.parametrize(("texts", "country", "cities", "suits"), [
+    (["Salem, Oregon, United States"], "", [], False),
+    (["Surat Thani, Thailand"], "", [], False),
+    (["Hyderabad, Pakistan"], "", [], False),
+    (["Hyderabad, Telangana"], "", ["Hyderabad"], True),
+    (["Bangalore; London, UK"], "", ["Bengaluru"], True),
+    (["San Francisco", "Bangalore"], "US", ["Bengaluru"], True),
+    (["Karnataka"], "", [], True),
+    (["Karnataka"], "US", [], False),
+])
+def test_places_that_share_a_name_with_one_abroad(texts, country, cities, suits):
+    location = read_location(texts, country)
+    assert ([city.name for city in location.cities], location.suits_india) == (cities, suits)

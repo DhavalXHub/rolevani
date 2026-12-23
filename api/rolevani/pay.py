@@ -10,7 +10,9 @@ from itertools import zip_longest
 from .text import sentences
 
 PAY_WORD = re.compile(
-    r"\b(stipend|salary|ctc|compensation|remuneration|pay range|base pay|fixed pay|in[- ]hand|lpa|package)\b", re.I
+    r"\b(stipend|salary|ctc|compensation|remuneration|pay range|base pay|fixed pay|in[- ]hand|lpa|package)\b"
+    # A line such as "Pay: ₹15,000 per month", or the heading "Pay" above it.
+    r"|^\W*pay\W*$|^\W*pay\s*[:–-]", re.I
 )
 NOT_PAY = re.compile(
     r"\b(loans?|ticket size|revenue|funding|raised|valuation|insurance|coverage|premium|budgets?|gmv|aum|"
@@ -31,6 +33,7 @@ CONDITIONAL = re.compile(
 AFTER_CONVERSION = re.compile(r"\b(lpa|ctc|per annum|full[- ]time (offer|role|employment|position))\b", re.I)
 # "Stipend: ₹15,000 per month + PPO" states the stipend first and what may follow after it.
 LABELLED = re.compile(r"^\W*(\w+ ){0,2}(stipend|remuneration|pay|salary)\W{0,2}[:–-]", re.I)
+PROMISE_APART = re.compile(r",|;|\+|&|\(|\b(plus|and|with)\b", re.I)
 SAYS_PAID = re.compile(
     r"\b(paid internship|paid intern|stipend (will be|is) (provided|paid|offered)|stipend[- ]based|"
     r"(competitive|attractive|monthly|fixed) stipend|this is a paid)\b",
@@ -156,7 +159,10 @@ def read_pay(text, declared=None, internship=False):
         later = [found.start() for found in (AFTER_CONVERSION.search(sentence), CONDITIONAL.search(sentence)) if found]
         if internship and later:
             head = sentence[:min(later)]
-            if not LABELLED.search(head) or not _read_sentence(head):
+            # In "₹20,000 per month and may get a PPO" the promise is a separate thing, but in
+            # "₹20,000 per month after 3 months" it is about the pay.
+            amount = max((found.end() for found in RANGE.finditer(head)), default=0)
+            if not (LABELLED.search(head) or PROMISE_APART.search(head, amount)) or not _read_sentence(head):
                 continue
             whole[head] = sentence
             sentence = head

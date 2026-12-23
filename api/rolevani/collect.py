@@ -11,6 +11,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from zlib import crc32
 
 import httpx
 import psycopg
@@ -61,6 +62,7 @@ FIND_REPEATS = """
         JOIN feeds original_feed ON original_feed.id = original.feed_id
         WHERE (repeat.id = ANY(%(ids)s) OR original.id = ANY(%(ids)s))
             AND repeat.closed_at IS NULL AND original.closed_at IS NULL
+            AND coalesce(least(original.deadline_at, original.expires_at) > now(), true)
             AND repeat.same_as IS NULL AND original.same_as IS NULL
             AND (original_feed.source = ANY(%(aggregators)s), original.id)
                 < (repeat_feed.source = ANY(%(aggregators)s), repeat.id)
@@ -123,7 +125,9 @@ async def read_feed(fetcher, feed, known):
     wanted = {raw.external_id: raw for raw in listings if suits_india(raw) and not is_test_posting(raw.title)}
     changed = []
     for raw in wanted.values():
-        digest = content_hash(raw)
+        # The list of such a source leaves out the text, so each listing is read again once a week, a seventh each day.
+        week = f"-{(int(time.time() // 86_400) + crc32(raw.external_id.encode())) // 7}" if raw.detail_url else ""
+        digest = content_hash(raw) + week
         if known.get(raw.external_id) != (digest, False):
             changed.append((raw, digest))
     is_long = sum(bool(raw.detail_url) for raw, _ in changed) > MAX_DETAILS
@@ -225,6 +229,14 @@ def merge_repeats(connection, touched):
                WHERE child.same_as = parent.id AND parent.same_as IS NOT NULL"""
         )
     return merged
+
+
+def free_from_expired(connection):
+    """An original that has expired is hidden, so a copy that is still open must be shown by itself."""
+    connection.execute(
+        """UPDATE listings SET same_as = NULL FROM listings original
+           WHERE listings.same_as = original.id AND least(original.deadline_at, original.expires_at) <= now()"""
+    )
 
 
 def saved_versions(connection, feeds):
@@ -332,6 +344,7 @@ async def run(url, trigger, limit, everything=False):
             found, _ = await check_feeds(connection, feeds)
             counts += found
             feeds = claim_feeds(connection, limit) if found["unfinished"] else []
+        free_from_expired(connection)
         # Start from the last finished run, so that an interrupted run's listings are merged too.
         touched = connection.execute(
             """SELECT id FROM listings WHERE greatest(updated_at, closed_at) >=

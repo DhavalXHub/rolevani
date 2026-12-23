@@ -79,3 +79,17 @@ Nothing critical or high.
 |---|---|---|
 | Medium | "In office" hid every opening that does not say where the work is done, which is most of them | They are now offered under "may match, but do not say", test |
 | Low | 10 more: "unpaid" kept a paid filter, "cloud developer" was read as software, a stipend beside "PPO" was read as not stated, a draft replaced a typed subject, weekly visitors were signed out, the application lists sent whole job texts, "Preferred first name" was left blank, "I sent it" confirmed nothing, internships with "experienced" found nothing, "bina experience" searched in the town of Bina | Fixed; tests for nine |
+
+## Round 6
+
+Nothing critical or high.
+
+| Severity | Found | Done |
+|---|---|---|
+| Medium | "Pay: ₹15,000 per month", and a stipend followed by "with a possibility of a PPO", were shown as not stated | Fixed, test |
+| Medium | A refused profile showed its reason at the top of a long page, out of sight of the button, and did not say what was wrong | Fixed, test |
+| Low | 7 more: "IT jobs" lost the word IT, "chemical engineering" was read as software, "3-5 LPA" asked for 5, "Salem, Oregon" was placed in Tamil Nadu, edited SmartRecruiters texts were never read again, an expired original hid an open copy, and the device position was part of the request address | Fixed; tests for six |
+
+## Result
+
+Six rounds is the limit that was set. The goal was two rounds in a row without anything critical, high or medium, and **that was not reached**: rounds 4, 5 and 6 found nothing critical or high, but one, one and two medium problems. All are fixed. Each review read the whole code afresh and still found something, so more such problems should be expected, mostly unusual wording in adverts and requests.

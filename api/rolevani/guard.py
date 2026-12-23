@@ -15,7 +15,8 @@ COOKIES = ("__Secure-better-auth.session_token", "better-auth.session_token")
 
 # action: (per guest or user, everyone together, window in seconds)
 LIMITS = {
-    "search": (60, 3_000, 60),
+    # A hostel or college shares one address, so this is far above what one person needs.
+    "search": (240, 3_000, 60),
     "check": (30, 300, 60),
     "read": (60, 400, 86_400),
     "voice": (20, 80, 86_400),
