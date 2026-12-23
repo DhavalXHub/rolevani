@@ -1,0 +1,87 @@
+"use client";
+
+import { Button } from "@astryxdesign/core/Button";
+import { Mic, Square } from "lucide-react";
+import { type FormEvent, useRef } from "react";
+import { useVoice, type VoiceState } from "@/lib/useVoice";
+import styles from "./SearchBox.module.css";
+
+const MESSAGES: Record<VoiceState, string> = {
+  ready: "",
+  listening: "Listening. Say what you want, then pause.",
+  processing: "Turning your words into text.",
+  unclear: "That was not clear. Try again closer to the microphone, or type it.",
+  blocked: "The microphone is blocked. Allow it from the address bar, or type your search.",
+  unavailable: "No microphone was found. Type your search.",
+};
+const METER_BARS = [0.12, 0.28, 0.44, 0.6, 0.76];
+
+type Props = {
+  text: string;
+  onText: (text: string) => void;
+  onSearch: (text: string) => void;
+};
+
+export function SearchBox({ text, onText, onSearch }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+  const voice = useVoice((heard, isFinal) => {
+    onText(heard);
+    if (isFinal) onSearch(heard);
+  });
+  const isListening = voice.state === "listening";
+  const message = MESSAGES[voice.state];
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    input.current?.blur();
+    onSearch(text);
+  }
+
+  return (
+    <search>
+      <form onSubmit={submit}>
+        <div className={styles.box} data-state={voice.state}>
+          <label htmlFor="request" className="visually-hidden">
+            What are you looking for?
+          </label>
+          <input
+            ref={input}
+            id="request"
+            type="text"
+            enterKeyHint="search"
+            autoComplete="off"
+            maxLength={300}
+            placeholder="Paid AI internships near Ahmedabad"
+            value={text}
+            onChange={(event) => onText(event.target.value)}
+          />
+          {isListening && (
+            <span className={styles.meter} aria-hidden="true">
+              {METER_BARS.map((threshold) => (
+                <i key={threshold} data-lit={voice.level >= threshold || undefined} />
+              ))}
+            </span>
+          )}
+          <button
+            type="button"
+            className={styles.microphone}
+            aria-pressed={isListening}
+            aria-label={isListening ? "Stop listening" : "Search by voice"}
+            disabled={voice.state === "processing"}
+            onClick={isListening ? voice.stop : voice.start}
+          >
+            {isListening ? <Square size={18} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
+          </button>
+          <Button label="Search" type="submit" variant="primary" size="lg" />
+        </div>
+        <p
+          className={styles.message}
+          role="status"
+          data-problem={["unclear", "blocked", "unavailable"].includes(voice.state) || undefined}
+        >
+          {message}
+        </p>
+      </form>
+    </search>
+  );
+}

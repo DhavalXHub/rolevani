@@ -1,4 +1,5 @@
 """The public API. Every route is under /api/py."""
+import asyncio
 import json
 import logging
 import time
@@ -12,9 +13,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from rolevani import search
 from rolevani.classify import topics
+from rolevani.collect import live_check
 from rolevani.db import connect
 from rolevani.filters import Filters
 from rolevani.parse import parse
+from rolevani.places import city_index
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 log = logging.getLogger("rolevani")
@@ -86,6 +89,19 @@ def understand(sentence: Sentence):
 def list_topics():
     return JSONResponse([{"id": name, "label": topic["label"]} for name, topic in topics().items()],
                         headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/api/py/cities")
+def list_cities():
+    return JSONResponse(sorted({city.name for city in city_index().values()}),
+                        headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.post("/api/py/listings/check")
+def check_sources(filters: Filters):
+    """Recheck the sources behind this search that were last read more than ten minutes ago."""
+    with connect() as connection:
+        return asyncio.run(live_check(connection, search.relevant_feeds(connection, filters)))
 
 
 @app.get("/api/py/listings")

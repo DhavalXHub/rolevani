@@ -1,0 +1,110 @@
+.bar {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.filter[data-set] {
+  font-weight: 600;
+}
+
+.filter[data-set] :global(.astryx-selector),
+.filter[data-set] .trigger,
+.filter[data-set] .clear {
+  border-color: var(--color-text-primary);
+}
+
+.bar[data-settling] .filter[data-set] {
+  animation: settle 480ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation-delay: calc(var(--order) * 70ms);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    box-shadow: 0 0 0 5px var(--color-text-primary);
+    transform: translateY(-10px);
+  }
+}
+
+.trigger {
+  color: var(--color-text-secondary);
+}
+
+.filter[data-set] .trigger {
+  color: inherit;
+}
+
+.trigger,
+.word {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.word {
+  font-weight: 600;
+  border-color: var(--color-text-primary);
+}
+
+.trigger:hover,
+.word:hover {
+  background: var(--color-background-muted);
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border-control);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.filter:has(.clear) .trigger {
+  border-radius: 4px 0 0 4px;
+}
+
+.place {
+  display: grid;
+  gap: 12px;
+}
+
+.place label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.place input,
+.place select {
+  min-height: 44px;
+  padding-inline: 10px;
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+}

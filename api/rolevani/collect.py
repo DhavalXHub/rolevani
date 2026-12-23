@@ -33,6 +33,9 @@ MAX_DETAILS = 250
 MAX_RECHECKS = 40
 AGGREGATORS = [name for name, source in SOURCES.items() if source.is_aggregator]
 BATCH = 40
+LIVE_FEEDS = 5
+LIVE_STALE_MINUTES = 10
+LIVE_SECONDS = 12
 COLUMNS = (
     "external_id", "company", "title", "description", "listing_url", "apply_url", "apply_email", "level", "topics",
     "location_text", "cities", "in_india", "workplace", "pay_status", "pay_min", "pay_max", "pay_period",
@@ -235,6 +238,22 @@ async def check_feeds(connection, feeds, fetcher=None):
             counts["closed"] += len(result.get("removed", []))
             counts["unfinished"] += result.get("unfinished", False)
     return counts, touched
+
+
+async def live_check(connection, feed_ids, fetcher=None):
+    """Recheck a few feeds while someone waits. A slow source is left for the background refresh."""
+    feeds = claim_feeds(connection, LIVE_FEEDS, feed_ids, LIVE_STALE_MINUTES)
+    if not feeds:
+        return {"checked": 0, "failed": 0, "slow": 0}
+    counts, touched = Counter(), []
+    try:
+        async with asyncio.timeout(LIVE_SECONDS):
+            counts, touched = await check_feeds(connection, feeds, fetcher)
+    except TimeoutError:
+        connection.rollback()
+        return {"checked": 0, "failed": 0, "slow": len(feeds)}
+    merge_repeats(connection, touched)
+    return {"checked": counts["checked"], "failed": counts["failed"], "slow": 0}
 
 
 async def run(url, trigger, limit, everything=False):

@@ -1,3 +1,5 @@
-export default function Home() {
-  return <h1>Rolevani</h1>;
+import { SearchView } from "@/components/SearchView";
+
+export default function SearchPage() {
+  return <SearchView />;
 }

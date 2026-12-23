@@ -1,0 +1,25 @@
+.also {
+  margin-top: 48px;
+}
+
+.also h2 {
+  font-size: 15px;
+}
+
+.also ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.also a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-primary);
+  text-decoration-color: var(--color-border-emphasized);
+  text-underline-offset: 4px;
+}

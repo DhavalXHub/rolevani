@@ -1,0 +1,101 @@
+export type Sort = "newest" | "oldest" | "match" | "pay" | "nearest";
+
+export type Filters = {
+  kind: "internship" | "job" | null;
+  level: "fresher" | "experienced" | null;
+  topic: string | null;
+  words: string;
+  skills: string[];
+  company: string;
+  paid: boolean;
+  min_pay: number | null;
+  city: string | null;
+  km: number;
+  lat: number | null;
+  lon: number | null;
+  workplace: "remote" | "hybrid" | "office" | null;
+  max_months: number | null;
+  posted_within_days: number | null;
+  sort: Sort;
+};
+
+export type Listing = {
+  id: number;
+  title: string;
+  company: string;
+  location_text: string;
+  cities: string[];
+  in_india: boolean;
+  workplace: "remote" | "hybrid" | "office" | null;
+  level: "internship" | "fresher" | "experienced" | null;
+  pay_status: "paid" | "unpaid" | "unstated";
+  pay_min: number | null;
+  pay_max: number | null;
+  pay_period: "month" | "year" | null;
+  pay_quote: string | null;
+  duration_months: number | null;
+  posted_at: string | null;
+  deadline_at: string | null;
+  apply_email: string | null;
+  warning_count: number;
+  source: string;
+  last_checked_at: string | null;
+  distance?: number | null;
+  also_on?: string[] | null;
+};
+
+export type ListingDetail = Listing & {
+  description: string;
+  listing_url: string;
+  apply_url: string;
+  topics: string[];
+  warnings: { code: string; reason: string; quote: string }[];
+  closed_at: string | null;
+  sources: { source: string; url: string; last_checked_at: string | null }[];
+};
+
+export type Coverage = {
+  source: string;
+  label: string;
+  companies: number;
+  failing: number;
+  oldest_check: string | null;
+  latest_check: string | null;
+};
+
+export type Suggestion = { label: string; filters: Filters; total: number };
+export type Section = "confirmed" | "unstated";
+
+export type SearchReply = {
+  items: Listing[];
+  upto: number;
+  totals: Record<Section, number>;
+  suggestions: Suggestion[];
+  coverage: Coverage[];
+};
+
+export type Understood = {
+  filters: Filters;
+  corrections: Record<string, string>;
+  unexplained: string[];
+  topic_includes: string[];
+};
+
+export const NO_FILTERS: Filters = {
+  kind: null,
+  level: null,
+  topic: null,
+  words: "",
+  skills: [],
+  company: "",
+  paid: false,
+  min_pay: null,
+  city: null,
+  km: 50,
+  lat: null,
+  lon: null,
+  workplace: null,
+  max_months: null,
+  posted_within_days: null,
+  sort: "newest",
+};
