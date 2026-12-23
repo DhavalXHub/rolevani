@@ -19,7 +19,7 @@ type Props = { application: Application; onChange: (application: Application) =>
 
 /** Show the exact message. Only a press on Send, for the message shown, sends it. */
 export function EmailApply({ application, onChange }: Props) {
-  const { me } = useMe();
+  const { me, refresh } = useMe();
   const [message, setMessage] = useState<EmailPreview | null>(null);
   const [error, setError] = useState("");
 
@@ -78,7 +78,10 @@ export function EmailApply({ application, onChange }: Props) {
                 variant="primary"
                 size="lg"
                 clickAction={() =>
-                  attempt(async () => onChange(await sendEmail(application.id, message.fingerprint)))
+                  attempt(async () => {
+                    // The send can end the Gmail permission, and then the Connect button must come back.
+                    onChange(await sendEmail(application.id, message.fingerprint).finally(refresh));
+                  })
                 }
               />
             ) : (

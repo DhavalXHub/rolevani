@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
+import { Pool } from "pg";
 import { signInAs } from "./signIn";
 import { expect, type Page, test } from "./visitor";
 
@@ -34,6 +35,18 @@ test("profile, match reasons, saving and preparing two applications together", a
   await page.getByRole("button", { name: "Prepare 2 applications" }).click();
   await page.waitForURL("**/apply");
   await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
+  // Looking at the other application must not lose what was typed here.
+  await page.getByLabel("Your note").fill("My own words, not saved yet.");
+  const listed = page.getByRole("navigation", { name: "Applications" }).getByRole("button");
+  await listed.nth(1).click();
+  await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
+  await listed.nth(0).click();
+  await expect(page.getByLabel("Your note")).toHaveValue("My own words, not saved yet.");
+  // Nor must a look at another page.
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await page.getByRole("link", { name: "Apply", exact: true }).click();
+  await expect(page.getByLabel("Your note")).toHaveValue("My own words, not saved yet.");
   await page.getByText("Where each claim in the draft comes from").click();
   await expect(page.getByText("B.Tech in Computer Engineering").first()).toBeVisible();
 });
@@ -103,7 +116,7 @@ test("a pasted listing with an email address becomes an email application", asyn
   await signInAs(page, "Esha");
   await page.goto("/interested");
   await page.getByRole("button", { name: "Paste a listing" }).click();
-  await page.getByLabel("Title").fill("Content Intern");
+  await page.getByLabel("Title").fill("Content Writing and Social Media Intern for the Student Magazine");
   await page.getByLabel("Company").fill("Small Studio");
   await page
     .getByLabel("Text of the listing")
@@ -111,6 +124,17 @@ test("a pasted listing with an email address becomes an email application", asyn
   await page.getByRole("button", { name: "Save listing" }).click();
   await expect(page.getByText("Pay not stated").or(page.getByText("Not stated"))).toBeVisible();
   await expect(page.getByText("Apply from here")).toBeVisible();
+  // A long title once squeezed this button until it read "Remo...".
+  await page.setViewportSize({ width: 360, height: 740 });
+  const remove = page.getByRole("button", { name: "Remove" }).first();
+  await expect(remove).toBeVisible();
+  expect(
+    await remove.evaluate((button) =>
+      [button, ...button.querySelectorAll("*")].some(
+        (part) => part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0,
+      ),
+    ),
+  ).toBe(false);
 });
 
 test("a damaged resume gives a clear message", async ({ page }) => {
@@ -178,4 +202,52 @@ test("typing is kept when a resume is added, and years can be a fraction", async
   await page.getByLabel("Years of work experience").fill("1.5");
   await page.getByRole("button", { name: "Everything here is correct" }).click();
   await expect(page.getByText("Your profile is confirmed.")).toBeVisible();
+});
+
+test("connecting Gmail asks for a permission that lasts, to send mail only", async ({ page }) => {
+  let asked: { scopes?: string[]; additionalParams?: Record<string, string> } = {};
+  await page.route("**/api/auth/link-social", (route) => {
+    asked = route.request().postDataJSON();
+    return route.fulfill({ status: 500, json: { message: "Not in tests" } });
+  });
+  await signInAs(page, "Admin", "admin@example.test");
+  await confirmProfile(page);
+  await save(page, "Pune");
+  await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await page.getByLabel("Your note").fill("I would like to join your marketing team.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Review the email" }).click();
+  await page.getByRole("button", { name: "Connect Gmail to send from here" }).click();
+  await expect(page.getByText("Gmail did not open.")).toBeVisible();
+  expect(asked.scopes).toEqual(["https://www.googleapis.com/auth/gmail.send"]);
+  expect(asked.additionalParams).toEqual({ access_type: "offline", prompt: "consent" });
+});
+
+test("signing in stores no address and no browser details", async ({ page }) => {
+  const email = await signInAs(page, "Ishan");
+  const database = new Pool({ connectionString: process.env.TEST_MIGRATION_DATABASE_URL, max: 1 });
+  const { rows } = await database.query(
+    `SELECT coalesce(session."ipAddress", '') AS address, coalesce(session."userAgent", '') AS browser, person.image
+     FROM session JOIN "user" person ON person.id = session."userId" WHERE person.email = $1`,
+    [email],
+  );
+  await database.end();
+  expect(rows).toEqual([{ address: "", browser: "", image: null }]);
+});
+
+test("removing the first entry leaves the second one's year", async ({ page }) => {
+  await signInAs(page, "Jaya");
+  await page.goto("/profile");
+  const add = page.getByRole("button", { name: "Add education" });
+  const years = page.getByLabel("Year of finishing");
+  await add.click();
+  await years.nth(0).fill("2027");
+  await add.click();
+  await years.nth(1).fill("2022");
+  await page
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
+  await expect(years).toHaveCount(1);
+  await expect(years).toHaveValue("2022");
 });

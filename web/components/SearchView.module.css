@@ -24,6 +24,18 @@
   text-decoration-color: currentColor;
 }
 
+@media (max-width: 640px) {
+  /* One line that can be swiped, so that the first openings stay near the top. */
+  .examples {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+}
+
 .filters {
   margin-top: 16px;
 }

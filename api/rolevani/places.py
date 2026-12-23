@@ -39,6 +39,21 @@ def city_index():
     return index
 
 
+# Goa and the like are states without a city of the same name; Delhi and Chandigarh are read as cities first.
+STATE_NAMES = {"tamilnadu": "Tamil Nadu", "orissa": "Odisha", "uttaranchal": "Uttarakhand", "telengana": "Telangana",
+               "kashmir": "Jammu and Kashmir", "j&k": "Jammu and Kashmir", "andaman": "Andaman and Nicobar"}
+
+
+@cache
+def state_index():
+    return {city.state.lower(): city.state for city in city_index().values()} | STATE_NAMES
+
+
+def city_label(city):
+    """Name the state too when a larger city has the same name."""
+    return city.name if city_index()[city.name.lower()] == city else f"{city.name}, {city.state}"
+
+
 @cache
 def _city_pattern():
     names = sorted(city_index(), key=len, reverse=True)
@@ -93,7 +108,8 @@ def read_location(texts, country="", remote=False):
             open_remote = True
             names_region = names_region or bool(rest) or "anywhere" in text.lower()
     # "Remote" beside "Boise, Idaho" means remote from Idaho, unless an entry says "Global" or "Asia".
-    open_remote = open_remote and (names_region or not names_elsewhere)
+    # A country given beside a bare "Remote" is where the person must be.
+    open_remote = open_remote and (names_region or not (names_elsewhere or country))
     return Location(tuple(cities), in_india, open_remote and not in_india)
 
 

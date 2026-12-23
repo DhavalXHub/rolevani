@@ -14,6 +14,15 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.list label {
+  color: var(--color-text-primary);
+}
+
+/* The title may wrap; the button must never be cut short. */
+.list li > button {
+  flex-shrink: 0;
+}
+
 .actions {
   position: sticky;
   bottom: 0;

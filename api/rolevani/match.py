@@ -1,13 +1,12 @@
 """Score a listing against a confirmed profile with fixed rules. The parts always add up to the total."""
-import re
 
+from .classify import asked_years
 from .places import city_index, distance_km
 from .skills import find_skills, standard_name
+from .study import read_graduation_years
 
 SKILL_POINTS, LEVEL_POINTS, PLACE_POINTS, PAY_POINTS = 60, 20, 15, 5
 NEAR_KM = 50
-YEARS = re.compile(r"\b(\d{1,2}) ?(?:\+|-|to|–)? ?(?:\d{1,2})? ?\+? ?(?:years?|yrs?)\b[^.\n]{0,40}\bexperience\b", re.I)
-BATCH = re.compile(r"\b(?:batch(?:es)?|graduat(?:ing|es?|ion)|pass(?:ing)?[ -]?out)\b[^.\n]{0,40}", re.I)
 
 
 def match(facts, listing):
@@ -23,7 +22,7 @@ def match(facts, listing):
         parts.append(_part("Skills", SKILL_POINTS * len(matched) / len(wanted), SKILL_POINTS,
                            f"You have {len(matched)} of the {len(wanted)} skills it names" + (f": {', '.join(matched[:8])}" if matched else "")))
 
-    years = [int(found.group(1)) for found in YEARS.finditer(text)]
+    years = asked_years(text)
     needed = min(years) if years else None
     level = listing["level"]
     if needed is not None and facts.years_of_experience is not None:
@@ -55,7 +54,7 @@ def match(facts, listing):
         if not paid:
             blockers.append("It is unpaid, and you want paid work only.")
 
-    batch_years = {int(year) for found in BATCH.finditer(text) for year in re.findall(r"\b20[2-3]\d\b", found.group())}
+    batch_years = set(read_graduation_years(text, None) or [])
     own_years = {study.end_year for study in facts.studies if study.end_year}
     if batch_years and own_years and not batch_years & own_years:
         blockers.append(f"It names the {', '.join(map(str, sorted(batch_years)))} batch.")

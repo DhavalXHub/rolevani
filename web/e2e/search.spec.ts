@@ -175,8 +175,8 @@ test("an open page shows a new opening and drops a closed one", async ({ page },
     );
     return rows[0].id;
   };
-  const city = await (await page.request.get("/api/py/cities")).json();
-  expect(city).toContain(place);
+  const city = await (await page.request.get("/api/py/places")).json();
+  expect(Object.keys(city.cities)).toContain(place);
   const spot = {
     Kochi: [9.94, 76.26],
     Jaipur: [26.92, 75.79],
@@ -222,7 +222,7 @@ test("the start page shows internships and fresher jobs, with a filter that can 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Experience" })).toContainText("Students and freshers");
+  await expect(page.getByRole("combobox", { name: "Experience" })).toContainText("Student or fresher");
   await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(page).toHaveURL(/filters=%7B%7D/);
@@ -277,4 +277,61 @@ test("the keyboard returns to the opening after its details close, and cannot le
   }
   await page.keyboard.press("Escape");
   await expect(row).toBeFocused();
+});
+
+test("the details name the opening at once, before the full text arrives", async ({ page }) => {
+  await page.goto("/");
+  await page.route(/\/api\/py\/listings\/\d+$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  const row = page.locator("[data-listing]").first();
+  const title = (await row.innerText()).split("\n")[0];
+  await row.click();
+  const panel = page.getByRole("complementary", { name: "Opening details" });
+  await expect(panel.getByRole("heading", { name: title })).toBeVisible({ timeout: 1000 });
+  await expect(panel).toHaveAttribute("aria-busy", "true");
+  await expect(panel).toHaveAttribute("aria-busy", "false");
+});
+
+test("the place filter takes older city names and states", async ({ page }) => {
+  await page.goto("/");
+  const choose = async (place: string) => {
+    await page
+      .getByRole("button", { name: /^(Place|Within|In )/ })
+      .first()
+      .click();
+    await page.getByLabel("City or state").fill(place);
+    await page.getByRole("button", { name: "Show openings here" }).click();
+  };
+  await choose("Bangalore");
+  await expect(page.getByRole("button", { name: "Within 50 km of Bengaluru" })).toBeVisible();
+  await choose("gujarat");
+  await expect(page.getByRole("button", { name: "In Gujarat" })).toBeVisible();
+  await choose("Atlantis");
+  await expect(page.getByText("That place is not in our list.")).toBeVisible();
+});
+
+test("going back keeps the search that is in the address", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel("What are you looking for?");
+  await box.fill("marketing internships");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/marketing/);
+  const titles = page.locator("[data-listing]");
+  await expect(titles.first()).toContainText("Marketing");
+  const before = await titles.allInnerTexts();
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /privacy/i })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/marketing/);
+  await expect(titles).toHaveCount(before.length);
+  await expect(titles.first()).toContainText("Marketing");
+});
+
+test("near me points to the location button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("What are you looking for?").fill("internships near me");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("To search near you, choose Place")).toBeVisible();
 });

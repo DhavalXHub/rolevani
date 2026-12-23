@@ -116,6 +116,9 @@ def update(connection, user, application_id, changes):
     before = load(connection, user, application_id, lock=True)
     if before["send_started_at"] and changes.keys() & {"subject", "note"}:
         raise HTTPException(409, "This application was already sent, so its message cannot change.")
+    if before["status"] == "interested" and changes.get("note", "").strip():
+        # Writing a note is preparing. The Interested page would otherwise offer to replace it with a draft.
+        changes.setdefault("status", "prepared")
     if "answers" in changes:
         changes["answers"] = json.dumps(changes["answers"])
     if changes:

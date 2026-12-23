@@ -35,7 +35,7 @@ const WORKPLACES: Option[] = [
   { value: "office", label: "In office" },
 ];
 const LEVELS: Option[] = [
-  { value: "fresher", label: "Students and freshers" },
+  { value: "fresher", label: "Student or fresher" },
   { value: "experienced", label: "Experienced" },
 ];
 const DURATIONS: Option[] = [
@@ -98,25 +98,33 @@ function Choice({ label, options, value, onChange, order }: ChoiceProps) {
 
 function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange: Change; order: number }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [city, setCity] = useState(filters.city ?? "");
+  const chosen = filters.city ?? filters.state ?? "";
+  const [place, setPlace] = useState(chosen);
   const [problem, setProblem] = useState("");
-  const [cities, setCities] = useState<string[]>([]);
+  const [places, setPlaces] = useState<{ cities: Record<string, string>; states: string[] } | null>(null);
   const listId = useId();
   const isNearMe = filters.lat !== null;
-  const isSet = filters.city !== null || isNearMe;
+  const isSet = chosen !== "" || isNearMe;
 
-  useEffect(() => setCity(filters.city ?? ""), [filters.city]);
+  useEffect(() => setPlace(chosen), [chosen]);
   useEffect(() => {
-    if (isOpen && !cities.length) api<string[]>("/cities").then(setCities, () => setCities([]));
-  }, [isOpen, cities.length]);
+    if (isOpen && !places) api<NonNullable<typeof places>>("/places").then(setPlaces, () => undefined);
+  }, [isOpen, places]);
 
   function apply() {
-    const known = cities.find((name) => name.toLowerCase() === city.trim().toLowerCase());
-    if (city.trim() && !known) {
-      setProblem("That city is not in our list. Try the nearest larger one.");
+    const typed = place.trim().toLowerCase();
+    const isTyped = (name: string) => name.toLowerCase() === typed;
+    const city = Object.entries(places?.cities ?? {}).find(([name]) => isTyped(name))?.[1] ?? null;
+    const state = city ? null : (places?.states.find(isTyped) ?? null);
+    if (typed && !city && !state) {
+      setProblem(
+        places
+          ? "That place is not in our list. Try the nearest larger city."
+          : "The list of places did not load. Close this and open it again.",
+      );
       return;
     }
-    onChange({ city: known ?? null, lat: null, lon: null });
+    onChange({ city, state, lat: null, lon: null });
     setProblem("");
     setIsOpen(false);
   }
@@ -127,6 +135,7 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
         // Two decimals is about a kilometre, which is close enough for a distance filter.
         onChange({
           city: null,
+          state: null,
           lat: Number(coords.latitude.toFixed(2)),
           lon: Number(coords.longitude.toFixed(2)),
         });
@@ -138,7 +147,8 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
     );
   }
 
-  const label = isSet ? `Within ${filters.km} km of ${filters.city ?? "you"}` : "Place";
+  const near = `Within ${filters.km} km of ${filters.city ?? "you"}`;
+  const label = filters.state ? `In ${filters.state}` : isSet ? near : "Place";
   return (
     <div
       className={styles.filter}
@@ -155,16 +165,16 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
         content={
           <div className={styles.place}>
             <label>
-              City
+              City or state
               <input
                 list={listId}
-                value={city}
+                value={place}
                 placeholder="All of India"
-                onChange={(event) => setCity(event.target.value)}
+                onChange={(event) => setPlace(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && apply()}
               />
               <datalist id={listId}>
-                {cities.map((name) => (
+                {[...Object.keys(places?.cities ?? {}), ...(places?.states ?? [])].map((name) => (
                   <option key={name} value={name} />
                 ))}
               </datalist>
@@ -202,7 +212,7 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
           type="button"
           className={styles.clear}
           aria-label="Clear place"
-          onClick={() => onChange({ city: null, lat: null, lon: null, km: NO_FILTERS.km })}
+          onClick={() => onChange({ city: null, state: null, lat: null, lon: null, km: NO_FILTERS.km })}
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -223,7 +233,7 @@ type Props = {
 export function FilterBar({ filters, topics, settled, onChange, onClear }: Props) {
   const [showMore, setShowMore] = useState(false);
   const pay = filters.min_pay !== null ? String(filters.min_pay) : filters.paid ? "paid" : null;
-  const text = [filters.words, ...filters.skills, filters.company].filter(Boolean);
+  const text = [filters.words, ...filters.skills].filter(Boolean);
   const isAnySet =
     JSON.stringify({ ...filters, sort: "", km: 0 }) !== JSON.stringify({ ...NO_FILTERS, sort: "", km: 0 });
 
@@ -331,7 +341,6 @@ export function FilterBar({ filters, topics, settled, onChange, onClear }: Props
           onClick={() =>
             onChange({
               words: filters.words === word ? "" : filters.words,
-              company: filters.company === word ? "" : filters.company,
               skills: filters.skills.filter((skill) => skill !== word),
             })
           }

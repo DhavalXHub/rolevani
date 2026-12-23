@@ -2,8 +2,9 @@ name: Refresh listings
 
 on:
   schedule:
-    # Off the hour and half hour, when GitHub's scheduler is busiest.
-    - cron: "7,22,37,52 * * * *"
+    # Off the hour and half hour, when GitHub's scheduler is busiest. More often than this would keep the
+    # database awake for most of its free hours; see the budget in docs/ARCHITECTURE.md.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:

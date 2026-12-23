@@ -25,6 +25,13 @@ def find_skills(text):
     return list(dict.fromkeys(names[word.lower()] for word in found if word.lower() not in ORDINARY or word[0].isupper()))
 
 
+def spellings(skill):
+    """Return every way a skill is written, so that "node js" also finds "Node.js" and "NodeJS"."""
+    names, _ = _index()
+    name = names.get(skill.lower())
+    return sorted({skill.lower(), *(alias for alias, owner in names.items() if owner == name and len(alias) > 2)}) if name else [skill.lower()]
+
+
 def standard_name(skill):
     """Return our name for a skill, or the text itself when we do not know it."""
     return _index()[0].get(skill.strip().lower(), skill.strip())

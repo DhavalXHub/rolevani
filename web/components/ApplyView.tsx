@@ -7,10 +7,12 @@ import { type Application, getApplications, getProfile } from "@/lib/account";
 import { useLoad } from "@/lib/useLoad";
 import { useMe } from "@/lib/useMe";
 import { AccountPage, Problem } from "./AccountPage";
-import { ApplicationEditor } from "./ApplicationEditor";
+import { ApplicationEditor, type Unsaved } from "./ApplicationEditor";
 import styles from "./ApplyView.module.css";
 
 const OPEN = new Set(["interested", "prepared"]);
+/** Outside the page, so that a note typed here is still there after a look at the profile. */
+const unsaved = new Map<number, Unsaved>();
 
 export function ApplyView() {
   const { me } = useMe();
@@ -73,7 +75,13 @@ export function ApplyView() {
               ))}
             </ul>
           </nav>
-          <ApplicationEditor key={current.id} application={current} profile={profile} onChange={replace} />
+          <ApplicationEditor
+            key={current.id}
+            application={current}
+            profile={profile}
+            unsaved={unsaved}
+            onChange={replace}
+          />
         </div>
       )}
     </AccountPage>

@@ -51,6 +51,8 @@ def improve(text, parsed):
     found, empty = parsed.filters.model_dump(), Filters().model_dump()
     better = found | {name: getattr(read, name) for name in FILLABLE if found[name] == empty[name]}
     better["paid"] = found["paid"] or read.paid
+    if found["state"]:
+        better["city"] = found["city"]
     # The model may drop a word that the rules left over, but it may not add one.
     left = parsed.filters.words.split()
     better["words"] = " ".join(word for word in left if word in read.words.split())

@@ -11,7 +11,7 @@ const slug = (text: string) =>
 function links(filters: Filters, field: string) {
   const isInternship = filters.kind === "internship";
   const what = [field, filters.words, isInternship ? "internship" : "jobs"].filter(Boolean).join(" ");
-  const where = filters.city ?? "India";
+  const where = filters.city ?? filters.state ?? "India";
   const query = (values: Record<string, string>) => new URLSearchParams(values).toString();
   const internshalaField = slug(field || filters.words);
   const place = filters.city ? `-in-${slug(filters.city)}` : "";

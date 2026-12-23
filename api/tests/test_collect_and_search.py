@@ -193,6 +193,9 @@ def test_api(world):
     unstated = client.get("/api/py/listings", params={"filters": '{"level": "fresher"}', "section": "unstated"}).json()
     assert first["unstated"] == unstated["items"] and len(first["unstated"]) == first["totals"]["unstated"] > 0
     assert client.post("/api/py/understand", json={"text": "jobs with salary above 999999999"}).status_code == 200
+    # Words that are looked for in the text of openings are not reported as left out.
+    searched = client.post("/api/py/understand", json={"text": "zorp internships"}).json()
+    assert (searched["filters"]["words"], searched["unexplained"]) == ("zorp", [])
     listing = client.get(f"/api/py/listings/{reply.json()['items'][0]['id']}").json()
     assert listing["description"] and listing["sources"]
     assert client.get("/api/py/listings/999999").status_code == 404
@@ -304,3 +307,18 @@ def test_a_long_feed_whose_listings_cannot_be_opened_counts_as_failed(world):
     feed = {"id": 1, "source": "smartrecruiters", "slug": "long", "company": "Long", "etag": None}
     with pytest.raises(FeedError):
         asyncio.run(collect.read_feed(fetcher, feed, {}))
+
+
+def test_a_state_and_every_spelling_of_a_skill_are_found(world):
+    database, fetcher, check = world
+    fetcher.feeds["stack"] = [
+        job("s1", "Backend Intern", "Surat, Gujarat, India", text=f"{LONG_TEXT} You will use Node.js.", company="Stack"),
+        job("s2", "API Intern", "Gujarat, India", text=f"{LONG_TEXT} You will use NodeJS.", company="Stack"),
+        job("s3", "Server Intern", "Pune, India", text=f"{LONG_TEXT} You will use Node js.", company="Stack"),
+    ]
+    collect.seed_feeds(database, [{"source": "lever", "slug": "stack"}])
+    check("stack")
+    assert set(titles(database, skills=["node.js"])) == {"Backend Intern", "API Intern", "Server Intern"}
+    assert set(titles(database, skills=["node.js"], state="Gujarat")) == {"Backend Intern", "API Intern"}
+    offers = search.suggestions(database, Filters(skills=["node.js"], state="Kerala"))
+    assert {"label": "Search all of India", "total": 3}.items() <= next(o for o in offers if "India" in o["label"]).items()

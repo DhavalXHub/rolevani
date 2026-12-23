@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@astryxdesign/core/Button";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getListing } from "@/lib/api";
@@ -18,7 +19,7 @@ import {
   NOT_STATED,
   SOURCE_NAMES,
 } from "@/lib/format";
-import type { ListingDetail } from "@/lib/types";
+import type { Listing, ListingDetail } from "@/lib/types";
 import styles from "./DetailPanel.module.css";
 import { MatchReasons } from "./MatchReasons";
 import { SaveButton } from "./SaveButton";
@@ -36,7 +37,14 @@ function keepFocusIn(panel: HTMLElement, event: KeyboardEvent) {
   (event.shiftKey ? stops.at(-1) : stops[0])?.focus();
 }
 
-export function DetailPanel({ id, onClose }: { id: number; onClose: () => void }) {
+type Props = {
+  id: number;
+  /** The row that was pressed, shown until the full text arrives. */
+  known?: Listing;
+  onClose: () => void;
+};
+
+export function DetailPanel({ id, known, onClose }: Props) {
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [error, setError] = useState("");
   const panel = useRef<HTMLElement>(null);
@@ -84,6 +92,19 @@ export function DetailPanel({ id, onClose }: { id: number; onClose: () => void }
         <X size={20} aria-hidden="true" />
       </button>
       {error && <p role="alert">{error}</p>}
+      {!listing && !error && (
+        <>
+          {known && (
+            <>
+              <h2>{known.title}</h2>
+              <p>
+                {known.company}. {formatLevel(known)}.
+              </p>
+            </>
+          )}
+          <Skeleton height={240} />
+        </>
+      )}
       {listing && <Details listing={listing} />}
     </aside>
   );

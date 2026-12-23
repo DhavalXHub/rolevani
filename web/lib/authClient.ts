@@ -13,4 +13,6 @@ export const connectGmail = (returnTo: string) =>
     provider: "google",
     scopes: ["https://www.googleapis.com/auth/gmail.send"],
     callbackURL: returnTo,
+    // Without these Google gives a permission that ends within the hour and cannot be renewed.
+    additionalParams: { access_type: "offline", prompt: "consent" },
   });

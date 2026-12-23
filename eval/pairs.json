@@ -14,7 +14,8 @@
   "same_opening": false,
   "why": "other shop",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001404010",
@@ -30,7 +31,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000105065205",
@@ -46,7 +48,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/anaplan/8624597002",
@@ -62,7 +65,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037349",
@@ -79,7 +83,8 @@
   "same_opening": false,
   "why": "other city",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/nielseniq/744000166125569",
@@ -95,7 +100,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/endava/744000164255199",
@@ -111,7 +117,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/okta/8378013",
@@ -127,7 +134,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "ashby/harvey/63e795a4-a2c5-44a9-b903-13938d23b048",
@@ -143,7 +151,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036139",
@@ -160,7 +169,8 @@
   "same_opening": false,
   "why": "other shop",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/singlestore/7866479",
@@ -176,7 +186,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/highradius/8196368003",
@@ -192,7 +203,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/highradius/7732931003",
@@ -208,7 +220,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
@@ -224,7 +237,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/hmgroup/744000165022779",
@@ -240,7 +254,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -257,7 +272,8 @@
   "same_opening": false,
   "why": "other city",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/highradius/8042806003",
@@ -273,7 +289,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000167813929",
@@ -289,7 +306,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/zscaler/5242480007",
@@ -305,7 +323,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000167126189",
@@ -321,7 +340,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/swiggy/6000000001588553",
@@ -337,7 +357,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/sutherland/744000139958726",
@@ -353,7 +374,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/okta/8236496",
@@ -370,7 +392,8 @@
   "same_opening": false,
   "why": "other team",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -387,7 +410,8 @@
   "same_opening": false,
   "why": "other shop",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/aecom2/744000167695810",
@@ -403,7 +427,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/databricks/8438773002",
@@ -419,7 +444,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/endava/744000164255199",
@@ -435,7 +461,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -451,7 +478,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000154013432",
@@ -467,7 +495,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/nielseniq/744000166125569",
@@ -483,7 +512,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/roblox/8338120",
@@ -499,7 +529,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
@@ -515,7 +546,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/hmgroup/744000165029835",
@@ -531,7 +563,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001668895",
@@ -547,7 +580,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
@@ -563,7 +597,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -580,7 +615,8 @@
   "same_opening": false,
   "why": "other shop",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/zscaler/4989978007",
@@ -596,7 +632,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036139",
@@ -613,7 +650,8 @@
   "same_opening": false,
   "why": "other shop",
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/aecom2/744000167811209",
@@ -629,7 +667,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/rubrik/8273834",
@@ -645,7 +684,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000164721579",
@@ -661,7 +701,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -677,7 +718,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/mongodb/8432647",
@@ -693,7 +735,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000162226320",
@@ -709,7 +752,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "smartrecruiters/aecom2/744000142516559",
@@ -725,7 +769,8 @@
   ],
   "same_opening": true,
   "merged_first_run": true,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": true
  },
  {
   "first": "greenhouse/mongodb/8431899",
@@ -741,7 +786,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036229",
@@ -757,7 +803,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/okta/8345801",
@@ -773,7 +820,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001657781",
@@ -789,7 +837,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/swiggy/6000000001462168",
@@ -805,7 +854,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165029835",
@@ -821,7 +871,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165034905",
@@ -837,7 +888,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036253",
@@ -853,7 +905,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165035535",
@@ -869,7 +922,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/tekion/3e6314d9-b1a0-4d41-81e1-c05c2b4e5cd7",
@@ -885,7 +939,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/sutherland/744000139206989",
@@ -901,7 +956,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001654779",
@@ -917,7 +973,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/mongodb/8432658",
@@ -933,7 +990,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/sutherland/744000139206989",
@@ -949,7 +1007,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000147506784",
@@ -965,7 +1024,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001522215",
@@ -981,7 +1041,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165025516",
@@ -997,7 +1058,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036620",
@@ -1013,7 +1075,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165035360",
@@ -1029,7 +1092,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001534564",
@@ -1045,7 +1109,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165035700",
@@ -1061,7 +1126,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000147506784",
@@ -1077,7 +1143,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165033639",
@@ -1093,7 +1160,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000133330240",
@@ -1109,7 +1177,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165024559",
@@ -1125,7 +1194,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036229",
@@ -1141,7 +1211,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001538507",
@@ -1157,7 +1228,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165035700",
@@ -1173,7 +1245,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036529",
@@ -1189,7 +1262,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000151525815",
@@ -1205,7 +1279,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165037729",
@@ -1221,7 +1296,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001658503",
@@ -1237,7 +1313,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165033727",
@@ -1253,7 +1330,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/aecom2/744000167868969",
@@ -1269,7 +1347,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036253",
@@ -1285,7 +1364,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036469",
@@ -1301,7 +1381,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001665564",
@@ -1317,7 +1398,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165035635",
@@ -1333,7 +1415,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001545198",
@@ -1349,7 +1432,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000121181623",
@@ -1365,7 +1449,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001645927",
@@ -1381,7 +1466,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001522215",
@@ -1397,7 +1483,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001538550",
@@ -1413,7 +1500,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036253",
@@ -1429,7 +1517,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/hmgroup/744000165036253",
@@ -1445,7 +1534,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
@@ -1461,7 +1551,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/swiggy/6000000001612846",
@@ -1477,7 +1568,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "greenhouse/agency/4606965101",
@@ -1493,7 +1585,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/d96fbd68-822c-4345-93fa-76802ed52ef4",
@@ -1509,7 +1602,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/zscaler/5287177007",
@@ -1525,7 +1619,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/aecom2/744000144696699",
@@ -1541,7 +1636,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/63f2ff1c-d0db-45b4-8c8b-9853610c8d34",
@@ -1557,7 +1653,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/zscaler/5271582007",
@@ -1573,7 +1670,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/00d2334e-50dc-4afb-97a2-89dab8e6fa96",
@@ -1589,7 +1687,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "ashby/legionhealth/42c05762-c90d-484c-8999-e86c0cd925d8",
@@ -1605,7 +1704,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/swiggy/6000000001663205",
@@ -1621,7 +1721,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/f3516bd2-3798-4755-98d5-aed88d0ba52b",
@@ -1637,7 +1738,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "ashby/legionhealth/3283805f-67d5-4f1b-9529-7893a4f60a18",
@@ -1653,7 +1755,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/sigmoid/8936113002",
@@ -1669,7 +1772,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "smartrecruiters/swiggy/6000000001658460",
@@ -1685,7 +1789,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/c524e1d7-d57f-4144-94ab-eb644801d00b",
@@ -1701,7 +1806,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/agency/4612822101",
@@ -1717,7 +1823,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/84726c9d-07e1-4dfa-acb5-f1c1e0a90e33",
@@ -1733,7 +1840,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/agency/4603936101",
@@ -1749,7 +1857,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/c15660d5-1a95-4f9c-86db-548456444d4b",
@@ -1765,7 +1874,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/agency/4666574101",
@@ -1781,7 +1891,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
@@ -1797,7 +1908,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
@@ -1813,7 +1925,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/swiggy/6000000001612846",
@@ -1829,7 +1942,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/fe3c1efe-e876-4377-9567-550c28645a37",
@@ -1845,7 +1959,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "ashby/legionhealth/35394730-c86e-4787-966f-3c4c71cd5b11",
@@ -1861,7 +1976,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "ashby/legionhealth/72abf0ab-6d78-49aa-ac81-40a33b4a6caf",
@@ -1877,7 +1993,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "greenhouse/agency/4606965101",
@@ -1893,7 +2010,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  },
  {
   "first": "ashby/legionhealth/a0844c94-1a91-41dd-a0e2-a80f6124d612",
@@ -1909,7 +2027,8 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": null
  },
  {
   "first": "smartrecruiters/aecom2/744000166129929",
@@ -1925,6 +2044,7 @@
   ],
   "same_opening": false,
   "merged_first_run": false,
-  "labels": "ai_drafted"
+  "labels": "ai_drafted",
+  "merged_latest": false
  }
 ]

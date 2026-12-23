@@ -42,8 +42,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Google Gemini</strong>, or <strong>Groq</strong> as a backup, drafts notes when you ask for
-          one. They receive the listing and your confirmed skills, education, work and projects, but not your
-          name, email, phone or links. On the free plan Google may use this text to improve its products.
+          one. They receive the listing and your confirmed skills, education, work, projects, city and
+          availability, but not your name, email, phone or links. On the free plan Google may use this text to
+          improve its products.
         </li>
         <li>
           When our own rules cannot read all of a search, its text goes to <strong>Groq</strong>, or{" "}
