@@ -283,6 +283,7 @@ def test_pay_without_a_rupee_sign_or_with_a_benefit_after_it(text, low, high):
 @pytest.mark.parametrize("text", [
     "Stipend 2027 batch", "Compensation includes ₹5,00,000 health insurance", "Salary and ₹5,00,000 accident insurance",
     "Salary depends on closing 5000 calls per quarter", "Compensation, ₹5,00,000 medical cover",
+    "Base salary: 120,000 to 150,000 per year",
 ])
 def test_other_numbers_near_a_pay_word_are_not_pay(text):
     assert read_pay(text).status == "unstated"
@@ -298,3 +299,12 @@ def test_other_numbers_near_a_pay_word_are_not_pay(text):
 ])
 def test_years_a_company_boasts_of_are_not_asked_of_the_applicant(title, text, level):
     assert read_level(title, text) == level
+
+
+@pytest.mark.parametrize("text", [
+    "The base salary range for this role is $98,000 - $115,000 per year.", "Compensation: $150K–$300K per year",
+    "Estimated annual salary is between €116,000 - €182,000.", "Salary: we give a $800/month remote work stipend",
+])
+def test_other_currencies_are_never_read_as_rupees(text):
+    pay = read_pay(text)
+    assert (pay.minimum, pay.maximum) == (None, None)

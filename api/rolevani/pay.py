@@ -57,6 +57,7 @@ PERK = re.compile(
 FOREIGN_RANGE = re.compile(r"^.{0,60}:\s*(usd |eur |sgd )?[$€£]\d{2,3},\d{3}\s?[-–—]\s?[$€£]\d{2,3},\d{3}.{0,20}$", re.I)
 STARTS_WITH_AMOUNT = re.compile(r"^\W{0,3}(₹|rs\.?|inr|usd|[$€£])\s?\d", re.I)
 NAMES_AMOUNT = re.compile(r"\b(stipend|salary|ctc|remuneration|in[- ]hand)\W{1,4}((of|is|range|up ?to|will be|between)\W{1,3}){0,2}$", re.I)
+OTHER_CURRENCY = re.compile(r"[$€£]|\b(usd|eur|gbp|cad|aud|sgd|aed)\b", re.I)
 PERIOD_FOLLOWS = re.compile(r"\W{0,3}(per[- ]month|a month|/ ?month|p\.?m\b|per annum|per[- ]year|p\.?a\b)", re.I)
 JOINT = re.compile(r"\s*(,(?!\d)|;|\+|&|\b(plus|and|with|along with|as well as)\b)", re.I)
 MONTHLY_BOUNDS = (500, 1_000_000)
@@ -103,7 +104,7 @@ def _period(sentence, start, end):
 
 def _is_plainly_pay(sentence, match):
     """An amount without a rupee sign counts right after "Stipend:" or right before "per month"."""
-    if re.fullmatch(r"20[2-3]\d", match.group(2)) and not match.group(4):
+    if OTHER_CURRENCY.search(sentence) or (re.fullmatch(r"20[2-3]\d", match.group(2)) and not match.group(4)):
         return False
     return bool(NAMES_AMOUNT.search(sentence, 0, match.start(2)) or PERIOD_FOLLOWS.match(sentence, match.end()))
 
@@ -122,7 +123,8 @@ def _read_sentence(sentence):
     for match in RANGE.finditer(sentence):
         currency, low, low_unit, high, high_unit, dash, tail = match.groups()
         units = {(unit or "").lower() for unit in (low_unit, high_unit, tail)}
-        if not (currency or dash or "lpa" in units or {"inr", "rupees"} & units or _is_plainly_pay(sentence, match)):
+        is_rupees = currency or dash or "lpa" in units or {"inr", "rupees"} & units
+        if not is_rupees and not _is_plainly_pay(sentence, match):
             continue
         # In "3-5 LPA" the unit after the range belongs to both numbers.
         shared = high_unit or ("lpa" if "lpa" in units else None)
@@ -132,7 +134,8 @@ def _read_sentence(sentence):
         if not period and minimum >= MONTHLY_BOUNDS[1] and re.search(r"\b(salary|pay)\b", sentence, re.I):
             # No one is paid ten lakh or more a month here, so a salary this large is a yearly one.
             period = "year"
-        if not period:
+        if not period or (not is_rupees and period == "year" and not re.search(r"\bctc\b", sentence, re.I)):
+            # A yearly figure without a currency may well be in dollars.
             continue
         bounds = YEARLY_BOUNDS if period == "year" else MONTHLY_BOUNDS
         if bounds[0] <= minimum <= maximum <= bounds[1]:

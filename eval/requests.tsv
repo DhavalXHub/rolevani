@@ -143,7 +143,7 @@ test	jobs with 12 lpa package	{"kind":"job","paid":true,"min_pay":100000}
 test	c++ internships in hyderabad	{"kind":"internship","skills":["c++"],"city":"Hyderabad"}
 test	power bi and excel jobs	{"kind":"job","skills":["power bi","excel"]}
 test	pytorch internship remote	{"kind":"internship","skills":["pytorch"],"workplace":"remote"}
-test	node js backend jobs	{"kind":"job","topic":"software","skills":["node","js"]}
+test	node js backend jobs	{"kind":"job","topic":"software","skills":["node.js"]}
 test	seo internship in Indore	{"kind":"internship","topic":"marketing","city":"Indore"}
 test	law internships in Delhi NCR	{"kind":"internship","topic":"legal","city":"Delhi"}
 test	pharma internship in ahmedabad	{"kind":"internship","topic":"research","city":"Ahmedabad"}
