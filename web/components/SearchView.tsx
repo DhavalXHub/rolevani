@@ -55,6 +55,7 @@ export function SearchView({ first }: { first: FirstReply | null }) {
   }
 
   const total = reply?.totals.confirmed ?? 0;
+  const known = [...(reply?.items ?? []), ...unstated].find((listing) => listing.id === openId);
   const notes = understood
     ? [
         ...Object.entries(understood.corrections).map(([typed, read]) => `Read “${typed}” as “${read}”.`),
@@ -174,7 +175,7 @@ export function SearchView({ first }: { first: FirstReply | null }) {
             </div>
           )}
         </section>
-        {openId !== null && <DetailPanel key={openId} id={openId} onClose={close} />}
+        {openId !== null && <DetailPanel key={openId} id={openId} known={known} onClose={close} />}
       </div>
     </>
   );

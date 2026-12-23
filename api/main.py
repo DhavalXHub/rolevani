@@ -126,8 +126,9 @@ def understand(sentence: Sentence, request: Request, user: Annotated[User | None
     if parsed.unexplained and _may_ask_model(request, user):
         filters = improve(sentence.text, parsed)
     topic = filters.topic
-    # When the model answered, it has read the words that the rules left over.
-    left = parsed.unexplained if filters == parsed.filters else []
+    # Words that are searched for in the text of openings were used. When the model answered, it read the rest.
+    searched = (filters.words or "").split()
+    left = [part for part in parsed.unexplained if part not in searched] if filters == parsed.filters else []
     return {
         "filters": filters,
         "corrections": parsed.corrections,

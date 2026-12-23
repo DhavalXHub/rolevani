@@ -16,7 +16,7 @@ export function CoverageLine({ coverage }: { coverage: Coverage[] }) {
             {DIRECTORIES.has(entry.source)
               ? ""
               : `${entry.label}, ${entry.companies} ${entry.companies === 1 ? "company" : "companies"}`}
-            {`: checked ${formatAge(entry.latest_check)}`}
+            {entry.latest_check ? `: checked ${formatAge(entry.latest_check)}` : ": not read yet"}
             {entry.failing > 0 && `, ${entry.failing} could not be read last time`}
           </li>
         ))}

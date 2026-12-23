@@ -278,3 +278,18 @@ test("the keyboard returns to the opening after its details close, and cannot le
   await page.keyboard.press("Escape");
   await expect(row).toBeFocused();
 });
+
+test("the details name the opening at once, before the full text arrives", async ({ page }) => {
+  await page.goto("/");
+  await page.route(/\/api\/py\/listings\/\d+$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  const row = page.locator("[data-listing]").first();
+  const title = (await row.innerText()).split("\n")[0];
+  await row.click();
+  const panel = page.getByRole("complementary", { name: "Opening details" });
+  await expect(panel.getByRole("heading", { name: title })).toBeVisible({ timeout: 1000 });
+  await expect(panel).toHaveAttribute("aria-busy", "true");
+  await expect(panel).toHaveAttribute("aria-busy", "false");
+});

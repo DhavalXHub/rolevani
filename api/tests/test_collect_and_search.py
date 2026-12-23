@@ -193,6 +193,9 @@ def test_api(world):
     unstated = client.get("/api/py/listings", params={"filters": '{"level": "fresher"}', "section": "unstated"}).json()
     assert first["unstated"] == unstated["items"] and len(first["unstated"]) == first["totals"]["unstated"] > 0
     assert client.post("/api/py/understand", json={"text": "jobs with salary above 999999999"}).status_code == 200
+    # Words that are looked for in the text of openings are not reported as left out.
+    searched = client.post("/api/py/understand", json={"text": "zorp internships"}).json()
+    assert (searched["filters"]["words"], searched["unexplained"]) == ("zorp", [])
     listing = client.get(f"/api/py/listings/{reply.json()['items'][0]['id']}").json()
     assert listing["description"] and listing["sources"]
     assert client.get("/api/py/listings/999999").status_code == 404
