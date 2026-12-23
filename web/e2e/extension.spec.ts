@@ -45,6 +45,11 @@ function startServer() {
   return createServer(options, (request, response) => {
     const parts = (request.url ?? "/").split(/[/?]/);
     const name = parts.find((part) => FORMS.includes(`${part}.html`));
+    if (parts[1] === "moved") {
+      response.writeHead(302, { Location: `https://job-boards.greenhouse.io/acme/${name}` });
+      response.end();
+      return;
+    }
     const isSite = request.headers.host === "rolevani.vercel.app";
     response.writeHead(name || isSite ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" });
     response.end(name ? readFileSync(join(forms, `${name}.html`)) : "<title>Rolevani</title>");
@@ -73,7 +78,7 @@ test.afterAll(async () => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-async function fill(url: string) {
+async function fill(url: string, timeout = 5000) {
   const site = await context.newPage();
   await site.goto("https://rolevani.vercel.app/apply");
   await expect(site.locator("html")).toHaveAttribute("data-rolevani-extension", "ready");
@@ -82,7 +87,7 @@ async function fill(url: string) {
     site.evaluate((request) => window.postMessage(request, window.location.origin), { ...REQUEST, url }),
   ]);
   await site.close();
-  await expect(form.locator("#rolevani-report")).toBeVisible();
+  await expect(form.locator("#rolevani-report")).toBeVisible({ timeout });
   return form;
 }
 
@@ -107,15 +112,38 @@ for (const file of FORMS) {
   });
 }
 
+test("an old Greenhouse address that forwards to the new one is still filled", async () => {
+  const name = FORMS.find((file) => file.startsWith("gh"))?.replace(".html", "");
+  const form = await fill(`https://boards.greenhouse.io/moved/${name}`);
+  expect(new URL(form.url()).hostname).toBe("job-boards.greenhouse.io");
+  await expect(form.locator("#rolevani-report")).toContainText("Rolevani filled");
+  await form.close();
+});
+
+test("a page without a form says so", async () => {
+  test.slow();
+  const form = await fill("https://jobs.lever.co/acme/closed", 15_000);
+  await expect(form.locator("#rolevani-report")).toContainText("could not find the form");
+  await form.close();
+});
+
 test("a page on another address gets no details", async () => {
   const site = await context.newPage();
   await site.goto("https://rolevani.vercel.app/apply");
+  const problem = site.evaluate(
+    () =>
+      new Promise((resolve) =>
+        window.addEventListener("message", ({ data }) => {
+          if (data.type === "rolevani:problem") resolve(data.problem);
+        }),
+      ),
+  );
   const before = context.pages().length;
   await site.evaluate((request) => window.postMessage(request, window.location.origin), {
     ...REQUEST,
     url: "https://jobs.lever.co.evil.test/acme/lv-1",
   });
-  await site.waitForTimeout(700);
+  expect(await problem).toContain("does not fill");
   expect(context.pages().length).toBe(before);
   const plain = await context.newPage();
   await plain.goto(

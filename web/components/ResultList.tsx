@@ -56,7 +56,8 @@ function Row({
         />
         <Fact name="Pay" value={payText(listing)} />
         <Fact name="Posted" value={listing.posted_at ? formatDate(listing.posted_at) : "Date not stated"} />
-        <span className={styles.meta}>
+        {/* "5 min ago" can change between the server and the browser, and that is fine. */}
+        <span className={styles.meta} suppressHydrationWarning>
           {APPLY_LABELS[applyMethod(listing)]}
           {listing.duration_months !== null && `, ${Number(listing.duration_months)} months`}
           {listing.deadline_at && `, closes ${formatDate(listing.deadline_at)}`}

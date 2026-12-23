@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from rolevani.classify import (
@@ -7,6 +9,7 @@ from rolevani.classify import (
     read_topics,
     read_warnings,
 )
+from rolevani.match import YEARS
 from rolevani.pay import read_pay
 from rolevani.places import city_index, distance_km, find_cities, read_location, read_workplace
 from rolevani.text import plain_text
@@ -217,3 +220,42 @@ def test_foreign_amounts_that_are_pay(text, status):
 ])
 def test_topics_do_not_mix_different_work(title, expected):
     assert [topic for topic in read_topics(title) if topic != "marketing"] == expected
+
+
+@pytest.mark.parametrize("text, amounts", [
+    ("Salary: ₹60,000 per month plus annual bonus.", (60_000, 60_000, "month")),
+    ("CTC: ₹80,000 per month", (80_000, 80_000, "month")),
+    ("Monthly stipend ₹15,000 with annual bonus", (15_000, 15_000, "month")),
+    ("Stipend: ₹30,000 for the entire internship.", (None, None, None)),
+    ("Stipend: Rs 20,000 (one-time)", (None, None, None)),
+])
+def test_the_period_is_the_one_named_beside_the_amount(text, amounts):
+    pay = read_pay(text)
+    assert (pay.status, pay.minimum, pay.maximum, pay.period) == ("paid", *amounts)
+    assert pay.quote == text
+
+
+@pytest.mark.parametrize("text, codes", [
+    ("Pay a registration fee of ₹999, which is not refundable.", ["fee"]),
+    ("Registration fee of ₹999 is not refundable.", ["fee"]),
+    ("No interview needed, pay a registration fee of Rs 500.", ["fee"]),
+    ("There is no registration fee.", []),
+    ("We do not ask candidates to pay any registration fee.", []),
+    ("Beware of anyone asking you to pay a registration fee.", []),
+])
+def test_only_a_denial_about_the_fee_counts(text, codes):
+    assert [warning["code"] for warning in read_warnings(text, None)] == codes
+
+
+@pytest.mark.parametrize("text", [
+    "<a " * 100_000, "</a " * 80_000, "<!--" * 80_000, "<a" + " b=" * 80_000 + ">", '<a b="' * 50_000 + ">", "<![" * 80_000,
+    ("5" + "\u2003" * 3000) * 6, "<script>" * 40_000,
+])
+def test_no_listing_makes_reading_slow(text):
+    started = time.perf_counter()
+    list(YEARS.finditer(plain_text(text)))
+    assert time.perf_counter() - started < 1
+
+
+def test_a_comparison_is_not_a_tag():
+    assert plain_text("<p>Score 5 < 6 and up</p><!-- <b>old</b> --><p>Next</p>") == "Score 5 < 6 and up\n\nNext"

@@ -19,7 +19,7 @@ YEARS = re.compile(r"\b(\d{1,2})\s*(?:\+|(?:-|–|to)\s*\d{1,2}\s*\+?)?\s*(?:yea
 EXPERIENCE_WORD = re.compile(r"\bexperience\b|\bexp\b", re.I)
 DURATION = re.compile(r"\b(\d{1,2})\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?[- ]?(months?|weeks?)\b", re.I)
 DURATION_CONTEXT = re.compile(r"\b(intern(ship)?|duration|tenure|contract|period|program(me)?)\b", re.I)
-EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}\b")
 APPLY_BY_EMAIL = re.compile(
     r"\b(send|email|mail|share|submit|forward|drop)\b.{0,60}\b(cv|resume|résumé|profile|application|portfolio)\b|"
     r"\b(cv|resume|résumé|application)s?\b.{0,40}\b(to|at)\b|\bto apply\b|\bapply (at|to|by|via)\b",
@@ -104,7 +104,10 @@ def is_test_posting(title):
     return bool(TEST_POSTING.fullmatch(title.strip()))
 
 
-DENIES_FEES = re.compile(r"\b(never|not|no|don't|does not|do not|without)\b", re.I)
+# Only a denial that is about the request itself counts. "The fee is not refundable" denies nothing.
+DENIES = re.compile(
+    r"(\b(never|not|no longer)|n['’]t)\b[^,;.]{0,30}\b(charge|ask|require|request|collect|demand|seek|pay|send|share|submit|provide|contact|message|use)|"
+    r"\b(no|without|any) (\w+ ){0,2}(fees?|deposits?|charges?|payments?)\b|\b(beware|fraud\w*|fake|scam\w*|imperson\w*)\b", re.I)
 WARNING_RULES = (
     ("fee", re.compile(
         r"\b(pay|deposit|transfer|submit|remit|charge[sd]?|require[sd]?|refundable)\b.{0,40}"
@@ -124,7 +127,7 @@ def read_warnings(text, apply_email=None):
     """Return reasons to be careful. Company notices that say they never charge fees do not count."""
     found = []
     for code, pattern, reason in WARNING_RULES:
-        quote = next((s for s in sentences(text) if pattern.search(s) and not DENIES_FEES.search(s)), None)
+        quote = next((s for s in sentences(text) if pattern.search(s) and not DENIES.search(s)), None)
         if quote:
             found.append({"code": code, "reason": reason, "quote": quote[:200]})
     if apply_email and FREE_MAIL.search(apply_email):

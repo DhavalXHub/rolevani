@@ -3,22 +3,22 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useState } from "react";
 import { saveListing } from "@/lib/account";
-import { signIn } from "@/lib/authClient";
 import type { ListingDetail } from "@/lib/types";
 import { useMe } from "@/lib/useMe";
+import { useSignIn } from "@/lib/useSignIn";
 
 export function SaveButton({ listing }: { listing: ListingDetail }) {
   const { me } = useMe();
+  const signIn = useSignIn();
   const [savedId, setSavedId] = useState<number | null>(null);
   const [error, setError] = useState("");
 
   if (me?.signed_in === false) {
     return (
-      <Button
-        label="Sign in to save"
-        size="lg"
-        onClick={() => signIn(window.location.pathname + window.location.search)}
-      />
+      <>
+        <Button label="Sign in to save" size="lg" clickAction={signIn.start} />
+        {signIn.error && <p role="alert">{signIn.error}</p>}
+      </>
     );
   }
   if (savedId) return <Button label="Saved. Prepare it" size="lg" href={`/apply?id=${savedId}`} />;

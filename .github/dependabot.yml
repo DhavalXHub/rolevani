@@ -1,13 +1,20 @@
 version: 2
+# The wait gives others time to notice a broken or hijacked release. Security updates ignore it.
 updates:
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups: { web: { patterns: ["*"] } }
+    ignore:
+      # The types must match the Node version that the site runs on.
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
   - package-ecosystem: uv
     directory: /api
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups: { api: { patterns: ["*"] } }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }

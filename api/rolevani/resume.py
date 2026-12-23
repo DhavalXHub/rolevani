@@ -14,7 +14,7 @@ MAX_PAGES = 6
 MAX_CHARACTERS = 30_000
 SECONDS = 10
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}")
 PHONE = re.compile(r"(?<!\d)(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)")
 LINK = re.compile(r"(?:https?://)?(?:www\.)?((linkedin\.com/in|github\.com)/[\w%.-]+)", re.I)
 YEAR = re.compile(r"\b(?:19|20)\d{2}\b")

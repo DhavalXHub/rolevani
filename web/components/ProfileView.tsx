@@ -41,6 +41,8 @@ export function ProfileView() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [message, setMessage] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  const typed = useRef<Facts | null>(null);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   async function attempt(action: () => Promise<unknown>) {
     setError("");
@@ -58,7 +60,7 @@ export function ProfileView() {
     await attempt(async () => {
       const { filename, suggested } = await uploadResume(chosen);
       setData({
-        facts: fillGaps(data.facts, suggested),
+        facts: fillGaps(typed.current ?? data.facts, suggested),
         confirmed_at: null,
         resume: { filename, uploaded_at: new Date().toISOString() },
       });
@@ -99,7 +101,7 @@ export function ProfileView() {
                   clickAction={() =>
                     attempt(async () => {
                       await deleteResume();
-                      setData({ ...data, resume: null });
+                      setData((current) => current && { ...current, resume: null });
                     })
                   }
                 />
@@ -135,6 +137,7 @@ export function ProfileView() {
             key={version}
             facts={data.facts}
             isConfirmed={data.confirmed_at !== null}
+            typed={typed}
             onSave={save}
           />
           <section className={styles.section}>
@@ -177,12 +180,17 @@ export function ProfileView() {
             title="Delete your account?"
             description="This removes your profile, resume, saved openings and applications. It cannot be undone."
             actionLabel="Delete everything"
-            onAction={() =>
-              attempt(async () => {
+            isActionLoading={isLeaving}
+            onAction={async () => {
+              setIsLeaving(true);
+              await attempt(async () => {
                 await deleteAccount();
                 window.location.assign("/");
-              })
-            }
+              });
+              // Reached with a problem to show, which the dialog would cover.
+              setIsLeaving(false);
+              setIsDeleting(false);
+            }}
           />
         </>
       )}

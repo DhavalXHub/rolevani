@@ -18,6 +18,7 @@ CONNECTIONS = {"api.smartrecruiters.com": 8, "himalayas.app": 1, "apply.workable
 # Himalayas allows only a slow pace without a key, and does not say how long to wait after a refusal.
 PAUSE_AFTER = {"himalayas.app": 1.2, "apply.workable.com": 0.3}
 MAX_WAIT_SECONDS = 30
+RETRY_AFTER = 5
 DEFAULT_CONNECTIONS = 6
 HOSTS = {
     "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com", "remotive.com",
@@ -30,6 +31,22 @@ USER_AGENT = "Rolevani/1.0 (student job search; +https://rolevani.vercel.app)"
 
 class FeedError(Exception):
     pass
+
+
+BROKEN = re.compile("[\x00\ud800-\udfff]")
+
+
+def read_json(body):
+    """Read a feed without the characters that the database cannot store, such as half of a cut-off emoji."""
+    def tidy(value):
+        if isinstance(value, str):
+            return BROKEN.sub("", value)
+        if isinstance(value, list):
+            return [tidy(entry) for entry in value]
+        if isinstance(value, dict):
+            return {key: tidy(entry) for key, entry in value.items()}
+        return value
+    return tidy(json.loads(body))
 
 
 def check_url(url):
@@ -61,6 +78,14 @@ class Fetcher:
         self.checked_hosts = set()
 
     async def get(self, url, etag=None):
+        """Read an address, trying once more when the connection itself fails."""
+        try:
+            return await self.read(url, etag)
+        except httpx.TransportError:
+            await asyncio.sleep(RETRY_AFTER)
+            return await self.read(url, etag)
+
+    async def read(self, url, etag=None):
         """Return (body, etag). The body is None when the feed has not changed."""
         headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
         if etag:
@@ -73,11 +98,11 @@ class Fetcher:
                 self.checked_hosts.add(host)
             limit = "recruitee" if host.endswith(".recruitee.com") else host
             async with self.limits[limit], self.client.stream("GET", url, headers=headers) as response:
-                if response.is_redirect:
-                    url = str(response.url.join(response.headers["Location"]))
-                    continue
                 if response.status_code == 304:
                     return None, etag
+                if response.has_redirect_location:
+                    url = str(response.url.join(response.headers["Location"]))
+                    continue
                 wait = response.headers.get("Retry-After", str(MAX_WAIT_SECONDS))
                 if response.status_code == 429 and not waited and wait.isdigit() and int(wait) <= MAX_WAIT_SECONDS:
                     waited = True
@@ -107,7 +132,7 @@ class Fetcher:
             body, new_etag = await self.get(url, None if source.page_size else etag)
             if body is None:
                 return None
-            data = json.loads(body)
+            data = read_json(body)
             found = source.read(data, company)
             listings += found
             if source.page_size and len(listings) >= data["totalFound"]:
@@ -128,7 +153,7 @@ class Fetcher:
                     if not found:
                         raise
                     return list(found.values())
-                listings = source.read(json.loads(body), company)
+                listings = source.read(read_json(body), company)
                 if not listings:
                     break
                 found |= {raw.external_id: raw for raw in listings}
@@ -144,8 +169,9 @@ class Fetcher:
 
     async def detail(self, source_name, listing):
         body, _ = await self.get(listing.detail_url)
-        SOURCES[source_name].read_detail(json.loads(body), listing)
+        SOURCES[source_name].read_detail(read_json(body), listing)
 
 
 def new_client():
-    return httpx.AsyncClient(timeout=httpx.Timeout(30, connect=10), follow_redirects=False)
+    # Reading a large feed can keep this program busy for seconds, which also uses up the time to connect.
+    return httpx.AsyncClient(timeout=httpx.Timeout(45, connect=45), follow_redirects=False)

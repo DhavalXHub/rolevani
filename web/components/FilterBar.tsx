@@ -35,7 +35,7 @@ const WORKPLACES: Option[] = [
   { value: "office", label: "In office" },
 ];
 const LEVELS: Option[] = [
-  { value: "fresher", label: "Freshers" },
+  { value: "fresher", label: "Students and freshers" },
   { value: "experienced", label: "Experienced" },
 ];
 const DURATIONS: Option[] = [
@@ -221,15 +221,7 @@ type Props = {
 };
 
 export function FilterBar({ filters, topics, settled, onChange, onClear }: Props) {
-  const hidden = [
-    filters.workplace,
-    filters.level,
-    filters.max_months,
-    filters.start_month,
-    filters.graduation_year,
-  ].filter((value) => value !== null).length;
   const [showMore, setShowMore] = useState(false);
-  const isOpen = showMore || hidden > 0;
   const pay = filters.min_pay !== null ? String(filters.min_pay) : filters.paid ? "paid" : null;
   const text = [filters.words, ...filters.skills, filters.company].filter(Boolean);
   const isAnySet =
@@ -273,56 +265,62 @@ export function FilterBar({ filters, topics, settled, onChange, onClear }: Props
         value={filters.posted_within_days?.toString() ?? null}
         onChange={(value) => onChange({ posted_within_days: value ? Number(value) : null })}
       />
-      {isOpen && (
-        <>
-          <Choice
-            label="Way of working"
-            order={5}
-            options={WORKPLACES}
-            value={filters.workplace}
-            onChange={(value) => onChange({ workplace: value as Filters["workplace"] })}
-          />
-          <Choice
-            label="Experience"
-            order={6}
-            options={LEVELS}
-            value={filters.level}
-            onChange={(value) => onChange({ level: value as Filters["level"] })}
-          />
-          <Choice
-            label="Length"
-            order={7}
-            options={withCurrent(
-              DURATIONS,
-              filters.max_months?.toString() ?? null,
-              `Up to ${filters.max_months} months`,
-            )}
-            value={filters.max_months?.toString() ?? null}
-            onChange={(value) => onChange({ max_months: value ? Number(value) : null })}
-          />
-          <Choice
-            label="Starts"
-            order={8}
-            options={withCurrent(
-              nextMonths(),
-              filters.start_month,
-              `Starts ${formatMonth(filters.start_month)}`,
-            )}
-            value={filters.start_month}
-            onChange={(value) => onChange({ start_month: value })}
-          />
-          <Choice
-            label="Finishing college"
-            order={9}
-            options={withCurrent(
-              graduationYears(),
-              filters.graduation_year?.toString() ?? null,
-              `Finishing in ${filters.graduation_year}`,
-            )}
-            value={filters.graduation_year?.toString() ?? null}
-            onChange={(value) => onChange({ graduation_year: value ? Number(value) : null })}
-          />
-        </>
+      {(showMore || filters.workplace !== null) && (
+        <Choice
+          label="Way of working"
+          order={5}
+          options={WORKPLACES}
+          value={filters.workplace}
+          onChange={(value) => onChange({ workplace: value as Filters["workplace"] })}
+        />
+      )}
+      {(showMore || filters.level !== null) && (
+        <Choice
+          label="Experience"
+          order={6}
+          options={LEVELS}
+          value={filters.level}
+          onChange={(value) => onChange({ level: value as Filters["level"] })}
+        />
+      )}
+      {(showMore || filters.max_months !== null) && (
+        <Choice
+          label="Length"
+          order={7}
+          options={withCurrent(
+            DURATIONS,
+            filters.max_months?.toString() ?? null,
+            `Up to ${filters.max_months} months`,
+          )}
+          value={filters.max_months?.toString() ?? null}
+          onChange={(value) => onChange({ max_months: value ? Number(value) : null })}
+        />
+      )}
+      {(showMore || filters.start_month !== null) && (
+        <Choice
+          label="Starts"
+          order={8}
+          options={withCurrent(
+            nextMonths(),
+            filters.start_month,
+            `Starts ${formatMonth(filters.start_month)}`,
+          )}
+          value={filters.start_month}
+          onChange={(value) => onChange({ start_month: value })}
+        />
+      )}
+      {(showMore || filters.graduation_year !== null) && (
+        <Choice
+          label="Finishing college"
+          order={9}
+          options={withCurrent(
+            graduationYears(),
+            filters.graduation_year?.toString() ?? null,
+            `Finishing in ${filters.graduation_year}`,
+          )}
+          value={filters.graduation_year?.toString() ?? null}
+          onChange={(value) => onChange({ graduation_year: value ? Number(value) : null })}
+        />
       )}
       {text.map((word) => (
         <button
@@ -341,14 +339,12 @@ export function FilterBar({ filters, topics, settled, onChange, onClear }: Props
           “{word}” <X size={16} aria-hidden="true" />
         </button>
       ))}
-      {hidden === 0 && (
-        <Button
-          label={showMore ? "Fewer filters" : "More filters"}
-          variant="ghost"
-          size="lg"
-          onClick={() => setShowMore(!showMore)}
-        />
-      )}
+      <Button
+        label={showMore ? "Fewer filters" : "More filters"}
+        variant="ghost"
+        size="lg"
+        onClick={() => setShowMore(!showMore)}
+      />
       {isAnySet && <Button label="Clear all" variant="ghost" size="lg" onClick={onClear} />}
     </fieldset>
   );

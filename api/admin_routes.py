@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from rolevani import search
+from rolevani.collect import close_feed
 from rolevani.db import connect
 from rolevani.guard import LIMITS, User, admin
 
@@ -54,5 +55,7 @@ def change_feed(feed_id: int, switch: Switch, user: Admin):
                                   (switch.on, feed_id)).fetchone()
         if feed is None:
             raise HTTPException(404, "Not found.")
+        if not switch.on:
+            close_feed(connection, feed_id)
         note(connection, user, "source", source=feed["source"], slug=feed["slug"], on=switch.on)
     return {"id": feed_id, "on": switch.on}

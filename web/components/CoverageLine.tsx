@@ -10,7 +10,7 @@ export function CoverageLine({ coverage }: { coverage: Coverage[] }) {
       <h2>Sources searched</h2>
       <ul>
         {coverage.map((entry) => (
-          <li key={entry.source}>
+          <li key={entry.source} suppressHydrationWarning>
             {entry.source === "himalayas" ? <a href="https://himalayas.app">{entry.label}</a> : null}
             {entry.source === "remotive" ? <a href="https://remotive.com">{entry.label}</a> : null}
             {DIRECTORIES.has(entry.source)

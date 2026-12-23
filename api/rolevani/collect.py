@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 
 from .classify import is_test_posting
 from .fetch import FeedError, Fetcher, new_client
-from .normalise import content_hash, normalise, suits_india
+from .normalise import RULES_VERSION, content_hash, normalise, suits_india
 from .sources import SOURCES
 
 BOARDS_FILE = Path(__file__).parents[2] / "config" / "boards.json"
@@ -27,6 +27,7 @@ SEARCH_FEEDS = [
     {"source": "himalayas", "slug": "india", "company": "Himalayas"},
 ]
 CLAIM_FOR = "10 minutes"
+IS_FREE = "(claimed_until IS NULL OR claimed_until < now())"
 MAX_FAILURES = 12
 # Sources that need one request per listing are loaded in parts, so an interrupted run keeps its progress.
 MAX_DETAILS = 250
@@ -97,8 +98,8 @@ def claim_feeds(connection, limit, feed_ids=None, stale_minutes=None):
         due = "id = ANY(%(ids)s) AND NOT source = ANY(%(aggregators)s) AND failures = 0 AND " \
               "(last_checked_at IS NULL OR last_checked_at < now() - make_interval(mins => %(stale)s))"
     feeds = connection.execute(
-        f"""UPDATE feeds SET next_check_at = now() + interval '{CLAIM_FOR}'
-            WHERE id IN (SELECT id FROM feeds WHERE enabled AND {due}
+        f"""UPDATE feeds SET claimed_until = now() + interval '{CLAIM_FOR}'
+            WHERE id IN (SELECT id FROM feeds WHERE enabled AND {IS_FREE} AND {due}
                          ORDER BY next_check_at LIMIT %(limit)s FOR UPDATE SKIP LOCKED)
             RETURNING *""",  # noqa: S608  only constants are inserted
         {"ids": feed_ids, "stale": stale_minutes, "limit": limit, "aggregators": AGGREGATORS},
@@ -107,9 +108,15 @@ def claim_feeds(connection, limit, feed_ids=None, stale_minutes=None):
     return feeds
 
 
+def usable_etag(saved):
+    """A feed that has not changed must still be read again after our own reading rules change."""
+    version, _, etag = (saved or "").partition(" ")
+    return etag if version == str(RULES_VERSION) else None
+
+
 async def read_feed(fetcher, feed, known):
     """Fetch one feed and prepare its changed rows. `known` maps external ids to (hash, is_closed)."""
-    result = await fetcher.feed(feed["source"], feed["slug"], feed["company"], feed["etag"])
+    result = await fetcher.feed(feed["source"], feed["slug"], feed["company"], usable_etag(feed["etag"]))
     if result is None:
         return {"unchanged": True}
     listings, etag = result
@@ -119,11 +126,14 @@ async def read_feed(fetcher, feed, known):
         digest = content_hash(raw)
         if known.get(raw.external_id) != (digest, False):
             changed.append((raw, digest))
-    unfinished = sum(bool(raw.detail_url) for raw, _ in changed) > MAX_DETAILS
-    if unfinished:
+    is_long = sum(bool(raw.detail_url) for raw, _ in changed) > MAX_DETAILS
+    if is_long:
         changed = changed[:MAX_DETAILS]
     details = [fetcher.detail(feed["source"], raw) for raw, _ in changed if raw.detail_url]
     problems = [error for error in await asyncio.gather(*details, return_exceptions=True) if error]
+    if is_long and len(problems) == len(details):
+        # Asking again at once would repeat the same requests for ever.
+        raise FeedError(f"no listing could be opened: {problems[0]}")
     rows = []
     for raw, digest in changed:
         if raw.detail_url and not raw.description:
@@ -135,9 +145,9 @@ async def read_feed(fetcher, feed, known):
         asked = random.sample(removed, min(MAX_RECHECKS, len(removed)))
         gone = await asyncio.gather(*(fetcher.is_gone(feed["source"], key) for key in asked))
         removed = [key for key, is_gone in zip(asked, gone, strict=True) if is_gone]
-    return {"rows": rows, "removed": removed, "etag": None if problems else etag, "total": len(listings),
+    return {"rows": rows, "removed": removed, "etag": None if problems or not etag else f"{RULES_VERSION} {etag}", "total": len(listings),
             "new": sum(row["external_id"] not in known for row, _ in rows), "problems": len(problems),
-            "unfinished": unfinished}
+            "unfinished": is_long}
 
 
 def save_feed(connection, feed, result):
@@ -169,7 +179,7 @@ def save_feed(connection, feed, result):
         changed = bool(touched)
         # Busy feeds are checked more often, quiet ones less often, up to every six hours.
         cursor.execute(
-            """UPDATE feeds SET last_checked_at = now(), failures = 0, last_error = NULL, etag = %(etag)s,
+            """UPDATE feeds SET last_checked_at = now(), claimed_until = NULL, failures = 0, last_error = NULL, etag = %(etag)s,
                    last_changed_at = CASE WHEN %(changed)s THEN now() ELSE last_changed_at END,
                    check_every = CASE WHEN source = ANY(%(aggregators)s) THEN check_every
                        WHEN %(changed)s THEN greatest(check_every / 2, interval '30 minutes')
@@ -182,13 +192,21 @@ def save_feed(connection, feed, result):
     return touched
 
 
+def close_feed(connection, feed_id):
+    """Nobody checks a feed that is switched off, so its openings can no longer be called open."""
+    connection.execute("UPDATE listings SET closed_at = now() WHERE feed_id = %s AND closed_at IS NULL", (feed_id,))
+    connection.execute("UPDATE feeds SET etag = NULL WHERE id = %s", (feed_id,))
+
+
 def record_failure(connection, feed, error):
-    connection.execute(
-        """UPDATE feeds SET failures = failures + 1, last_error = %s, enabled = failures + 1 < %s,
+    row = connection.execute(
+        """UPDATE feeds SET claimed_until = NULL, failures = failures + 1, last_error = %s, enabled = failures + 1 < %s,
                next_check_at = now() + least(interval '30 minutes' * power(2, failures), interval '1 day')
-           WHERE id = %s""",
+           WHERE id = %s RETURNING enabled""",
         (str(error)[:200] or type(error).__name__, MAX_FAILURES, feed["id"]),
-    )
+    ).fetchone()
+    if not row["enabled"]:
+        close_feed(connection, feed["id"])
     connection.commit()
 
 
@@ -209,39 +227,56 @@ def merge_repeats(connection, touched):
     return merged
 
 
-async def check_feeds(connection, feeds, fetcher=None):
-    """Check the claimed feeds and return counts of what happened."""
-    counts, touched = Counter(), []
+def saved_versions(connection, feeds):
+    """For each feed, map its saved listings to (hash, is closed)."""
     known = {feed["id"]: {} for feed in feeds}
     for row in connection.execute(
         "SELECT feed_id, external_id, content_hash, closed_at IS NOT NULL AS closed FROM listings WHERE feed_id = ANY(%s)",
-        ([feed["id"] for feed in feeds],),
+        (list(known),),
     ):
         known[row["feed_id"]][row["external_id"]] = (row["content_hash"], row["closed"])
     connection.commit()
+    return known
 
-    async def attempt(feed):
+
+async def try_feed(fetcher, feed, known):
+    try:
+        return feed, await read_feed(fetcher, feed, known[feed["id"]])
+    except (FeedError, httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return feed, error
+
+
+def store(connection, feed, result, counts):
+    """Save what one feed gave, add it to the counts and return the ids that were touched."""
+    counts["checked"] += 1
+    touched = []
+    if not isinstance(result, Exception):
         try:
-            return feed, await read_feed(fetcher, feed, known[feed["id"]])
-        except (FeedError, httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
-            return feed, error
+            touched = save_feed(connection, feed, result)
+        except (psycopg.DataError, psycopg.IntegrityError, ValueError) as error:
+            # One listing that cannot be stored must not stop the other feeds.
+            result = error
+    if isinstance(result, Exception):
+        record_failure(connection, feed, result)
+        counts["failed"] += 1
+        print(f"{feed['source']}/{feed['slug']} failed: {type(result).__name__} {str(result)[:120]}", file=sys.stderr)
+        return []
+    counts["unchanged"] += bool(result.get("unchanged"))
+    counts["added"] += result.get("new", 0)
+    counts["changed"] += len(result.get("rows", [])) - result.get("new", 0)
+    counts["closed"] += len(result.get("removed", []))
+    counts["unfinished"] += result.get("unfinished", False)
+    return touched
 
+
+async def check_feeds(connection, feeds, fetcher=None):
+    """Check the claimed feeds and return counts of what happened."""
+    counts, touched = Counter(), []
+    known = saved_versions(connection, feeds)
     async with new_client() as client:
         fetcher = fetcher or Fetcher(client)
-        for next_done in asyncio.as_completed([attempt(feed) for feed in feeds]):
-            feed, result = await next_done
-            counts["checked"] += 1
-            if isinstance(result, Exception):
-                record_failure(connection, feed, result)
-                counts["failed"] += 1
-                print(f"{feed['source']}/{feed['slug']} failed: {type(result).__name__} {str(result)[:120]}", file=sys.stderr)
-                continue
-            touched += save_feed(connection, feed, result)
-            counts["unchanged"] += bool(result.get("unchanged"))
-            counts["added"] += result.get("new", 0)
-            counts["changed"] += len(result.get("rows", [])) - result.get("new", 0)
-            counts["closed"] += len(result.get("removed", []))
-            counts["unfinished"] += result.get("unfinished", False)
+        for next_done in asyncio.as_completed([try_feed(fetcher, feed, known) for feed in feeds]):
+            touched += store(connection, *await next_done, counts)
     return counts, touched
 
 
@@ -257,20 +292,31 @@ def clean_up(connection):
                AND NOT EXISTS (SELECT 1 FROM applications WHERE applications.listing_id = listings.id)""", (KEEP_CLOSED_DAYS,))
 
 
-async def live_check(connection, feed_ids, fetcher=None):
-    """Recheck a few feeds while someone waits. A slow source is left for the background refresh."""
-    feeds = claim_feeds(connection, LIVE_FEEDS, feed_ids, LIVE_STALE_MINUTES)
+async def live_check(connect, choose_feeds, fetcher=None):
+    """Recheck a few feeds while someone waits. A slow source is left for the background refresh.
+
+    `connect` opens a database connection and `choose_feeds` names the feeds. No connection is held while
+    waiting for a source, because a few waiting visitors would otherwise use up the whole pool.
+    """
+    with connect() as connection:
+        feeds = claim_feeds(connection, LIVE_FEEDS, choose_feeds(connection), LIVE_STALE_MINUTES)
+        known = saved_versions(connection, feeds)
     if not feeds:
         return {"checked": 0, "failed": 0, "slow": 0}
+    async with new_client() as client:
+        fetcher = fetcher or Fetcher(client)
+        tasks = [asyncio.create_task(try_feed(fetcher, feed, known)) for feed in feeds]
+        done, slow = await asyncio.wait(tasks, timeout=LIVE_SECONDS)
+        for task in slow:
+            task.cancel()
+        await asyncio.gather(*slow, return_exceptions=True)
     counts, touched = Counter(), []
-    try:
-        async with asyncio.timeout(LIVE_SECONDS):
-            counts, touched = await check_feeds(connection, feeds, fetcher)
-    except TimeoutError:
-        connection.rollback()
-        return {"checked": 0, "failed": 0, "slow": len(feeds)}
-    merge_repeats(connection, touched)
-    return {"checked": counts["checked"], "failed": counts["failed"], "slow": 0}
+    if done:
+        with connect() as connection:
+            for task in done:
+                touched += store(connection, *task.result(), counts)
+            merge_repeats(connection, touched)
+    return {"checked": counts["checked"], "failed": counts["failed"], "slow": len(slow)}
 
 
 async def run(url, trigger, limit, everything=False):

@@ -5,7 +5,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type RefObject, useEffect, useState } from "react";
 import type { Facts } from "@/lib/account";
 import styles from "./ProfileView.module.css";
 
@@ -63,27 +63,72 @@ const NAMES = {
   available_from: "Available from",
 } as const;
 
-const toNumber = (text: string) => (text.trim() === "" || Number.isNaN(Number(text)) ? null : Number(text));
+/** Empty means not given. Anything else that is not a number becomes NaN, which stops the form from saving. */
+const toNumber = (text: string) => (text.trim() === "" ? null : Number(text));
 
-type Props = { facts: Facts; isConfirmed: boolean; onSave: (facts: Facts) => Promise<void> };
+type NumberProps = {
+  label: string;
+  inputMode: "decimal" | "numeric";
+  value: number | null;
+  onChange: (value: number | null) => void;
+};
 
-export function ProfileForm({ facts: initial, isConfirmed, onSave }: Props) {
+/** Keeps the text as it was typed, so that "1." can become "1.5". */
+function NumberInput({ label, inputMode, value, onChange }: NumberProps) {
+  const [text, setText] = useState(value?.toString() ?? "");
+  return (
+    <TextInput
+      label={label}
+      size="lg"
+      inputMode={inputMode}
+      value={text}
+      onChange={(typed) => {
+        setText(typed);
+        onChange(toNumber(typed));
+      }}
+    />
+  );
+}
+
+type Props = {
+  facts: Facts;
+  isConfirmed: boolean;
+  /** Always holds what is typed, saved or not. */
+  typed: RefObject<Facts | null>;
+  onSave: (facts: Facts) => Promise<void>;
+};
+
+export function ProfileForm({ facts: initial, isConfirmed, typed, onSave }: Props) {
   const [facts, setFacts] = useState(initial);
   const [skills, setSkills] = useState(initial.skills.join(", "));
   const [isSaving, setIsSaving] = useState(false);
+  const [problem, setProblem] = useState("");
   const set = (change: Partial<Facts>) => setFacts({ ...facts, ...change });
   const entriesOf = (name: ListName) => facts[name] as unknown as Entry[];
   const setEntries = (name: ListName, entries: Entry[]) =>
     set({ [name]: entries } as unknown as Partial<Facts>);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setIsSaving(true);
+  function collect(): Facts {
     const list = skills
       .split(/[,\n]/)
       .map((skill) => skill.trim())
       .filter(Boolean);
-    await onSave({ ...facts, skills: [...new Set(list)] });
+    return { ...facts, skills: [...new Set(list)] };
+  }
+  useEffect(() => {
+    typed.current = collect();
+  });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const numbers = [facts.years_of_experience, ...entriesOf("studies").map((study) => study.end_year)];
+    if (numbers.some(Number.isNaN)) {
+      setProblem("Write years as numbers, such as 1.5 for experience or 2027 for finishing.");
+      return;
+    }
+    setProblem("");
+    setIsSaving(true);
+    await onSave(collect());
     setIsSaving(false);
   }
 
@@ -108,12 +153,11 @@ export function ProfileForm({ facts: initial, isConfirmed, onSave }: Props) {
             value={facts.level ?? undefined}
             onChange={(level) => set({ level: level as Facts["level"] })}
           />
-          <TextInput
+          <NumberInput
             label="Years of work experience"
-            size="lg"
             inputMode="decimal"
-            value={facts.years_of_experience?.toString() ?? ""}
-            onChange={(value) => set({ years_of_experience: toNumber(value) })}
+            value={facts.years_of_experience}
+            onChange={(years_of_experience) => set({ years_of_experience })}
           />
           <div className={styles.wide}>
             <TextArea
@@ -143,14 +187,22 @@ export function ProfileForm({ facts: initial, isConfirmed, onSave }: Props) {
               </legend>
               <div className={styles.fields}>
                 {fields.map((field) => {
-                  const change = (value: string) =>
+                  const change = (value: string | number | null) =>
                     setEntries(
                       name,
                       entriesOf(name).map((other, at) =>
-                        at === index
-                          ? { ...other, [field.name]: field.isNumber ? toNumber(value) : value }
-                          : other,
+                        at === index ? { ...other, [field.name]: value } : other,
                       ),
+                    );
+                  if (field.isNumber)
+                    return (
+                      <NumberInput
+                        key={field.name}
+                        label={field.label}
+                        inputMode="numeric"
+                        value={entry[field.name] as number | null}
+                        onChange={change}
+                      />
                     );
                   const value = String(entry[field.name] ?? "");
                   return field.isLong ? (
@@ -162,7 +214,6 @@ export function ProfileForm({ facts: initial, isConfirmed, onSave }: Props) {
                       key={field.name}
                       label={field.label}
                       size="lg"
-                      inputMode={field.isNumber ? "numeric" : "text"}
                       value={value}
                       onChange={change}
                     />
@@ -201,7 +252,7 @@ export function ProfileForm({ facts: initial, isConfirmed, onSave }: Props) {
           size="lg"
           isLoading={isSaving}
         />
-        <p>Only details you confirm are used in drafts.</p>
+        {problem ? <p role="alert">{problem}</p> : <p>Only details you confirm are used in drafts.</p>}
       </div>
     </form>
   );

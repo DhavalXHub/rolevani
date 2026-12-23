@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { checkSources, lookForChanges, moreListings, searchListings, understand } from "./api";
 import {
   type Filters,
+  type FirstReply,
   type Listing,
   NO_FILTERS,
   type SearchReply,
   type Section,
+  START_FILTERS,
   type Understood,
 } from "./types";
 
@@ -15,12 +17,13 @@ const POLL_EVERY_MS = 60_000;
 const MOST_CHECKED = 100;
 const POLL_FOR_MS = 10 * 60_000;
 
+/** With no filters in the address the page opens on internships and fresher jobs. */
 function readAddress(): Filters {
   try {
     const saved = new URLSearchParams(window.location.search).get("filters");
-    return saved ? { ...NO_FILTERS, ...JSON.parse(saved) } : NO_FILTERS;
+    return saved ? { ...NO_FILTERS, ...JSON.parse(saved) } : START_FILTERS;
   } catch {
-    return NO_FILTERS;
+    return START_FILTERS;
   }
 }
 
@@ -35,28 +38,30 @@ function writeAddress(filters: Filters) {
       name !== "lon" &&
       JSON.stringify(value) !== JSON.stringify(NO_FILTERS[name as keyof Filters]),
   );
-  const query = changed.length
-    ? `?filters=${encodeURIComponent(JSON.stringify(Object.fromEntries(changed)))}`
-    : "/";
+  const written = JSON.stringify(Object.fromEntries(changed));
+  const query = written === '{"level":"fresher"}' ? "/" : `?filters=${encodeURIComponent(written)}`;
   window.history.replaceState(null, "", query);
 }
 
-export function useSearch() {
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [reply, setReply] = useState<SearchReply | null>(null);
-  const [unstated, setUnstated] = useState<Listing[]>([]);
+/** `first` holds the newest openings that came with the page, if there are any. */
+export function useSearch(first: FirstReply | null) {
+  const [filters, setFilters] = useState<Filters>(START_FILTERS);
+  const [reply, setReply] = useState<SearchReply | null>(first);
+  const [unstated, setUnstated] = useState<Listing[]>(first?.unstated ?? []);
   const [understood, setUnderstood] = useState<Understood | null>(null);
   const [settled, setSettled] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!first);
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(0);
   const [firstRequest, setFirstRequest] = useState("");
   const running = useRef<AbortController | null>(null);
+  const retry = useRef<() => Promise<void>>(async () => undefined);
 
   const run = useCallback(async (next: Filters) => {
     running.current?.abort();
     const controller = new AbortController();
     running.current = controller;
+    retry.current = () => run(next);
     setFilters(next);
     writeAddress(next);
     setIsLoading(true);
@@ -83,7 +88,9 @@ export function useSearch() {
       running.current?.abort();
       const controller = new AbortController();
       running.current = controller;
+      retry.current = () => askFrom(text, current);
       setIsLoading(true);
+      setError("");
       try {
         const next = await understand(text, current);
         // Someone who asks again quickly wants only the last answer.
@@ -105,9 +112,10 @@ export function useSearch() {
   useEffect(() => {
     const request = readRequest();
     setFirstRequest(request);
-    void (request ? askFrom(request, NO_FILTERS) : run(readAddress()));
+    if (request) void askFrom(request, NO_FILTERS);
+    else if (!first) void run(readAddress());
     return () => running.current?.abort();
-  }, [run, askFrom]);
+  }, [run, askFrom, first]);
 
   // The newest value, read by the timer below without restarting it.
   const shown = useRef<number[]>([]);
@@ -136,6 +144,8 @@ export function useSearch() {
       if (closed.length) removeClosed(new Set(closed));
     };
     const ignore = () => undefined; // The saved results stay on screen; the next look tries again.
+    // Openings that came with the page may be some minutes old.
+    if (upto === first?.upto) look().catch(ignore);
     checkSources(filters)
       .then(({ checked }) => (checked ? look() : undefined))
       .catch(ignore);
@@ -146,21 +156,30 @@ export function useSearch() {
       clearInterval(timer);
       clearTimeout(end);
     };
-  }, [filters, upto, removeClosed]);
+  }, [filters, upto, first, removeClosed]);
 
+  // The newest filters, because an answer such as the device position can arrive much later.
+  const latest = useRef(filters);
+  latest.current = filters;
   function change(part: Partial<Filters>) {
     setUnderstood(null);
-    return run({ ...filters, ...part });
+    return run({ ...latest.current, ...part });
   }
 
   async function loadMore(section: Section) {
     if (!reply) return;
+    const search = running.current;
     const shown = section === "confirmed" ? reply.items : unstated;
     try {
       const { items } = await moreListings(filters, section, shown.length, reply.upto);
-      if (section === "confirmed") setReply({ ...reply, items: [...reply.items, ...items] });
-      else setUnstated([...unstated, ...items]);
+      // Another search has started since, so these belong to nothing on the screen.
+      if (search !== running.current) return;
+      if (section === "confirmed")
+        setReply((current) => current && { ...current, items: [...current.items, ...items] });
+      else setUnstated((current) => [...current, ...items]);
     } catch (problem) {
+      if (search !== running.current) return;
+      retry.current = () => loadMore(section);
       setError(problem instanceof Error ? problem.message : "More openings could not be loaded.");
     }
   }
@@ -179,6 +198,10 @@ export function useSearch() {
     change,
     loadMore,
     showFresh: () => run(filters),
+    tryAgain: () => {
+      setError("");
+      return retry.current();
+    },
     clear: () => {
       setUnderstood(null);
       return run(NO_FILTERS);

@@ -6,7 +6,7 @@ from .skills import find_skills, standard_name
 
 SKILL_POINTS, LEVEL_POINTS, PLACE_POINTS, PAY_POINTS = 60, 20, 15, 5
 NEAR_KM = 50
-YEARS = re.compile(r"\b(\d{1,2})\s*(?:\+|-|to|–)?\s*(?:\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b[^.\n]{0,40}\bexperience\b", re.I)
+YEARS = re.compile(r"\b(\d{1,2}) ?(?:\+|-|to|–)? ?(?:\d{1,2})? ?\+? ?(?:years?|yrs?)\b[^.\n]{0,40}\bexperience\b", re.I)
 BATCH = re.compile(r"\b(?:batch(?:es)?|graduat(?:ing|es?|ion)|pass(?:ing)?[ -]?out)\b[^.\n]{0,40}", re.I)
 
 

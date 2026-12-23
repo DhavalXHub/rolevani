@@ -3,9 +3,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Application, changeApplication, type Profile } from "@/lib/account";
-import { fillForm, hasExtension } from "@/lib/extension";
+import { fillForm, hasExtension, onFillProblem } from "@/lib/extension";
 import { Problem } from "./AccountPage";
 import styles from "./ApplicationEditor.module.css";
 import { Copy } from "./Copy";
@@ -18,6 +18,7 @@ export function SiteApply({ application, profile, onChange }: Props) {
   const [error, setError] = useState("");
   const [needsExtension, setNeedsExtension] = useState(false);
   const { snapshot, method, note, answers } = application;
+  useEffect(() => onFillProblem(setError), []);
   const { facts } = profile;
   const details = [
     ["name", facts.full_name],

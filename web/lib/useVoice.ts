@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 
-export type VoiceState = "ready" | "listening" | "processing" | "unclear" | "blocked" | "unavailable";
+export type VoiceState =
+  "ready" | "starting" | "listening" | "processing" | "unclear" | "blocked" | "unavailable" | "failed";
 
 type Recognition = EventTarget & {
   lang: string;
@@ -29,12 +30,16 @@ const LONGEST_RECORDING_MS = 15_000;
 export function useVoice(onText: (text: string, isFinal: boolean) => void) {
   const [state, setState] = useState<VoiceState>("ready");
   const [level, setLevel] = useState(0);
+  const [problem, setProblem] = useState("");
+  // Counts attempts. An answer that belongs to an older one, or to a page that was left, is dropped.
+  const attempt = useRef(0);
   const stopRef = useRef<(() => void) | null>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
 
   const cleanUp = useCallback(() => {
+    attempt.current += 1;
     cleanupRef.current?.();
     cleanupRef.current = null;
     stopRef.current = null;
@@ -45,7 +50,9 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
 
   const start = useCallback(async () => {
     cleanUp();
+    const own = attempt.current;
     let stream: MediaStream;
+    setState("starting");
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         setState("unavailable");
@@ -53,7 +60,12 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
+      if (own !== attempt.current) return;
       setState(error instanceof DOMException && error.name === "NotFoundError" ? "unavailable" : "blocked");
+      return;
+    }
+    if (own !== attempt.current) {
+      for (const track of stream.getTracks()) track.stop();
       return;
     }
     const stopMeter = watchLevel(stream, setLevel);
@@ -73,6 +85,7 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       recorder.onstop = async () => {
         clearTimeout(timer);
         cleanUp();
+        const waiting = attempt.current;
         setState("processing");
         try {
           const audio = new Blob(parts, { type: recorder.mimeType });
@@ -81,10 +94,13 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
             headers: { "Content-Type": recorder.mimeType.split(";")[0] ?? "audio/webm" },
             body: audio,
           });
+          if (waiting !== attempt.current) return;
           setState(text ? "ready" : "unclear");
           if (text) onTextRef.current(text, true);
-        } catch {
-          setState("unclear");
+        } catch (error) {
+          if (waiting !== attempt.current) return;
+          setProblem((error as Error).message);
+          setState("failed");
         }
       };
       stopRef.current = () => recorder.state === "recording" && recorder.stop();
@@ -137,7 +153,7 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
   }, [cleanUp]);
 
   const stop = useCallback(() => stopRef.current?.(), []);
-  return { state, level, start, stop };
+  return { state, level, problem, start, stop };
 }
 
 /** Report the loudness of the microphone, from 0 to 1, about 15 times a second. */

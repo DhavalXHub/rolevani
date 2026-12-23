@@ -26,7 +26,7 @@ export function TrackerView() {
   async function move(entry: Application, status: Status) {
     try {
       const changed = await changeApplication(entry.id, { status });
-      setData((data ?? []).map((other) => (other.id === entry.id ? changed : other)));
+      setData((entries) => entries?.map((other) => (other.id === entry.id ? changed : other)) ?? null);
       setError("");
     } catch (problem) {
       setError((problem as Error).message);

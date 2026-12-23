@@ -102,15 +102,20 @@ function mark(element) {
   element.style.outlineOffset = "2px";
 }
 
-function report({ filled, left }) {
+function report(message) {
   document.getElementById("rolevani-report")?.remove();
   const box = document.createElement("div");
   box.id = "rolevani-report";
   box.setAttribute("role", "status");
   box.style.cssText =
     "position:fixed;right:16px;bottom:16px;z-index:2147483647;max-width:320px;padding:14px 16px;background:#141b1d;color:#fff;font:15px/1.45 system-ui,sans-serif;border-radius:6px";
-  box.textContent = `Rolevani filled ${filled} ${filled === 1 ? "field" : "fields"}. ${left ? `${left} outlined ${left === 1 ? "one is" : "ones are"} for you.` : ""} Check everything, then submit the form yourself.`;
+  box.textContent = message;
   document.body.append(box);
+}
+
+function summary({ filled, left }) {
+  const rest = left ? `${left} outlined ${left === 1 ? "one is" : "ones are"} for you.` : "";
+  return `Rolevani filled ${filled} ${filled === 1 ? "field" : "fields"}. ${rest} Check everything, then submit the form yourself.`;
 }
 
 /** Wait for the form, because these pages draw it after they load. */
@@ -118,11 +123,12 @@ function whenFormIsReady(action, triesLeft = 40) {
   if (document.querySelector("form input[type=email], form input[name*=email i], form input[id*=email i]"))
     action();
   else if (triesLeft > 0) setTimeout(() => whenFormIsReady(action, triesLeft - 1), 250);
+  else report("Rolevani could not find the form on this page. Copy your details from Rolevani instead.");
 }
 
 async function start() {
   const request = await chrome.runtime.sendMessage({ type: "rolevani:take" });
-  if (request) whenFormIsReady(() => report(fillForm(request)));
+  if (request) whenFormIsReady(() => report(summary(fillForm(request))));
 }
 
 start();

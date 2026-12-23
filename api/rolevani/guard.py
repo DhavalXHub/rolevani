@@ -103,15 +103,19 @@ def visitor(request, user=None):
 def spend(connection, who, action):
     """Count one use, for the visitor and for everyone. Raise 429 when either limit is passed."""
     each, everyone, seconds = LIMITS[action]
-    rows = connection.execute(
-        """INSERT INTO usage_counts (who, action, window_start)
-           SELECT unnest(%(who)s::text[]), %(action)s, to_timestamp(floor(extract(epoch FROM now()) / %(seconds)s) * %(seconds)s)
-           ON CONFLICT (who, action, window_start) DO UPDATE SET used = usage_counts.used + 1 RETURNING who, used""",
-        {"who": sorted([who, "everyone"]), "action": action, "seconds": seconds},
-    ).fetchall()
+
+    def count(name):
+        return connection.execute(
+            """INSERT INTO usage_counts (who, action, window_start)
+               VALUES (%(who)s, %(action)s, to_timestamp(floor(extract(epoch FROM now()) / %(seconds)s) * %(seconds)s))
+               ON CONFLICT (who, action, window_start) DO UPDATE SET used = usage_counts.used + 1 RETURNING used""",
+            {"who": name, "action": action, "seconds": seconds},
+        ).fetchone()["used"]
+
+    # A request refused for its own visitor must not use up what everyone shares.
+    is_refused = count(who) > each or count("everyone") > everyone
     connection.commit()
-    used = {row["who"]: row["used"] for row in rows}
-    if used[who] > each or used["everyone"] > everyone:
+    if is_refused:
         raise HTTPException(429, MESSAGES.get(action, "That was a lot of requests. Wait a minute and try again."),
                             headers={"Retry-After": str(min(seconds, 3600))})
 

@@ -32,23 +32,35 @@ def requests():
     return result
 
 
+def word_errors(said, heard):
+    """Count the words that must be added, dropped or changed to turn one list of words into the other."""
+    row = list(range(len(heard) + 1))
+    for index, word in enumerate(said, 1):
+        previous, row[0] = row[0], index
+        for place, other in enumerate(heard, 1):
+            previous, row[place] = row[place], min(row[place] + 1, row[place - 1] + 1, previous + (word != other))
+    return row[-1]
+
+
 def voice():
     sentences = [line for line in (HERE / "voice/sentences.txt").read_text(encoding="utf-8").splitlines() if line]
     heard = load("voice/heard.json")
     if heard is None:
         return None
     simple = lambda text: re.sub(r"[^a-z0-9]+", " ", text.lower()).split()  # noqa: E731
-    words_right = filters_right = 0
+    words_right = filters_right = errors = 0
     wrong = []
     for index, sentence in enumerate(sentences):
         text = heard[f"{index:02}"]["text"]
         words_right += simple(text) == simple(sentence)
+        errors += word_errors(simple(sentence), simple(text))
         if read([text], {}) == read([sentence], {}):
             filters_right += 1
         else:
             wrong.append({"said": sentence, "heard": text})
     seconds = sorted(clip["seconds"] for clip in heard.values())
-    return {"same_words": share(words_right, len(sentences)), "same_filters": share(filters_right, len(sentences)), "wrong": wrong,
+    said = sum(len(simple(sentence)) for sentence in sentences)
+    return {"word_error_rate_percent": round(100 * errors / said, 1), "same_words": share(words_right, len(sentences)), "same_filters": share(filters_right, len(sentences)), "wrong": wrong,
             "seconds_p50": seconds[len(seconds) // 2], "seconds_p95": seconds[int(len(seconds) * 0.95)]}
 
 
@@ -75,9 +87,11 @@ def pairs():
         known = [row for row in rows if row.get(run) is not None]
         if known:
             merged = [row for row in known if row[run]]
+            same = sum(row["same_opening"] for row in known)
+            correct = sum(row["same_opening"] for row in merged)
             result[run] = share(sum(row[run] == row["same_opening"] for row in known), len(known)) | {
-                "merged_wrongly": sum(not row["same_opening"] for row in merged),
-                "missed": sum(row["same_opening"] and not row[run] for row in known)}
+                "precision_percent": round(100 * correct / len(merged), 1), "recall_percent": round(100 * correct / same, 1),
+                "merged_wrongly": len(merged) - correct, "missed": same - correct}
     return result
 
 

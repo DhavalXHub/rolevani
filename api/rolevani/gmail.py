@@ -66,6 +66,14 @@ def build(message, resume):
     return base64.urlsafe_b64encode(email.as_bytes()).decode()
 
 
+def problem_in(reply):
+    try:
+        problem = reply.json()
+    except ValueError:
+        return {}
+    return problem if isinstance(problem, dict) else {}
+
+
 def access_token(refresh_token):
     try:
         reply = httpx.post("https://oauth2.googleapis.com/token", timeout=TIMEOUT, data={
@@ -74,7 +82,7 @@ def access_token(refresh_token):
         })
     except httpx.HTTPError as error:
         raise Refused("Google could not be reached.") from error
-    if reply.status_code in (400, 401):
+    if reply.status_code == 400 and problem_in(reply).get("error") == "invalid_grant":
         raise NotConnected("Google ended the permission.")
     if reply.status_code != 200:
         raise Refused("Google did not answer. Try again in a minute.")
@@ -104,6 +112,9 @@ def send(sealed_token, message, resume):
         return reply.json()["id"]
     if reply.status_code >= 500:
         raise Uncertain("Gmail did not confirm the message.")
-    if reply.status_code in (401, 403):
+    # Gmail also answers 403 when a sending limit is reached, and then the permission is still good.
+    if reply.status_code == 401 or (reply.status_code == 403 and "insufficient" in json.dumps(problem_in(reply)).lower()):
         raise NotConnected("Gmail refused the permission.")
+    if reply.status_code in (403, 429):
+        raise Refused("Gmail is refusing messages for now, perhaps because of its sending limit. Try again later.")
     raise Refused("Gmail did not accept the message.")

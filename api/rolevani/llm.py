@@ -57,6 +57,14 @@ def ask_json(system, prompt, accept, timeout=TIMEOUT, first="gemini"):
     raise ModelUnavailable("No language model gave a usable reply.")
 
 
+# Names that the speech service otherwise mishears.
+SPEECH_HINT = (
+    "Paid AI internships near Ahmedabad with stipend. Jobs for freshers in Bengaluru, Pune, Mumbai, Chennai, Hyderabad, "
+    "Delhi, Noida, Gurugram, Kolkata, Kochi, Jaipur, Indore, Nagpur, Surat, Vadodara, Rajkot, Gandhinagar, Vapi, "
+    "Coimbatore, Lucknow, Bhopal, Chandigarh, Visakhapatnam, Mysuru, Nashik, Bhubaneswar. Work from home, lakh."
+)
+
+
 def transcribe(audio, content_type):
     extension = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/wav": "wav", "audio/mpeg": "mp3"}[content_type]
     reply = httpx.post(
@@ -64,7 +72,7 @@ def transcribe(audio, content_type):
         headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, timeout=TIMEOUT,
         files={"file": (f"speech.{extension}", audio, content_type)},
         data={"model": SPEECH_MODEL, "language": "en", "temperature": "0",
-              "prompt": "Paid AI internships near Ahmedabad, Gandhinagar, Bengaluru, Pune. Fresher jobs, stipend, remote, lakh."},
+              "prompt": SPEECH_HINT},
     )
     reply.raise_for_status()
     return reply.json()["text"].strip()

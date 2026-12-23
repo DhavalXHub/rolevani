@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,9 @@ def reply(note, facts=(), question=0):
 
 @pytest.mark.parametrize("text, facts", [
     ("I have five years of experience in sales.", []),
+    ("I am excited to bring my five years of experience leading sales teams at Google.", []),
+    ("I am excited to apply because I led a team and won national awards.", []),
+    ("I worked on this for three years.", ["project-1"]),
     ("I know Tableau well.", ["skill-1"]),
     ("I improved results by 40 percent.", ["project-1"]),
     ("I built this with Python.", ["project-9"]),
@@ -70,3 +74,16 @@ def test_a_slow_pdf_is_stopped(monkeypatch):
     monkeypatch.setattr(resume, "SECONDS", 0.001)
     with pytest.raises(resume.ResumeError, match="too long"):
         resume.extract_text(b"%PDF-1.7")
+
+
+def test_entries_left_empty_are_not_facts():
+    facts = Facts.model_validate({"full_name": "Asha Test", "email": "asha@example.test", "studies": [{}], "work": [{}], "projects": [{}]})
+    assert citable(facts) == {}
+    monkeyless = draft.from_template(citable(facts), LISTING)
+    assert all("My " not in sentence.text for sentence in monkeyless.note)
+
+
+def test_a_long_word_does_not_slow_the_reading_of_a_resume():
+    started = time.perf_counter()
+    resume.suggest_facts("a" * 30_000)
+    assert time.perf_counter() - started < 1

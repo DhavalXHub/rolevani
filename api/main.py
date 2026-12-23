@@ -7,8 +7,10 @@ import uuid
 from typing import Annotated
 
 import httpx
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -27,6 +29,14 @@ from rolevani.match import match
 from rolevani.parse import parse
 from rolevani.places import city_index
 from rolevani.understand import improve
+
+# Replies are data. Nothing in them may run, and other sites may not read them.
+API_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "X-Content-Type-Options": "nosniff",
+}
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(account_routes)
@@ -54,6 +64,7 @@ async def record_request(request: Request, call_next):
         log.exception(json.dumps({"request": request_id, "path": request.url.path, "status": 500}))
         response = JSONResponse({"detail": "Something went wrong on our side. Please try again.", "request_id": request_id}, 500)
     response.headers["X-Request-Id"] = request_id
+    response.headers.update(API_HEADERS)
     response.headers.setdefault("Cache-Control", "no-store")
     # The query is left out because searches can be personal.
     log.info(json.dumps({"request": request_id, "method": request.method, "path": request.url.path,
@@ -65,6 +76,13 @@ async def record_request(request: Request, call_next):
 async def invalid_request(request: Request, error: RequestValidationError):
     fields = sorted({str(part["loc"][-1]) for part in error.errors()})
     return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
+
+
+@app.exception_handler(psycopg.DataError)
+@app.exception_handler(UnicodeEncodeError)
+async def text_that_cannot_be_stored(request: Request, error: Exception):
+    return JSONResponse({"detail": "That text has a character that cannot be stored. Remove it and try again.",
+                         "request_id": request.state.request_id}, 422)
 
 
 def best_matches(connection, facts, filters, section, offset, upto):
@@ -108,7 +126,8 @@ def understand(sentence: Sentence, request: Request, user: Annotated[User | None
     if parsed.unexplained and _may_ask_model(request, user):
         filters = improve(sentence.text, parsed)
     topic = filters.topic
-    left = [word for word in parsed.unexplained if word not in filters.words]
+    # When the model answered, it has read the words that the rules left over.
+    left = parsed.unexplained if filters == parsed.filters else []
     return {
         "filters": filters,
         "corrections": parsed.corrections,
@@ -169,8 +188,7 @@ def list_cities():
 @app.post("/api/py/listings/check", dependencies=[limit("check")])
 def check_sources(filters: Filters):
     """Recheck the sources behind this search that were last read more than ten minutes ago."""
-    with connect() as connection:
-        return asyncio.run(live_check(connection, search.relevant_feeds(connection, filters)))
+    return asyncio.run(live_check(connect, lambda connection: search.relevant_feeds(connection, filters)))
 
 
 @app.get("/api/py/listings", dependencies=[limit("search")])
@@ -199,7 +217,30 @@ def list_listings(
         }
 
 
-@app.get("/api/py/listings/new")
+@app.get("/api/py/listings/first")
+def list_first():
+    """The newest openings, the same for everyone, so that the home page can hold them from the start.
+
+    A saved copy may be up to an hour old. The open page then asks at once for new and closed openings.
+    """
+    with connect() as connection:
+        reply = list_newest(connection)
+    return JSONResponse(jsonable_encoder(reply), headers={"Cache-Control": "public, s-maxage=60, stale-while-revalidate=3600"})
+
+
+def list_newest(connection):
+    """The start page opens on internships and fresher jobs. See START_FILTERS in web/lib/types.ts."""
+    filters = Filters(level="fresher")
+    upto = connection.execute("SELECT coalesce(max(id), 1) AS newest FROM listings").fetchone()["newest"]
+    return {
+        "items": search.find(connection, filters, upto=upto), "upto": upto,
+        "unstated": search.find(connection, filters, "unstated", upto=upto),
+        "totals": {name: search.count(connection, filters, name) for name in ("confirmed", "unstated")},
+        "suggestions": [], "coverage": search.coverage(connection),
+    }
+
+
+@app.get("/api/py/listings/new", dependencies=[limit("search")])
 def look_for_changes(
     filters: SearchFilters,
     after: Annotated[int, Query(ge=1)],
