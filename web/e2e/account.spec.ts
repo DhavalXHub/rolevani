@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
+import { Pool } from "pg";
 import { signInAs } from "./signIn";
 import { expect, type Page, test } from "./visitor";
 
@@ -34,6 +35,13 @@ test("profile, match reasons, saving and preparing two applications together", a
   await page.getByRole("button", { name: "Prepare 2 applications" }).click();
   await page.waitForURL("**/apply");
   await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
+  // Looking at the other application must not lose what was typed here.
+  await page.getByLabel("Your note").fill("My own words, not saved yet.");
+  const listed = page.getByRole("navigation", { name: "Applications" }).getByRole("button");
+  await listed.nth(1).click();
+  await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
+  await listed.nth(0).click();
+  await expect(page.getByLabel("Your note")).toHaveValue("My own words, not saved yet.");
   await page.getByText("Where each claim in the draft comes from").click();
   await expect(page.getByText("B.Tech in Computer Engineering").first()).toBeVisible();
 });
@@ -178,4 +186,35 @@ test("typing is kept when a resume is added, and years can be a fraction", async
   await page.getByLabel("Years of work experience").fill("1.5");
   await page.getByRole("button", { name: "Everything here is correct" }).click();
   await expect(page.getByText("Your profile is confirmed.")).toBeVisible();
+});
+
+test("connecting Gmail asks for a permission that lasts, to send mail only", async ({ page }) => {
+  let asked: { scopes?: string[]; additionalParams?: Record<string, string> } = {};
+  await page.route("**/api/auth/link-social", (route) => {
+    asked = route.request().postDataJSON();
+    return route.fulfill({ status: 500, json: { message: "Not in tests" } });
+  });
+  await signInAs(page, "Admin", "admin@example.test");
+  await confirmProfile(page);
+  await save(page, "Pune");
+  await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await page.getByLabel("Your note").fill("I would like to join your marketing team.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Review the email" }).click();
+  await page.getByRole("button", { name: "Connect Gmail to send from here" }).click();
+  await expect(page.getByText("Gmail did not open.")).toBeVisible();
+  expect(asked.scopes).toEqual(["https://www.googleapis.com/auth/gmail.send"]);
+  expect(asked.additionalParams).toEqual({ access_type: "offline", prompt: "consent" });
+});
+
+test("signing in stores no address and no browser details", async ({ page }) => {
+  const email = await signInAs(page, "Ishan");
+  const database = new Pool({ connectionString: process.env.TEST_MIGRATION_DATABASE_URL, max: 1 });
+  const { rows } = await database.query(
+    `SELECT coalesce(session."ipAddress", '') AS address, coalesce(session."userAgent", '') AS browser, person.image
+     FROM session JOIN "user" person ON person.id = session."userId" WHERE person.email = $1`,
+    [email],
+  );
+  await database.end();
+  expect(rows).toEqual([{ address: "", browser: "", image: null }]);
 });

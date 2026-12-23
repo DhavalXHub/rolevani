@@ -8,13 +8,14 @@ from rapidfuzz import fuzz, process
 
 from .classify import topics
 from .filters import MAX_PAY, Filters
-from .places import city_index, find_cities
+from .places import city_index, city_label, find_cities
 from .study import AT_ONCE, GRADUATES, MONTH, STUDY_YEAR, finishing_year, next_month
 
 INTERNSHIP = re.compile(r"\b(interns?|internships?|intenships?|internsip|industrial training|summer training)\b")
 JOB = re.compile(r"\b(jobs?|full[- ]?time|placements?|naukri|vacanc(y|ies)|openings? for (a )?job)\b")
 FRESHER = re.compile(r"\b(freshers?|fresh graduates?|entry[- ]level|no experience|without experience|graduates?|new grads?|beginners?|0 years?)\b")
-EXPERIENCED = re.compile(r"\b(experienced|senior|lead|(\d{1,2})\+? years?( of)? experience)\b")
+LITTLE_EXPERIENCE = re.compile(r"\b(?:[01]|zero|one) ?(?:(?:-|to) ?\d ?)?\+? years?(?: of)? experience\b")
+EXPERIENCED = re.compile(r"\b(experienced|senior|lead(?!s? gen)|(\d{1,2})\+? years?( of)? experience)\b")
 UNPAID = re.compile(r"\b(unpaid|without stipend)\b")
 PAID = re.compile(r"\b(paid|stipend|with (a )?(salary|pay)|paise wali|paisa)\b")
 MIN_PAY = re.compile(
@@ -24,7 +25,8 @@ MIN_PAY = re.compile(
     # "20000 se zyada" means more than 20,000.
     r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa)? ?(?:se (?:zyada|jyada|upar)|or more|and above|plus)\b"
 )
-PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|paying|pays|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\dk\b")
+PER_MONTH = re.compile(r"\b(per month|a month|monthly|every month|p\.?m\.?|mahina|mahine)\b")
+PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|paying|pays|package|ctc|lpa|lakhs?|per annum|rs|inr|rupees|per month|k)\b|₹|\dk\b")
 DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)? {0,3}(\d{1,3}) {0,3}(?:kms?|kilometers?|kilometres?)\b(?: {0,3}(?:of|from|around))?")
 REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|virtual|ghar se)\b")
 HYBRID = re.compile(r"\bhybrid\b")
@@ -70,7 +72,7 @@ FILLER = {
     "more", "less", "above", "below", "rupees", "stipend", "salary", "pay", "years", "experience", "anywhere",
     "kaam", "koi", "achhi", "achha", "liye", "nayi", "naya", "naye", "zyada", "jyada", "upar", "kam", "using", "use",
     "learn", "where", "what", "how", "sort", "by", "short", "paying", "pays", "summer", "winter", "systems",
-    "available", "currently", "best", "top", "real", "right", "tell", "if", "has", "will", "should", "could",
+    "annum", "available", "currently", "best", "top", "real", "right", "tell", "if", "has", "will", "should", "could",
     "include", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
 }
 NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
@@ -196,12 +198,14 @@ def parse(text, previous=None):
     for name, pattern in SORTS:
         if reader.take(pattern):
             found.setdefault("sort", name)
-    if reader.take(EXPERIENCED):
+    if reader.take(LITTLE_EXPERIENCE):
+        found["level"] = "fresher"
+    elif reader.take(EXPERIENCED):
         found["level"] = "experienced"
     if PAY_CONTEXT.search(reader.text) and (match := reader.take(MIN_PAY)):
         number, unit = next((match.group(i), match.group(i + 1)) for i in (1, 3, 5, 7) if match.group(i))
         amount, unit = _amount(number, unit)
-        yearly = unit in {"lakh", "lpa", "l"} or amount >= 100_000
+        yearly = (unit in {"lakh", "lpa", "l"} or amount >= 100_000) and not PER_MONTH.search(lowered)
         # The filter is monthly, so a yearly figure is divided by twelve.
         found["min_pay"] = min(amount // 12 if yearly else amount, MAX_PAY)
         found["paid"] = True
@@ -220,7 +224,7 @@ def parse(text, previous=None):
 
     cities = find_cities(reader.text)
     if cities:
-        found["city"] = cities[0].name
+        found["city"] = city_label(cities[0])
         for name, city in city_index().items():
             if city in cities:
                 reader.take(re.compile(rf"(?<![a-z]){re.escape(name)}(?![a-z])"))
@@ -231,6 +235,9 @@ def parse(text, previous=None):
     for word, name in _topic_words():
         if reader.take(re.compile(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])")):
             found.setdefault("topic", name)
+
+    if found.get("kind") == "internship" and found.get("level") == "experienced":
+        del found["level"]  # "Sales lead intern" is still an internship.
 
     left = [word for word in re.findall(r"[a-z0-9+#.]+(?:'[a-z]+)?", reader.text)
             if word.strip(".") not in FILLER and len(word.strip(".")) > 1 and not word.isdigit()]

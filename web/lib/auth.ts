@@ -52,9 +52,17 @@ export const auth = betterAuth({
   rateLimit: { enabled: !isTestSignInOn, window: 60, max: 30 },
   telemetry: { enabled: false },
   databaseHooks: {
-    ...(isTestSignInOn && {
-      user: { create: { before: async (user: object) => ({ data: { ...user, emailVerified: true } }) } },
-    }),
+    // Keep only what the privacy page names: no photo, no address and no browser details.
+    user: {
+      create: {
+        before: async (user) => ({
+          data: { ...user, image: null, emailVerified: user.emailVerified || isTestSignInOn },
+        }),
+      },
+    },
+    session: {
+      create: { before: async (session) => ({ data: { ...session, ipAddress: "", userAgent: "" } }) },
+    },
     account: {
       create: { before: async (account) => keepOnlyGmailToken(account) },
       update: { before: async (account) => keepOnlyGmailToken(account) },

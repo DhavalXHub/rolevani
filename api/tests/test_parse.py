@@ -66,3 +66,20 @@ def test_hostile_text_stays_text():
 ])
 def test_amounts_said_in_words(text, amount):
     assert parse(text).filters.min_pay == amount
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("jobs above 1 lakh per month", {"min_pay": 100_000}),
+    ("jobs paying 150000 per month", {"min_pay": 150_000}),
+    ("6 lakh per annum jobs", {"min_pay": 50_000, "words": ""}),
+    ("jobs with 0 years experience", {"level": "fresher"}),
+    ("0 to 1 years experience jobs", {"level": "fresher"}),
+    ("jobs with 5 years experience", {"level": "experienced"}),
+    ("lead generation internship", {"kind": "internship", "level": None}),
+    ("sales lead intern", {"kind": "internship", "level": None}),
+    ("jobs in aurangabad, bihar", {"city": "Aurangabad, Bihar"}),
+    ("jobs in aurangabad", {"city": "Aurangabad"}),
+])
+def test_requests_that_were_once_misread(text, expected):
+    found = parse(text).filters.model_dump()
+    assert {name: found[name] for name in expected} == expected

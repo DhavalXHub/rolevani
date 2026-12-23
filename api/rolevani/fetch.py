@@ -149,7 +149,7 @@ class Fetcher:
             for page in range(1, max_pages + 1):
                 try:
                     body, _ = await self.get(source.url.format(query=query, page=page))
-                except FeedError:
+                except (FeedError, httpx.TransportError):
                     if not found:
                         raise
                     return list(found.values())
@@ -165,6 +165,8 @@ class Fetcher:
             await self.get(SOURCES[source_name].single_url.format(external_id=external_id))
         except FeedError as error:
             return str(error) in {"HTTP 404", "HTTP 410"}
+        except httpx.TransportError:
+            return False
         return False
 
     async def detail(self, source_name, listing):

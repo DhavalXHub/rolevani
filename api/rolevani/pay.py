@@ -44,6 +44,7 @@ MONTHLY = re.compile(r"(per[- ]month|a month|/ ?-? ?month|/ ?mo\b|\bp\.?m\.?\b|m
 YEARLY = re.compile(
     r"(per annum|per[- ]year|a year|/ ?year|/ ?yr|\bp\.?a\.?\b|yearly|annual(ly)?(?! (bonus|leave|increment|hike|incentive|review))|annum)", re.I)
 IS_YEARLY = re.compile(r"\b(lpa|ctc)\b", re.I)
+OTHER_PERIOD = re.compile(r"(per[- ](day|week|hour|fortnight)|(a|every|each) (day|week|hour|fortnight)|/ ?-? ?(day|week|hour|hr|fortnight)\b|\b(daily|weekly|hourly)\b)", re.I)
 IN_TOTAL = re.compile(r"\b(one[- ]time|lump ?sum|(entire|whole|full|complete) (internship|duration|period|programme?|term)|in total|total stipend)\b", re.I)
 SCALE = {"k": 1e3, "l": 1e5, "lakh": 1e5, "lac": 1e5, "lpa": 1e5, "crore": 1e7, "cr": 1e7}
 FOREIGN = re.compile(r"(?:[$€£]|\b(?:usd|eur|gbp|cad|aud|sgd|aed)\b)\s?\$?\s?\d[\d,.]*\s?k?", re.I)
@@ -85,9 +86,11 @@ def _statements(text):
 def _period(sentence, start, end):
     """Return the period named nearest to the amount, or the one its pay word implies, or None."""
     named = [(max(start - word.end(), word.start() - end, 0), period)
-             for period, pattern in (("month", MONTHLY), ("year", YEARLY)) for word in pattern.finditer(sentence)]
+             for period, pattern in (("month", MONTHLY), ("year", YEARLY), ("other", OTHER_PERIOD)) for word in pattern.finditer(sentence)]
     if named:
-        return min(named)[1]
+        nearest = min(named)[1]
+        # A day or a week of pay is quoted, because the number of days worked is not known.
+        return None if nearest == "other" else nearest
     if IN_TOTAL.search(sentence):
         return None
     if IS_YEARLY.search(sentence):

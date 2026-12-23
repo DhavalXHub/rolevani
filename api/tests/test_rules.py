@@ -259,3 +259,9 @@ def test_no_listing_makes_reading_slow(text):
 
 def test_a_comparison_is_not_a_tag():
     assert plain_text("<p>Score 5 < 6 and up</p><!-- <b>old</b> --><p>Next</p>") == "Score 5 < 6 and up\n\nNext"
+
+
+@pytest.mark.parametrize("text", ["Stipend: ₹3,000 per week", "Stipend: ₹1,000/day", "Salary: ₹500 an hour, paid hourly"])
+def test_pay_by_the_day_or_week_is_quoted_and_not_called_monthly(text):
+    pay = read_pay(text)
+    assert (pay.status, pay.maximum, pay.period, pay.quote) == ("paid", None, None, text)

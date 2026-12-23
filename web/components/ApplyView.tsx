@@ -2,12 +2,12 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Application, getApplications, getProfile } from "@/lib/account";
 import { useLoad } from "@/lib/useLoad";
 import { useMe } from "@/lib/useMe";
 import { AccountPage, Problem } from "./AccountPage";
-import { ApplicationEditor } from "./ApplicationEditor";
+import { ApplicationEditor, type Unsaved } from "./ApplicationEditor";
 import styles from "./ApplyView.module.css";
 
 const OPEN = new Set(["interested", "prepared"]);
@@ -17,6 +17,7 @@ export function ApplyView() {
   const { data, setData, error } = useLoad(getApplications, me?.signed_in === true);
   const { data: profile, error: profileError, reload } = useLoad(getProfile, me?.signed_in === true);
   const [openId, setOpenId] = useState<number | null>(null);
+  const unsaved = useRef(new Map<number, Unsaved>());
 
   useEffect(() => {
     const id = Number(new URLSearchParams(window.location.search).get("id"));
@@ -73,7 +74,13 @@ export function ApplyView() {
               ))}
             </ul>
           </nav>
-          <ApplicationEditor key={current.id} application={current} profile={profile} onChange={replace} />
+          <ApplicationEditor
+            key={current.id}
+            application={current}
+            profile={profile}
+            unsaved={unsaved.current}
+            onChange={replace}
+          />
         </div>
       )}
     </AccountPage>

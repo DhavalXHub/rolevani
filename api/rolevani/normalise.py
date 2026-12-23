@@ -11,7 +11,7 @@ from .study import read_graduation_years, read_start
 from .text import plain_text
 
 # Raise this when a rule changes, so that stored listings are read again on the next check.
-RULES_VERSION = 7
+RULES_VERSION = 8
 
 
 BOARD_WORDS = re.compile(r"^careers at |( careers| job board| - corporate)$", re.I)

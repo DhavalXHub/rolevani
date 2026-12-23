@@ -39,6 +39,11 @@ def city_index():
     return index
 
 
+def city_label(city):
+    """Name the state too when a larger city has the same name."""
+    return city.name if city_index()[city.name.lower()] == city else f"{city.name}, {city.state}"
+
+
 @cache
 def _city_pattern():
     names = sorted(city_index(), key=len, reverse=True)

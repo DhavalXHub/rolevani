@@ -3,7 +3,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Application, changeApplication, draftApplication, type Profile } from "@/lib/account";
 import { payText } from "@/lib/format";
 import { Problem } from "./AccountPage";
@@ -11,7 +11,14 @@ import styles from "./ApplicationEditor.module.css";
 import { EmailApply } from "./EmailApply";
 import { SiteApply } from "./SiteApply";
 
-type Props = { application: Application; profile: Profile; onChange: (application: Application) => void };
+export type Unsaved = Pick<Application, "subject" | "note" | "answers">;
+type Props = {
+  application: Application;
+  profile: Profile;
+  /** What was typed but not saved, for each application, so that looking at another one loses nothing. */
+  unsaved: Map<number, Unsaved>;
+  onChange: (application: Application) => void;
+};
 
 /** Name the profile entry behind a claim, for example "project-1". */
 function describeFact(id: string, { facts }: Profile) {
@@ -28,10 +35,11 @@ function describeFact(id: string, { facts }: Profile) {
   return names[kind ?? ""] ?? "an entry you have since changed";
 }
 
-export function ApplicationEditor({ application, profile, onChange }: Props) {
-  const [subject, setSubject] = useState(application.subject);
-  const [note, setNote] = useState(application.note);
-  const [answers, setAnswers] = useState(application.answers);
+export function ApplicationEditor({ application, profile, unsaved, onChange }: Props) {
+  const typed = unsaved.get(application.id) ?? application;
+  const [subject, setSubject] = useState(typed.subject);
+  const [note, setNote] = useState(typed.note);
+  const [answers, setAnswers] = useState(typed.answers);
   const [error, setError] = useState("");
   const [isWorking, setIsWorking] = useState(false);
   const { snapshot, method } = application;
@@ -40,6 +48,11 @@ export function ApplicationEditor({ application, profile, onChange }: Props) {
     subject !== application.subject ||
     note !== application.note ||
     JSON.stringify(answers) !== JSON.stringify(application.answers);
+
+  useEffect(() => {
+    if (isChanged) unsaved.set(application.id, { subject, note, answers });
+    else unsaved.delete(application.id);
+  });
 
   function show(changed: Application) {
     setSubject(changed.subject);
