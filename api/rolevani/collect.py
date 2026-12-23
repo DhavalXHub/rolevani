@@ -18,7 +18,7 @@ from psycopg.rows import dict_row
 
 from .classify import is_test_posting
 from .fetch import FeedError, Fetcher, new_client
-from .normalise import content_hash, normalise, suits_india
+from .normalise import RULES_VERSION, content_hash, normalise, suits_india
 from .sources import SOURCES
 
 BOARDS_FILE = Path(__file__).parents[2] / "config" / "boards.json"
@@ -107,9 +107,15 @@ def claim_feeds(connection, limit, feed_ids=None, stale_minutes=None):
     return feeds
 
 
+def usable_etag(saved):
+    """A feed that has not changed must still be read again after our own reading rules change."""
+    version, _, etag = (saved or "").partition(" ")
+    return etag if version == str(RULES_VERSION) else None
+
+
 async def read_feed(fetcher, feed, known):
     """Fetch one feed and prepare its changed rows. `known` maps external ids to (hash, is_closed)."""
-    result = await fetcher.feed(feed["source"], feed["slug"], feed["company"], feed["etag"])
+    result = await fetcher.feed(feed["source"], feed["slug"], feed["company"], usable_etag(feed["etag"]))
     if result is None:
         return {"unchanged": True}
     listings, etag = result
@@ -135,7 +141,7 @@ async def read_feed(fetcher, feed, known):
         asked = random.sample(removed, min(MAX_RECHECKS, len(removed)))
         gone = await asyncio.gather(*(fetcher.is_gone(feed["source"], key) for key in asked))
         removed = [key for key, is_gone in zip(asked, gone, strict=True) if is_gone]
-    return {"rows": rows, "removed": removed, "etag": None if problems else etag, "total": len(listings),
+    return {"rows": rows, "removed": removed, "etag": None if problems or not etag else f"{RULES_VERSION} {etag}", "total": len(listings),
             "new": sum(row["external_id"] not in known for row, _ in rows), "problems": len(problems),
             "unfinished": unfinished}
 

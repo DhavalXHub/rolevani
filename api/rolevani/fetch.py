@@ -18,6 +18,7 @@ CONNECTIONS = {"api.smartrecruiters.com": 8, "himalayas.app": 1, "apply.workable
 # Himalayas allows only a slow pace without a key, and does not say how long to wait after a refusal.
 PAUSE_AFTER = {"himalayas.app": 1.2, "apply.workable.com": 0.3}
 MAX_WAIT_SECONDS = 30
+RETRY_AFTER = 2
 DEFAULT_CONNECTIONS = 6
 HOSTS = {
     "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com", "remotive.com",
@@ -61,6 +62,14 @@ class Fetcher:
         self.checked_hosts = set()
 
     async def get(self, url, etag=None):
+        """Read an address, trying once more when the connection itself fails."""
+        try:
+            return await self.read(url, etag)
+        except httpx.TransportError:
+            await asyncio.sleep(RETRY_AFTER)
+            return await self.read(url, etag)
+
+    async def read(self, url, etag=None):
         """Return (body, etag). The body is None when the feed has not changed."""
         headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
         if etag:
@@ -73,11 +82,11 @@ class Fetcher:
                 self.checked_hosts.add(host)
             limit = "recruitee" if host.endswith(".recruitee.com") else host
             async with self.limits[limit], self.client.stream("GET", url, headers=headers) as response:
-                if response.is_redirect:
-                    url = str(response.url.join(response.headers["Location"]))
-                    continue
                 if response.status_code == 304:
                     return None, etag
+                if response.has_redirect_location:
+                    url = str(response.url.join(response.headers["Location"]))
+                    continue
                 wait = response.headers.get("Retry-After", str(MAX_WAIT_SECONDS))
                 if response.status_code == 429 and not waited and wait.isdigit() and int(wait) <= MAX_WAIT_SECONDS:
                     waited = True
