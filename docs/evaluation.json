@@ -159,6 +159,15 @@
    "recall_percent": 100.0,
    "merged_wrongly": 8,
    "missed": 0
+  },
+  "merged_latest": {
+   "right": 95,
+   "of": 99,
+   "percent": 96.0,
+   "precision_percent": 96.8,
+   "recall_percent": 90.9,
+   "merged_wrongly": 1,
+   "missed": 3
   }
  },
  "search_top_ten": {
@@ -170,6 +179,13 @@
    "with_no_result": [
     "remote software jobs for freshers"
    ]
+  },
+  "searches_latest": {
+   "right": 253,
+   "of": 289,
+   "percent": 87.5,
+   "searches": 32,
+   "with_no_result": []
   }
  },
  "live": null
