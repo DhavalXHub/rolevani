@@ -29,6 +29,14 @@ from rolevani.parse import parse
 from rolevani.places import city_index
 from rolevani.understand import improve
 
+# Replies are data. Nothing in them may run, and other sites may not read them.
+API_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "X-Content-Type-Options": "nosniff",
+}
+
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(account_routes)
 app.include_router(admin_routes)
@@ -55,6 +63,7 @@ async def record_request(request: Request, call_next):
         log.exception(json.dumps({"request": request_id, "path": request.url.path, "status": 500}))
         response = JSONResponse({"detail": "Something went wrong on our side. Please try again.", "request_id": request_id}, 500)
     response.headers["X-Request-Id"] = request_id
+    response.headers.update(API_HEADERS)
     response.headers.setdefault("Cache-Control", "no-store")
     # The query is left out because searches can be personal.
     log.info(json.dumps({"request": request_id, "method": request.method, "path": request.url.path,
@@ -109,7 +118,8 @@ def understand(sentence: Sentence, request: Request, user: Annotated[User | None
     if parsed.unexplained and _may_ask_model(request, user):
         filters = improve(sentence.text, parsed)
     topic = filters.topic
-    left = [word for word in parsed.unexplained if word not in filters.words]
+    # When the model answered, it has read the words that the rules left over.
+    left = parsed.unexplained if filters == parsed.filters else []
     return {
         "filters": filters,
         "corrections": parsed.corrections,

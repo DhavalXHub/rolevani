@@ -185,6 +185,10 @@ def test_api(world):
     reply = client.get("/api/py/listings", params={"filters": '{"topic": "ai"}'})
     assert reply.status_code == 200 and reply.json()["totals"]["confirmed"] == len(reply.json()["items"])
     assert reply.json()["coverage"] and reply.headers["X-Request-Id"]
+    assert reply.headers["X-Content-Type-Options"] == "nosniff"
+    first = client.get("/api/py/listings/first").json()
+    everything = client.get("/api/py/listings", params={"filters": "{}"}).json()
+    assert (first["items"], first["upto"], first["totals"]) == (everything["items"], everything["upto"], everything["totals"])
     listing = client.get(f"/api/py/listings/{reply.json()['items'][0]['id']}").json()
     assert listing["description"] and listing["sources"]
     assert client.get("/api/py/listings/999999").status_code == 404

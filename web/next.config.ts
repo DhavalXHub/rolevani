@@ -13,6 +13,7 @@ const securityHeaders = [
     value: "camera=(), geolocation=(self), microphone=(self), payment=(), usb=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 
 const config: NextConfig = {
