@@ -90,6 +90,8 @@ Nothing critical or high.
 | Medium | A refused profile showed its reason at the top of a long page, out of sight of the button, and did not say what was wrong | Fixed, test |
 | Low | 7 more: "IT jobs" lost the word IT, "chemical engineering" was read as software, "3-5 LPA" asked for 5, "Salem, Oregon" was placed in Tamil Nadu, edited SmartRecruiters texts were never read again, an expired original hid an open copy, and the device position was part of the request address | Fixed; tests for six |
 
+CodeQL then stopped the pull request with these fixes: one new pattern could be made slow by long text. It was replaced by a plain split before the merge.
+
 ## Result
 
 Six rounds is the limit that was set. The goal was two rounds in a row without anything critical, high or medium, and **that was not reached**: rounds 4, 5 and 6 found nothing critical or high, but one, one and two medium problems. All are fixed. Each review read the whole code afresh and still found something, so more such problems should be expected, mostly unusual wording in adverts and requests.

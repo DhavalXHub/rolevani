@@ -1,18 +1,18 @@
 {
  "address": "https://rolevani.vercel.app",
  "read the sentence": {
-  "p50": 154,
-  "p95": 643,
+  "p50": 199,
+  "p95": 654,
   "count": 30
  },
  "search": {
-  "p50": 228,
-  "p95": 2428,
+  "p50": 230,
+  "p95": 343,
   "count": 30
  },
  "sentence to results": {
-  "p50": 399,
-  "p95": 3344,
+  "p50": 451,
+  "p95": 880,
   "count": 30
  }
 }

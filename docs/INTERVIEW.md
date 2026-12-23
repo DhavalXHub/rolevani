@@ -21,7 +21,7 @@ Supply. Company job boards alone gave 30 internships in India. Adding Himalayas,
 The work with text, places and PDFs suits Python. The page suits React. They share one deployment, so there is no second address and no cross-site setup. The price is two sets of tools.
 
 **5. Why Postgres for search, not a search engine?**
-There are about 5,000 openings. Postgres does text search, exact filters and distance in one query, and one database is easier to keep free and correct. In a local load test it answered 259 searches a second with 20 connections, p99 122 ms.
+There are about 5,300 openings. Postgres does text search, exact filters and distance in one query, and one database is easier to keep free and correct. In a local load test it answered 259 searches a second with 20 connections, p99 122 ms.
 
 **6. Why rules before a language model for reading a request?**
 Rules take a fraction of a second, cost nothing and can be tested. Rules alone got 85.5% of the test sentences fully right. A model is asked only about words that the rules do not know, which raises it to 92.7%. If the model is down, search still works.
@@ -53,7 +53,7 @@ Six visitors at once stopped the whole site. Each live check held a database con
 A new rule read dollar salaries as rupees, and the pay score fell from 60 to 54 of 60. I missed it because the scoring script had crashed on something else and its output was hidden. The scores are now part of the tests, so a drop fails the build.
 
 **15. How do you know listings are fresh?**
-A script reads random feeds again and compares. In the last measurement, 0.4% of the openings shown were no longer offered. The newest numbers are in `EVALUATION.md`.
+A script reads random feeds again and compares. In the last one, none of 2,371 openings shown were gone at the source. In one taken between two refreshes, 2 of 1,577 were. The newest numbers are in `EVALUATION.md`.
 
 ## Safety
 

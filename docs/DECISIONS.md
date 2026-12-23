@@ -1,7 +1,7 @@
 # Decisions
 
 - **Name.** Rolevox was replaced by Rolevani because an interview practice app already uses RoleVox.
-- **Sources.** Six public feeds. Adzuna, Careerjet, Jooble and JSearch are left out; reasons are in `SOURCES.md`.
+- **Sources.** Seven public feeds, and a reader for Workable that no company uses yet. Adzuna, Careerjet, Jooble and JSearch are left out; reasons are in `SOURCES.md`.
 - **Design tools.** Only the written guides of Impeccable and Hallmark are used. Impeccable's launcher downloads a binary and Hallmark's image tool needs a paid key.
 - **Reviewers.** The ECC reviewer files are used directly, without the ECC installer or hooks.
 - **Commit email.** Commits use GitHub's no-reply address to keep a personal email out of public history.
@@ -10,3 +10,14 @@
 - **Internships.** Company feeds alone gave 30 internships in India. Adding Himalayas raised that to 213, so an aggregator that permits reuse was worth its slower pace.
 - **Promises are not pay.** "A paid internship after 3 months" and "potential for a stipend" count as pay not stated.
 - **Linting.** Biome checks the web code, because it needs no plugins and supports the current TypeScript.
+- **Refresh every 30 minutes.** Every 15 could use nearly all of the free database hours. An open search also rechecks its most relevant sources.
+- **A stipend without a period is monthly.** That is how adverts in India use the word. A day's or week's pay is quoted without a number, because the days worked are not known.
+- **The start page** shows internships and fresher jobs only, as a filter that can be removed.
+- **Two lists, not one.** Openings that do not state something the person asked for go below, under their own heading.
+- **What has no filter is said.** The most pay, "not", "unpaid", "near me" and a second city are reported as "Not used".
+- **Closing.** A listing closes when its source answers without it. A source that fails 12 times in a row is switched off and its listings close.
+- **500 saved openings** for each person, and 1,000 results for each search. Both are far above normal use and keep answers small.
+- **Limits by address are generous for search**, because a hostel or college shares one address.
+- **The device position goes in a header**, because hosts write addresses to their logs.
+- **Merging pull requests.** GitHub signs a merge with the account's own email address, and offers no other way unless the owner turns on "Keep my email addresses private". See the known problems.
+- **Later features left out.** Mock interviews, alerts and voice search in Hindi and Gujarati would each need more of the free limits, and the must-haves came first.

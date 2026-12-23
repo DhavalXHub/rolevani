@@ -214,7 +214,7 @@ test("connecting Gmail asks for a permission that lasts, to send mail only", asy
     asked = route.request().postDataJSON();
     return route.fulfill({ status: 500, json: { message: "Not in tests" } });
   });
-  await signInAs(page, "Admin", "admin@example.test");
+  await signInAs(page, "Mira", "mira@example.test");
   await confirmProfile(page);
   await save(page, "Pune");
   await page.getByRole("link", { name: "Saved. Prepare it" }).click();

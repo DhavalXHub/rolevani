@@ -18,7 +18,7 @@
 | Check | Tool | Result |
 |---|---|---|
 | Secrets in full history | gitleaks, on every commit, push and pull request | None found |
-| Code flaws | CodeQL, on every pull request | 3 slow patterns found and fixed; none open |
+| Code flaws | CodeQL, on every pull request | 4 slow patterns found and fixed; none open |
 | Code flaws | Semgrep, 547 free rules | 12 results: 3 fixed (update delay for Dependabot), 9 false alarms (SQL built only from constants in the code, with bound values) |
 | Dependencies | npm audit, pip-audit, OSV-Scanner | None found |
 | Running app, local copy | OWASP ZAP full scan | 0 high. Medium: see "Accepted" |
@@ -36,7 +36,7 @@
 | A01 Broken access control | Pass | Every query for private data names its owner. `test_accounts.py` tries each route as each role. Another user's application answers 404, not 403, so its existence stays hidden |
 | A02 Security misconfiguration | Fixed | Strict content policy with a new nonce for each page, HSTS, no framing. ZAP found the API without a content policy; it now has one. API docs are off in production |
 | A03 Supply chain | Pass | Lock files, actions pinned by hash, weekly updates with a 7-day delay, read-only token in CI |
-| A04 Cryptographic failures | Pass | TLS 1.2 or newer. Google tokens are encrypted before they are stored. Visitor addresses are kept only as a keyed hash that is deleted after two days |
+| A04 Cryptographic failures | Pass | TLS 1.2 or newer. Google tokens are encrypted before they are stored. Visitor addresses are kept only as a keyed hash that is deleted after two days. A device position travels in a header, not in the address, because hosts log addresses |
 | A05 Injection | Pass | Bound values only. Listing text is shown as text, never as HTML. The email's headers cannot gain lines |
 | A06 Insecure design | Pass | Sending needs approval of the exact message; a fingerprint fails if anything changed. The recipient comes from the stored listing |
 | A07 Authentication failures | Pass | Google sign-in through Better Auth, signed HTTP-only cookies, fixed redirect address. The password sign-in for tests works only on localhost or a protected preview |

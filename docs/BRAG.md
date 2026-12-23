@@ -4,7 +4,7 @@ Every number below was measured by a script in this repository. The evaluation l
 
 ## Three resume bullets
 
-- Built and deployed Rolevani, an AI-assisted project that searches internships and jobs in India by voice or text, with Next.js, FastAPI and Postgres. It gathers about 5,000 openings from 7 public sources and runs within free limits.
+- Built and deployed Rolevani, an AI-assisted project that searches internships and jobs in India by voice or text, with Next.js, FastAPI and Postgres. It gathers about 5,300 openings from 6 public sources and runs within free limits.
 - Combined rule-based reading with a language model as a helper: 92.7% of 55 test requests in English and mixed Hindi gave exactly the right filters, against 85.5% with rules alone.
 - Designed applications that are safe by default: each drafted claim is checked against the user's confirmed profile, no email leaves without approval of the exact message, and a test tries every private route in each role.
 
