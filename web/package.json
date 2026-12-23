@@ -12,16 +12,20 @@
     "@astryxdesign/core": "0.7.33",
     "@astryxdesign/theme-neutral": "0.7.33",
     "@stylexjs/stylex": "0.19.2",
+    "better-auth": "1.7.31",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.33",
     "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "7.1.2"

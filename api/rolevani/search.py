@@ -187,6 +187,12 @@ def one(connection, listing_id):
     return listing
 
 
+def many(connection, listing_ids):
+    return connection.execute(
+        "SELECT id, title, description, level, workplace, cities, pay_status FROM listings WHERE id = ANY(%s)", (listing_ids,)
+    ).fetchall()
+
+
 def coverage(connection):
     """Say which sources were searched, when, and which failed."""
     rows = connection.execute(
