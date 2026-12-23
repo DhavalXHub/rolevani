@@ -9,7 +9,7 @@ from .places import read_location, read_workplace
 from .text import plain_text
 
 # Raise this when a rule changes, so that stored listings are read again on the next check.
-RULES_VERSION = 2
+RULES_VERSION = 3
 
 
 def content_hash(raw):
@@ -26,7 +26,7 @@ def normalise(raw):
     title = " ".join(plain_text(raw.title).split())
     location = read_location(raw.locations, raw.country, raw.remote)
     level = read_level(title, text, raw.employment_type)
-    pay = read_pay(text, raw.pay)
+    pay = read_pay(text, raw.pay, level == "internship")
     email = read_apply_email(text)
     return {
         "external_id": raw.external_id,

@@ -96,6 +96,18 @@ def test_read_pay(text, expected):
     assert (pay.status, pay.minimum, pay.maximum, pay.period) == expected
 
 
+@pytest.mark.parametrize("text, status", [
+    ("Opportunity for a paid internship after 3 months or permanent employment.", "unstated"),
+    ("Potential for a paid stipend based on performance and duration.", "unstated"),
+    ("The role begins with a 3-month internship with no monthly stipend, followed by a paid internship.", "unpaid"),
+    ("After conversion, CTC: 8.5-9 LPA.", "unstated"),
+    ("Stipend: ₹12,000 per month.", "paid"),
+    ("This is a paid internship of 6 months.", "paid"),
+])
+def test_promises_are_not_pay(text, status):
+    assert read_pay(text, internship=True).status == status
+
+
 def test_pay_field_of_a_feed():
     assert read_pay("", "5000000 - 15000000 INR per-year-salary").maximum == 15_000_000
     assert read_pay("", "₹49L – ₹61L per year").minimum == 4_900_000

@@ -47,7 +47,7 @@ def _city_pattern():
 
 def find_cities(text):
     found = []
-    for match in _city_pattern().finditer(re.sub(r"\s+,", ",", text.lower())):
+    for match in _city_pattern().finditer(" ".join(text.lower().split()).replace(" ,", ",")):
         city = city_index()[match.group(1)]
         if city not in found:
             found.append(city)

@@ -12,15 +12,15 @@ from .places import city_index, find_cities
 INTERNSHIP = re.compile(r"\b(interns?|internships?|intenships?|internsip|industrial training|summer training)\b")
 JOB = re.compile(r"\b(jobs?|full[- ]?time|placements?|naukri|vacanc(y|ies)|openings? for (a )?job)\b")
 FRESHER = re.compile(r"\b(freshers?|fresh graduates?|entry[- ]level|no experience|without experience|graduates?|new grads?|beginners?|0 years?)\b")
-EXPERIENCED = re.compile(r"\b(experienced|senior|lead|(\d+)\+? years?( of)? experience)\b")
+EXPERIENCED = re.compile(r"\b(experienced|senior|lead|(\d{1,2})\+? years?( of)? experience)\b")
 UNPAID = re.compile(r"\b(unpaid|without stipend)\b")
 PAID = re.compile(r"\b(paid|stipend|with (a )?(salary|pay)|paise wali|paisa)\b")
 MIN_PAY = re.compile(
-    r"(?:(?:above|over|more than|at least|minimum|min|atleast|from|stipend of|>)\s*)(?:rs\.?|₹|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakhs?|lpa|l)?\b"
-    r"|(?:rs\.?|₹|inr)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakhs?|lpa|l)?\s*(?:\+|or more|and above|plus)?"
-    r"|\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakhs?|lpa)\s*(?:\+|or more|and above|plus|per month|stipend|salary|rupees)?"
+    r"(?:(?:above|over|more than|at least|minimum|min|atleast|from|stipend of|>) ?)(?:rs\.?|₹|inr)? ?(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa|l)?\b"
+    r"|(?:rs\.?|₹|inr) ?(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa|l)? ?(?:\+|or more|and above|plus)?"
+    r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa) ?(?:\+|or more|and above|plus|per month|stipend|salary|rupees)?"
 )
-PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\d+k\b")
+PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\dk\b")
 DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)?\s*(\d{1,3})\s*(?:kms?|kilometers?|kilometres?)\b(?:\s*(?:of|from|around))?")
 REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|virtual|ghar se)\b")
 HYBRID = re.compile(r"\bhybrid\b")

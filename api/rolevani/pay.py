@@ -16,13 +16,24 @@ NOT_PAY = re.compile(
     r"allowance|accident|life cover|gratuity|medical|reimburse\w*|referral|gift|voucher|sales target|deal size|portfolio)\b",
     re.I,
 )
-UNPAID = re.compile(r"\b(unpaid|no stipend|without (a )?stipend|non[- ]paid|not a paid)\b", re.I)
+UNPAID = re.compile(
+    r"\b(unpaid|(no|without) (a |any )?((monthly|fixed|initial) )?(stipend|remuneration)|non[- ]paid|not a paid|"
+    r"(internship|role|position) is (not|un)[- ]?paid)\b",
+    re.I,
+)
+# "A paid internship after 3 months" and "potential for a stipend" are promises, not pay.
+CONDITIONAL = re.compile(
+    r"\b(opportunit(y|ies)|potential|possib\w*|may|might|could|eligible|chance|after|upon|based on performance|"
+    r"performance[- ]based|depending|convert\w*|conversion|ppo|pre[- ]placement)\b",
+    re.I,
+)
+AFTER_CONVERSION = re.compile(r"\b(lpa|ctc|per annum|full[- ]time (offer|role|employment|position))\b", re.I)
 SAYS_PAID = re.compile(
     r"\b(paid internship|paid intern|stipend (will be|is) (provided|paid|offered)|stipend[- ]based|"
     r"(competitive|attractive|monthly|fixed) stipend|this is a paid)\b",
     re.I,
 )
-NUMBER = r"(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|lacs?|l|lpa|crores?|cr)?\b"
+NUMBER = r"(?<!\d)(\d[\d,]{0,14}(?:\.\d{1,2})?)\s*(k|lakhs?|lacs?|l|lpa|crores?|cr)?\b"
 RANGE = re.compile(
     rf"(₹|\brs\.?|\binr)?\s*{NUMBER}(?:\s*(?:-|–|—|to)\s*(?:₹|rs\.?|inr)?\s*{NUMBER})?\s*"
     r"(/-)?\s*(lpa|inr|rupees)?",
@@ -71,10 +82,16 @@ def _read_sentence(sentence):
     return None
 
 
-def read_pay(text, declared=None):
+def read_pay(text, declared=None, internship=False):
     """Return the pay a listing states. `declared` is the pay field of the feed, when it has one."""
     quotes = [declared] if declared else []
-    quotes += [s for s in sentences(text) if PAY_WORD.search(s) and not NOT_PAY.search(s)]
+    for sentence in sentences(text):
+        if not PAY_WORD.search(sentence) or NOT_PAY.search(sentence):
+            continue
+        # In an internship advert, a yearly package or a later amount describes the job offered afterwards.
+        if internship and (AFTER_CONVERSION.search(sentence) or CONDITIONAL.search(sentence)):
+            continue
+        quotes.append(sentence)
     for quote in quotes:
         found = _read_sentence(quote)
         if found:
@@ -85,6 +102,6 @@ def read_pay(text, declared=None):
         if UNPAID.search(sentence) and re.search(r"\b(intern(ship)?|role|position|stipend)\b", sentence, re.I):
             return Pay("unpaid", quote=sentence[:MAX_QUOTE])
     for sentence in sentences(text):
-        if SAYS_PAID.search(sentence):
+        if SAYS_PAID.search(sentence) and not CONDITIONAL.search(sentence):
             return Pay("paid", quote=sentence[:MAX_QUOTE])
     return Pay()

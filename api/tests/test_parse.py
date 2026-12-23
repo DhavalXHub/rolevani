@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from rolevani.parse import parse
@@ -42,6 +44,13 @@ def test_a_new_request_replaces_the_old_search():
 
 def test_corrections_are_reported():
     assert parse("jobs in ahmedebad").corrections == {"ahmedebad": "Ahmedabad"}
+
+
+@pytest.mark.parametrize("text", ["9" * 300, ">" + " " * 299, "rs " * 100, "a, " * 100, "1,1," * 75])
+def test_hostile_text_is_read_quickly(text):
+    started = time.perf_counter()
+    parse(text)
+    assert time.perf_counter() - started < 0.5
 
 
 def test_hostile_text_stays_text():

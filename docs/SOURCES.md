@@ -12,6 +12,8 @@ Checked on 2026-12-23 against each provider's own pages. "Not stated" means the 
 | SmartRecruiters posting API | Public. The docs do not say plainly whether reads need a key; reads without one returned HTTP 200 | Not stated | Not required. We link to the employer's page | Not stated | https://developers.smartrecruiters.com/docs/posting-api |
 | Recruitee offers API | Public read endpoint, no security declared | Not stated; we saw HTTP 429 at 12 parallel requests, so we use 2 | Not required. We link to the employer's page | Not stated | https://docs.recruitee.com/reference/offers |
 | Remotive API | Public, no key. Must not be passed on to other job sites or used to collect sign-ups | About 4 requests a day advised; more than 2 a minute is blocked | Name Remotive and link to the Remotive URL | Not stated. Listings arrive 24 hours late | https://github.com/remotive-com/remote-jobs-api |
+| Workable account feed | Documented public endpoint for one company's jobs, no key | Not stated; we use 2 connections and a pause | Not required. We link to the employer's page | Not stated | https://help.workable.com/hc/en-us/articles/115012771647 |
+| Himalayas API | Terms, clause 113: may be shown "on your own job board" without asking. Must not be passed on to other job boards or published as JobPosting data | No key needed; the keyless limit is not published, so we read one page at a time with a pause, every 3 hours | A visible Himalayas link, and its apply link unchanged | Caching expected; remove jobs once they expire | https://himalayas.app/terms |
 
 Remotive listings stay visible to guests, because hiding them behind sign-up would break its terms.
 
@@ -21,6 +23,9 @@ Remotive listings stay visible to guests, because hiding them behind sign-up wou
 |---|---|
 | Adzuna | Its terms describe a free key, but sign-up on 2026-12-23 offered 25 test calls and then asked for a card and a paid plan |
 | Careerjet | Its terms forbid building an independent job database, and it does not support hosts without a fixed IP address |
+| Jobicy | Its terms allow this use, but about 40 of 1,535 listings suited India on 2026-12-23, so it was not worth another source |
+| Arbeitnow | European jobs |
+| The Muse | Its API pages refused to load, so its terms could not be checked |
 | Jooble | No API terms found that allow reuse, and the site terms forbid republishing without written permission |
 | JSearch | Its data comes from LinkedIn, Indeed and Glassdoor, which this project does not collect from |
 | LinkedIn, Internshala, Naukri, Unstop, Wellfound, Indeed, Glassdoor | No open API for this use. The app only links to their search pages |
