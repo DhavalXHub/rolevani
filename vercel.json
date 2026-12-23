@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "services": {
+    "web": { "root": "web/", "framework": "nextjs" },
+    "api": { "root": "api/", "entrypoint": "main:app" }
+  },
+  "rewrites": [
+    { "source": "/api/py/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

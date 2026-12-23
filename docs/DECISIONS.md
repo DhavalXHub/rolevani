@@ -7,3 +7,6 @@
 - **Commit email.** Commits use GitHub's no-reply address to keep a personal email out of public history.
 - **Gemini and personal data.** The free tier may use content to improve Google's products, so contact details are removed before any call.
 - **Hosting layout.** `web/` and `api/` are two Vercel Services in one project, with `/api/py/*` sent to FastAPI. Services is in beta, so Phase 1 starts by proving it on a real deployment.
+- **Internships.** Company feeds alone gave 30 internships in India. Adding Himalayas raised that to 213, so an aggregator that permits reuse was worth its slower pace.
+- **Promises are not pay.** "A paid internship after 3 months" and "potential for a stipend" count as pay not stated.
+- **Linting.** Biome checks the web code, because it needs no plugins and supports the current TypeScript.

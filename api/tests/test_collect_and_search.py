@@ -1,0 +1,178 @@
+import asyncio
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from rolevani import collect, search
+from rolevani.fetch import FeedError
+from rolevani.filters import Filters
+from rolevani.sources import RawListing
+
+NOW = datetime.now(UTC).replace(microsecond=0)
+LONG_TEXT = "Work with a friendly team to train models, clean data and share what you learn every week. " * 5
+
+
+def job(key, title, place="Ahmedabad, Gujarat, India", days=1, text=LONG_TEXT, **more):
+    return RawListing(
+        external_id=key, company=more.pop("company", "Acme"), title=title, description=text,
+        listing_url=f"https://example.test/{key}", apply_url=more.pop("apply_url", f"https://example.test/{key}/apply"),
+        locations=[place], posted_at=None if days is None else NOW - timedelta(days=days), **more,
+    )
+
+
+PAID = f"{LONG_TEXT} Stipend: ₹15,000 per month."
+ACME = [
+    job("ai-paid", "AI Intern", text=PAID, days=2),
+    job("ai-unstated", "Machine Learning Intern", "Gandhinagar, India", days=1),
+    job("ai-unpaid", "Data Science Intern", text=f"{LONG_TEXT} This is an unpaid internship.", days=3),
+    job("ai-surat", "NLP Intern", "Surat, India", text=PAID.replace("15,000", "30,000"), days=4),
+    job("ai-remote", "AI Intern (Remote)", "Remote - India", text=PAID.replace("15,000", "20,000"), days=5, remote=True),
+    job("no-date", "Generative AI Intern", text=PAID.replace("15,000", "8,000"), days=None),
+    job("senior", "Senior ML Engineer", days=1),
+    job("london", "AI Intern", "London, United Kingdom"),
+    job("us-remote", "AI Intern", "Remote - US", remote=True),
+]
+
+
+class FakeFetcher:
+    def __init__(self):
+        self.feeds = {}
+
+    async def feed(self, source, slug, company, etag=None):
+        found = self.feeds[slug]
+        if isinstance(found, Exception):
+            raise found
+        return found, None
+
+
+@pytest.fixture(scope="module")
+def world(database):
+    fetcher = FakeFetcher()
+    fetcher.feeds = {"acme": ACME, "beta": [job("b1", "Marketing Intern", "Pune, India", company="Beta")]}
+    collect.seed_feeds(database, [{"source": "lever", "slug": "acme"}, {"source": "ashby", "slug": "beta"},
+                                  {"source": "greenhouse", "slug": "acme"}])
+
+    def check(*slugs):
+        feeds = database.execute("SELECT * FROM feeds WHERE slug = ANY(%s) AND source <> 'greenhouse' ORDER BY id", (list(slugs),)).fetchall()
+        counts, touched = asyncio.run(collect.check_feeds(database, feeds, fetcher))
+        counts["merged"] = collect.merge_repeats(database, touched)
+        return counts
+
+    check("acme", "beta")
+    return database, fetcher, check
+
+
+def titles(database, section="confirmed", **filters):
+    return [row["title"] for row in search.find(database, Filters(**filters), section)]
+
+
+def test_headline_search_puts_unstated_pay_in_its_own_section(world):
+    database, *_ = world
+    asked = {"kind": "internship", "topic": "ai", "paid": True, "city": "Ahmedabad"}
+    assert titles(database, **asked) == ["AI Intern", "Generative AI Intern"]
+    assert titles(database, "unstated", **asked) == ["Machine Learning Intern"]
+
+
+def test_places_outside_india_are_not_stored(world):
+    database, *_ = world
+    stored = database.execute("SELECT external_id FROM listings").fetchall()
+    assert not {"london", "us-remote"} & {row["external_id"] for row in stored}
+
+
+@pytest.mark.parametrize("sort, expected", [
+    ("newest", ["Machine Learning Intern", "AI Intern", "Data Science Intern", "NLP Intern", "AI Intern (Remote)", "Generative AI Intern"]),
+    ("oldest", ["AI Intern (Remote)", "NLP Intern", "Data Science Intern", "AI Intern", "Machine Learning Intern", "Generative AI Intern"]),
+    ("pay", ["NLP Intern", "AI Intern (Remote)", "AI Intern", "Generative AI Intern", "Machine Learning Intern", "Data Science Intern"]),
+])
+def test_sorting_keeps_missing_values_last(world, sort, expected):
+    database, *_ = world
+    assert titles(database, kind="internship", topic="ai", sort=sort) == expected
+
+
+def test_nearest_first(world):
+    database, *_ = world
+    found = search.find(database, Filters(kind="internship", topic="ai", city="Gandhinagar", km=300, sort="nearest"))
+    assert found[0]["title"] == "Machine Learning Intern" and found[-1]["title"] == "NLP Intern"
+    assert [row["distance"] for row in found] == sorted(row["distance"] for row in found)
+
+
+def test_minimum_pay_and_remote(world):
+    database, *_ = world
+    assert titles(database, topic="ai", min_pay=20000) == ["NLP Intern", "AI Intern (Remote)"]
+    assert titles(database, topic="ai", workplace="remote", city="Ahmedabad") == ["AI Intern (Remote)"]
+
+
+def test_no_results_offers_changes_with_true_counts(world):
+    database, *_ = world
+    nothing = Filters(kind="internship", topic="ai", city="Mumbai", km=5)
+    assert search.count(database, nothing) == 0
+    offers = search.suggestions(database, nothing)
+    assert offers
+    for offer in offers:
+        changed = Filters(**offer["filters"])
+        assert offer["total"] == search.count(database, changed) + search.count(database, changed, "unstated") > 0
+
+
+def test_a_failed_feed_closes_nothing_and_does_not_stop_others(world):
+    database, fetcher, check = world
+    before = search.count(database, Filters())
+    working = fetcher.feeds["beta"]
+    fetcher.feeds["beta"] = FeedError("HTTP 500")
+    counts = check("acme", "beta")
+    assert counts["failed"] == 1 and counts["checked"] == 2 and counts["closed"] == 0
+    assert search.count(database, Filters()) == before
+    fetcher.feeds["beta"] = working
+    check("beta")
+
+
+def test_new_listing_appears_and_removed_listing_disappears(world):
+    database, fetcher, check = world
+    newest = database.execute("SELECT max(id) AS id FROM listings").fetchone()["id"]
+    fetcher.feeds["beta"] = [job("b2", "SEO Intern", "Pune, India", company="Beta")]
+    counts = check("beta")
+    assert (counts["added"], counts["closed"]) == (1, 1)
+    assert titles(database, city="Pune") == ["SEO Intern"]
+    assert search.count(database, Filters(city="Pune"), after=newest) == 1
+    fetcher.feeds["beta"] = [job("b1", "Marketing Intern", "Pune, India", company="Beta")]
+    check("beta")
+    assert titles(database, city="Pune") == ["Marketing Intern"]
+
+
+def test_unchanged_listings_are_not_written_again(world):
+    _, _, check = world
+    counts = check("acme")
+    assert (counts["added"], counts["changed"], counts["closed"]) == (0, 0, 0)
+
+
+def test_the_same_opening_from_two_feeds_shows_once_with_both_links(world):
+    database, fetcher, check = world
+    fetcher.feeds["beta"] = [
+        job("copy", "AI Intern", text=PAID, days=2),
+        job("other-text", "Senior ML Engineer", text="A quite different job about payments and ledgers. " * 8),
+    ]
+    assert check("beta")["merged"] == 1
+    assert titles(database, topic="ai", city="Ahmedabad").count("AI Intern") == 1
+    assert titles(database, topic="ai", city="Ahmedabad").count("Senior ML Engineer") == 2
+    original = next(row for row in search.find(database, Filters(topic="ai")) if row["title"] == "AI Intern")
+    assert {source["source"] for source in search.one(database, original["id"])["sources"]} == {"lever", "ashby"}
+
+    fetcher.feeds["acme"] = [listing for listing in ACME if listing.external_id != "ai-paid"]
+    check("acme")
+    assert titles(database, topic="ai", city="Ahmedabad").count("AI Intern") == 1, "the copy takes over when the original closes"
+
+
+def test_api(world):
+    from main import app
+
+    client = TestClient(app)
+    understood = client.post("/api/py/understand", json={"text": "paid ai internships near ahmedebad"}).json()
+    assert understood["filters"]["city"] == "Ahmedabad" and understood["corrections"] == {"ahmedebad": "Ahmedabad"}
+    reply = client.get("/api/py/listings", params={"filters": '{"topic": "ai"}'})
+    assert reply.status_code == 200 and reply.json()["totals"]["confirmed"] == len(reply.json()["items"])
+    assert reply.json()["coverage"] and reply.headers["X-Request-Id"]
+    listing = client.get(f"/api/py/listings/{reply.json()['items'][0]['id']}").json()
+    assert listing["description"] and listing["sources"]
+    assert client.get("/api/py/listings/999999").status_code == 404
+    for bad in ('{"city": "Atlantis"}', '{"km": 9999}', '{"extra": 1}', "nonsense", '{"sort": "id; DROP TABLE listings"}'):
+        assert client.get("/api/py/listings", params={"filters": bad}).status_code == 422

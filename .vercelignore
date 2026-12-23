@@ -1,0 +1,6 @@
+ULTIMATE_MASTER_PROMPT.md
+.claude
+.env*
+**/node_modules
+**/.next
+**/.venv

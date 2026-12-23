@@ -1,0 +1,58 @@
+import time
+
+import pytest
+
+from rolevani.parse import parse
+
+
+def read(text, previous=None):
+    return parse(text, previous).filters.model_dump(exclude_defaults=True)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Find paid AI internships near Ahmedabad", {"paid": True, "topic": "ai", "kind": "internship", "city": "Ahmedabad"}),
+    ("paid ai intership near ahmedebad", {"paid": True, "topic": "ai", "kind": "internship", "city": "Ahmedabad"}),
+    ("python developer jobs in bangalore", {"skills": ["python"], "topic": "software", "kind": "job", "city": "Bengaluru"}),
+    ("remote content writing internship for 3 months", {"workplace": "remote", "topic": "marketing", "kind": "internship", "max_months": 3}),
+    ("work from home data analyst jobs for freshers", {"workplace": "remote", "topic": "data", "kind": "job", "level": "fresher"}),
+    ("internship with stipend above 10k in pune", {"paid": True, "min_pay": 10000, "kind": "internship", "city": "Pune"}),
+    ("jobs above 6 lpa in Hyderabad", {"paid": True, "min_pay": 50000, "kind": "job", "city": "Hyderabad"}),
+    ("mechanical internships within 100 km of Vadodara", {"topic": "mechanical", "kind": "internship", "km": 100, "city": "Vadodara"}),
+    ("marketing jobs posted this week", {"topic": "marketing", "kind": "job", "posted_within_days": 7}),
+    ("mujhe delhi mein paid internship chahiye", {"paid": True, "kind": "internship", "city": "New Delhi"}),
+    ("highest paying software internships", {"topic": "software", "kind": "internship", "sort": "pay"}),
+    ("razorpay jobs", {"words": "razorpay", "kind": "job"}),
+    ("unpaid internship", {"kind": "internship"}),
+    ("", {}),
+])
+def test_parse(text, expected):
+    assert read(text) == expected
+
+
+def test_follow_up_changes_only_the_place():
+    first = parse("paid AI internships near Ahmedabad").filters
+    assert read("only remote ones", first) == {
+        "paid": True, "topic": "ai", "kind": "internship", "workplace": "remote",
+    }
+    assert read("within 20 km", first)["km"] == 20
+
+
+def test_a_new_request_replaces_the_old_search():
+    first = parse("paid AI internships near Ahmedabad").filters
+    assert read("marketing jobs in Mumbai", first) == {"topic": "marketing", "kind": "job", "city": "Mumbai"}
+
+
+def test_corrections_are_reported():
+    assert parse("jobs in ahmedebad").corrections == {"ahmedebad": "Ahmedabad"}
+
+
+@pytest.mark.parametrize("text", ["9" * 300, ">" + " " * 299, "rs " * 100, "a, " * 100, "1,1," * 75])
+def test_hostile_text_is_read_quickly(text):
+    started = time.perf_counter()
+    parse(text)
+    assert time.perf_counter() - started < 0.5
+
+
+def test_hostile_text_stays_text():
+    found = parse("'; DROP TABLE listings; -- <script>alert(1)</script>").filters
+    assert found.city is None and len(found.words) <= 120
