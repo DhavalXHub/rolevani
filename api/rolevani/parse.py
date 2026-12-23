@@ -263,7 +263,7 @@ def parse(text, previous=None):
     if skills:
         found["skills"] = skills[:8]
     for word, name in _topic_words():
-        if word == "engineering" and (match := re.search(r"([a-z]+) engineering\b", reader.text)) and match.group(1) not in FILLER:
+        if word == "engineering" and not FILLER.issuperset(reader.text.partition(" engineering")[0].split()[-1:]):
             continue  # "Chemical engineering" is not software, so the words are searched for.
         if reader.take(re.compile(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])")):
             found.setdefault("topic", name)

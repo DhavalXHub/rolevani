@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const { chromium, devices } = createRequire(`${process.cwd()}/package.json`)("@playwright/test");
 const [origin, folder] = process.argv.slice(2);
-const clip = fileURLToPath(new URL("../web/e2e/clips/paid-ai-internships-near-ahmedabad.wav", import.meta.url));
+const clip = fileURLToPath(new URL("../web/e2e/clips/remote-software-internships.wav", import.meta.url));
 mkdirSync(`${folder}/voice`, { recursive: true });
 
 const failed = [];
@@ -99,10 +99,10 @@ async function typed() {
   await page.screenshot({ path: `${folder}/no-results.png` });
   await check("links open the original pages", async () => {
     const { items } = await search(page, "software jobs in bengaluru");
-    // Himalayas shows a bot check to scripts, so an employer's own page is opened here.
+    // Himalayas and application forms show a bot check to scripts, so an employer's advert is opened here.
     const index = items.findIndex((item) => item.source !== "himalayas");
     await rows(page).nth(index).click();
-    const link = page.getByRole("complementary").getByRole("link").first();
+    const link = page.getByRole("complementary").getByRole("link").last();
     const address = await link.getAttribute("href");
     const reply = await page.request.get(address);
     return reply.status() < 400 && `${new URL(address).host} ${reply.status()}`;
@@ -143,9 +143,9 @@ async function voice() {
   await check("voice search gives filters and results", async () => {
     await page.waitForTimeout(700);
     await page.getByRole("button", { name: "Search by voice" }).click();
-    await page.waitForTimeout(3600);
+    await page.waitForTimeout(3100);
     await page.getByRole("button", { name: "Stop listening" }).click();
-    await page.getByRole("button", { name: "Within 50 km of Ahmedabad" }).waitFor({ timeout: 15000 });
+    await page.waitForURL(/remote/, { timeout: 15000 });
     await page.waitForTimeout(2500);
     return box(page).inputValue();
   });
