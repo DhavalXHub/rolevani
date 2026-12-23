@@ -111,7 +111,7 @@ test("a pasted listing with an email address becomes an email application", asyn
   await signInAs(page, "Esha");
   await page.goto("/interested");
   await page.getByRole("button", { name: "Paste a listing" }).click();
-  await page.getByLabel("Title").fill("Content Intern");
+  await page.getByLabel("Title").fill("Content Writing and Social Media Intern for the Student Magazine");
   await page.getByLabel("Company").fill("Small Studio");
   await page
     .getByLabel("Text of the listing")
@@ -119,6 +119,17 @@ test("a pasted listing with an email address becomes an email application", asyn
   await page.getByRole("button", { name: "Save listing" }).click();
   await expect(page.getByText("Pay not stated").or(page.getByText("Not stated"))).toBeVisible();
   await expect(page.getByText("Apply from here")).toBeVisible();
+  // A long title once squeezed this button until it read "Remo...".
+  await page.setViewportSize({ width: 360, height: 740 });
+  const remove = page.getByRole("button", { name: "Remove" }).first();
+  await expect(remove).toBeVisible();
+  expect(
+    await remove.evaluate((button) =>
+      [button, ...button.querySelectorAll("*")].some(
+        (part) => part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0,
+      ),
+    ),
+  ).toBe(false);
 });
 
 test("a damaged resume gives a clear message", async ({ page }) => {
