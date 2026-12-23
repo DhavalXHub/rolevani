@@ -5,6 +5,7 @@ sales targets and funding. Amounts in other currencies are kept as text and neve
 """
 import re
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from .text import sentences
 
@@ -42,6 +43,15 @@ RANGE = re.compile(
 MONTHLY = re.compile(r"(per[- ]month|a month|/ ?-? ?month|/ ?mo\b|\bp\.?m\.?\b|monthly|per mensem)", re.I)
 YEARLY = re.compile(r"(per annum|per[- ]year|a year|/ ?year|/ ?yr|\bp\.?a\.?\b|annual|annum|\blpa\b|\bctc\b)", re.I)
 SCALE = {"k": 1e3, "l": 1e5, "lakh": 1e5, "lac": 1e5, "lpa": 1e5, "crore": 1e7, "cr": 1e7}
+FOREIGN = re.compile(r"(?:[$€£]|\b(?:usd|eur|gbp|cad|aud|sgd|aed)\b)\s?\$?\s?\d[\d,.]*\s?k?", re.I)
+FOREIGN_PAY = re.compile(
+    r"\b(salary|compensation|base pay|pay range|pay rate|pay|ote)\b|\bper (hour|month|year|annum)\b|/ ?(hr|hour|year|yr|month)\b", re.I)
+PERK = re.compile(
+    r"\b(wellness|learning|training|home[- ]office|card|set-?up|meal|equity grant|donations?|quota|annual targets?|matching|"
+    r"customers?|commission on|processes|investors?|industry|series [a-h]|market)\b", re.I)
+# A short line such as "- Singapore: USD $100,000 - $175,000" is a pay range even without a pay word.
+FOREIGN_RANGE = re.compile(r"^.{0,60}:\s*(usd |eur |sgd )?[$€£]\d{2,3},\d{3}\s?[-–—]\s?[$€£]\d{2,3},\d{3}.{0,20}$", re.I)
+STARTS_WITH_AMOUNT = re.compile(r"^\W{0,3}(₹|rs\.?|inr|usd|[$€£])\s?\d", re.I)
 MONTHLY_BOUNDS = (500, 1_000_000)
 YEARLY_BOUNDS = (50_000, 50_000_000)
 MAX_QUOTE = 240
@@ -61,6 +71,14 @@ def _amount(number, unit):
     return value * SCALE.get((unit or "").lower().rstrip("s"), 1)
 
 
+def _statements(text):
+    """Yield each sentence, joining a heading such as "Stipend" to an amount on the line below it."""
+    parts = sentences(text)
+    for sentence, following in zip_longest(parts, parts[1:], fillvalue=""):
+        is_heading = PAY_WORD.search(sentence) and not re.search(r"\d", sentence)
+        yield f"{sentence.rstrip(':')}: {following}" if is_heading and STARTS_WITH_AMOUNT.search(following) else sentence
+
+
 def _read_sentence(sentence):
     for match in RANGE.finditer(sentence):
         currency, low, low_unit, high, high_unit, dash, tail = match.groups()
@@ -75,6 +93,9 @@ def _read_sentence(sentence):
             period, bounds = "year", YEARLY_BOUNDS
         elif MONTHLY.search(sentence) or re.search(r"\bstipend\b", sentence, re.I):
             period, bounds = "month", MONTHLY_BOUNDS
+        elif minimum >= MONTHLY_BOUNDS[1] and re.search(r"\bsalary\b", sentence, re.I):
+            # No one is paid ten lakh or more a month here, so a salary this large is a yearly one.
+            period, bounds = "year", YEARLY_BOUNDS
         else:
             continue
         if bounds[0] <= minimum <= maximum <= bounds[1]:
@@ -85,7 +106,7 @@ def _read_sentence(sentence):
 def read_pay(text, declared=None, internship=False):
     """Return the pay a listing states. `declared` is the pay field of the feed, when it has one."""
     quotes = [declared] if declared else []
-    for sentence in sentences(text):
+    for sentence in _statements(text):
         if not PAY_WORD.search(sentence) or NOT_PAY.search(sentence):
             continue
         # In an internship advert, a yearly package or a later amount describes the job offered afterwards.
@@ -102,6 +123,10 @@ def read_pay(text, declared=None, internship=False):
         if UNPAID.search(sentence) and re.search(r"\b(intern(ship)?|role|position|stipend)\b", sentence, re.I):
             return Pay("unpaid", quote=sentence[:MAX_QUOTE])
     for sentence in sentences(text):
-        if SAYS_PAID.search(sentence) and not CONDITIONAL.search(sentence):
+        if SAYS_PAID.search(sentence) and not CONDITIONAL.search(sentence) and not PERK.search(sentence):
+            return Pay("paid", quote=sentence[:MAX_QUOTE])
+    # An amount in another currency is quoted, never converted.
+    for sentence in _statements(text):
+        if FOREIGN.search(sentence) and (FOREIGN_PAY.search(sentence) or FOREIGN_RANGE.search(sentence)) and not NOT_PAY.search(sentence) and not PERK.search(sentence):
             return Pay("paid", quote=sentence[:MAX_QUOTE])
     return Pay()

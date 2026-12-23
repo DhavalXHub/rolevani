@@ -65,6 +65,10 @@ FIND_REPEATS = """
                 < (repeat_feed.source = ANY(%(aggregators)s), repeat.id)
             AND (original.apply_url = repeat.apply_url
                 OR (original.cities = repeat.cities
+                    AND (original.cities <> '{}' OR lower(original.location_text) = lower(repeat.location_text))
+                    -- Shops post the same text for each branch, such as "our store in Wakad Pune".
+                    AND lower(substring(original.description FROM '[Ss]tores? in ([^.\n]{1,60})'))
+                        IS NOT DISTINCT FROM lower(substring(repeat.description FROM '[Ss]tores? in ([^.\n]{1,60})'))
                     AND original.workplace IS NOT DISTINCT FROM repeat.workplace
                     AND length(original.description) > 200
                     AND similarity(left(original.description, 6000), left(repeat.description, 6000)) >= 0.9))

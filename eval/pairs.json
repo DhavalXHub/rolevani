@@ -1,0 +1,1930 @@
+[
+ {
+  "first": "smartrecruiters/hmgroup/744000165036139",
+  "second": "smartrecruiters/hmgroup/744000047530120",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Pune, Maharashtra, India",
+   "Pune, Maharashtra, India"
+  ],
+  "same_opening": false,
+  "why": "other shop",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001404010",
+  "second": "smartrecruiters/swiggy/6000000001295601",
+  "company": "SWIGGY",
+  "titles": [
+   "Sales Manager",
+   "Sales Manager"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Chennai, TN, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000105065205",
+  "second": "smartrecruiters/aecom2/744000104634465",
+  "company": "AECOM",
+  "titles": [
+   "Senior Architect- Airports",
+   "Senior Architect- Airports"
+  ],
+  "places": [
+   "Gurugram, HR, India",
+   "Gurugram, HR, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/anaplan/8624597002",
+  "second": "greenhouse/anaplan/8865692002",
+  "company": "Anaplan",
+  "titles": [
+   "Security Engineer III -SOC",
+   "Security Engineer III -SOC"
+  ],
+  "places": [
+   "Gurugram, India",
+   "Gurugram, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037349",
+  "second": "smartrecruiters/hmgroup/744000113635117",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Bhubaneshwar, Odisha, India",
+   "Vishakhapatnam , , India"
+  ],
+  "same_opening": false,
+  "why": "other city",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/nielseniq/744000166125569",
+  "second": "smartrecruiters/nielseniq/744000163216091",
+  "company": "NielsenIQ",
+  "titles": [
+   "Sr. Customer Support Analyst",
+   "Sr. Customer Support Analyst"
+  ],
+  "places": [
+   "Pune, MH, India",
+   "Pune, MH, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/endava/744000164255199",
+  "second": "smartrecruiters/endava/744000162657242",
+  "company": "Endava",
+  "titles": [
+   "Business Analyst - Technical",
+   "Business Analyst - Technical"
+  ],
+  "places": [
+   "Pune, MH, India",
+   "Pune, MH, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/okta/8378013",
+  "second": "greenhouse/okta/8395428",
+  "company": "Okta",
+  "titles": [
+   "Engineering Manager",
+   "Engineering Manager"
+  ],
+  "places": [
+   "Bengaluru",
+   "Bengaluru"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/harvey/63e795a4-a2c5-44a9-b903-13938d23b048",
+  "second": "ashby/harvey/baca08b9-a1e0-4123-b4c8-0009120b7bb4",
+  "company": "Harvey",
+  "titles": [
+   "CX Specialist",
+   "CX Specialist"
+  ],
+  "places": [
+   "New York / San Francisco / Remote",
+   "Remote / San Francisco"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036139",
+  "second": "smartrecruiters/hmgroup/744000165032160",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Pune, Maharashtra, India",
+   "Pune, MH, India"
+  ],
+  "same_opening": false,
+  "why": "other shop",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/singlestore/7866479",
+  "second": "greenhouse/singlestore/7867768",
+  "company": "SingleStore",
+  "titles": [
+   "Sr./Principal Software Engineer",
+   "Sr./Principal Software Engineer"
+  ],
+  "places": [
+   "United States, Portugal, India",
+   "India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/highradius/8196368003",
+  "second": "greenhouse/highradius/8196365003",
+  "company": "HighRadius",
+  "titles": [
+   "Senior Architect",
+   "Senior Architect"
+  ],
+  "places": [
+   "Hyderabad, Telangana, India",
+   "Hyderabad, Telangana, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/highradius/7732931003",
+  "second": "greenhouse/highradius/7732917003",
+  "company": "HighRadius",
+  "titles": [
+   "Functional Consultant (M&A)",
+   "Functional Consultant (M&A)"
+  ],
+  "places": [
+   "Hyderabad, Telangana, India",
+   "Hyderabad, Telangana, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
+  "second": "ashby/harvey/518ab7a6-2173-4933-8e2c-9d8e0e5432cc",
+  "company": "Harvey",
+  "titles": [
+   "Senior Cybersecurity Counsel",
+   "Senior Cybersecurity Counsel"
+  ],
+  "places": [
+   "Dallas / San Francisco / Chicago / Remote / New York",
+   "Chicago / Dallas / San Francisco / Remote / New York"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165022779",
+  "second": "smartrecruiters/hmgroup/744000141237039",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor-Part Time-Fixed Term",
+   "Sales Advisor-Part Time-Fixed Term"
+  ],
+  "places": [
+   "Bangalore , , India",
+   "Bangalore, , India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000115373607",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Navi Mumbai, MH, India"
+  ],
+  "same_opening": false,
+  "why": "other city",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/highradius/8042806003",
+  "second": "greenhouse/highradius/8226402003",
+  "company": "HighRadius",
+  "titles": [
+   "Project Manager",
+   "Project Manager"
+  ],
+  "places": [
+   "Hyderabad, Telangana, India",
+   "Hyderabad, Telangana, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000167813929",
+  "second": "smartrecruiters/aecom2/744000167813579",
+  "company": "AECOM",
+  "titles": [
+   "BIM Specialist",
+   "BIM SPECIALIST"
+  ],
+  "places": [
+   "Gurgaon, , India",
+   "Gurgaon, , India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/zscaler/5242480007",
+  "second": "greenhouse/zscaler/5242482007",
+  "company": "Zscaler",
+  "titles": [
+   "Staff Software Development Engineer - Java/Go + Distributed Systems",
+   "Staff Software Development Engineer - Java/Go + Distributed Systems"
+  ],
+  "places": [
+   "Bangalore, IND; Hyderabad, IND",
+   "Bangalore, IND; Hyderabad, IND"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000167126189",
+  "second": "smartrecruiters/aecom2/744000166175690",
+  "company": "AECOM",
+  "titles": [
+   "Principal Landscape Architect -Architecture",
+   "Principal Landscape Architect -Architecture"
+  ],
+  "places": [
+   "Bengaluru, KA, India",
+   "Bengaluru, KA, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001588553",
+  "second": "smartrecruiters/swiggy/6000000001295490",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Vadodara, GJ, India",
+   "Vadodara, GJ, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/sutherland/744000139958726",
+  "second": "smartrecruiters/sutherland/744000138288716",
+  "company": "Sutherland",
+  "titles": [
+   "Referral: Senior Associate/Lead - US HRO",
+   "Referral: Senior Associate/Lead - US HRO"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Chennai, TN, India, //TN, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/okta/8236496",
+  "second": "greenhouse/okta/8450541",
+  "company": "Okta",
+  "titles": [
+   "Staff Software Engineer",
+   "Staff Software Engineer"
+  ],
+  "places": [
+   "Bengaluru, India",
+   "Bengaluru"
+  ],
+  "same_opening": false,
+  "why": "other team",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000063466375",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Mumbai, Maharashtra, India"
+  ],
+  "same_opening": false,
+  "why": "other shop",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000167695810",
+  "second": "smartrecruiters/aecom2/744000167489210",
+  "company": "AECOM",
+  "titles": [
+   "Mechanical Engineering II",
+   "Mechanical Engineering II"
+  ],
+  "places": [
+   "Mumbai, TIMES SQUARE, India",
+   "Mumbai, TIMES SQUARE, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/databricks/8438773002",
+  "second": "greenhouse/databricks/8874902002",
+  "company": "Databricks",
+  "titles": [
+   "Sr. Solutions Architect",
+   "Sr. Solutions Architect"
+  ],
+  "places": [
+   "Mumbai, India",
+   "Mumbai, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/endava/744000164255199",
+  "second": "smartrecruiters/endava/744000162657429",
+  "company": "Endava",
+  "titles": [
+   "Business Analyst - Technical",
+   "Business Analyst - Technical"
+  ],
+  "places": [
+   "Pune, MH, India",
+   "Pune, MH, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000165034314",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Mumbai, Maharashtra, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000154013432",
+  "second": "smartrecruiters/aecom2/744000154009400",
+  "company": "AECOM",
+  "titles": [
+   "Senior Engineer- Dry Utilities (Energy)",
+   "Senior Engineer- Dry Utilities (Energy)"
+  ],
+  "places": [
+   "Bengaluru, KA, India",
+   "Bengaluru, KA, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/nielseniq/744000166125569",
+  "second": "smartrecruiters/nielseniq/744000159828376",
+  "company": "NielsenIQ",
+  "titles": [
+   "Sr. Customer Support Analyst",
+   "Sr. Customer Support Analyst"
+  ],
+  "places": [
+   "Pune, MH, India",
+   "Pune, MH, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/roblox/8338120",
+  "second": "greenhouse/roblox/8443993",
+  "company": "Roblox",
+  "titles": [
+   "Quality Analyst",
+   "Quality Analyst"
+  ],
+  "places": [
+   "Gurugram, Haryana, India",
+   "Gurugram, Haryana, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
+  "second": "ashby/harvey/f04d084f-b64b-48c2-9d33-6909814fce5e",
+  "company": "Harvey",
+  "titles": [
+   "Senior Cybersecurity Counsel",
+   "Senior Cybersecurity Counsel"
+  ],
+  "places": [
+   "Dallas / San Francisco / Chicago / Remote / New York",
+   "New York / Dallas / Chicago / Remote"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165029835",
+  "second": "smartrecruiters/hmgroup/744000091972930",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Bangalore, , India",
+   "Bangalore, Karnataka, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001668895",
+  "second": "smartrecruiters/swiggy/6000000001668827",
+  "company": "SWIGGY",
+  "titles": [
+   "Senior Executive - Creative Producer",
+   "Senior Executive - Creative Producer"
+  ],
+  "places": [
+   "Mumbai, MH, India",
+   "Mumbai, MH, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/harvey/d6bdff47-06fb-4f44-a9ee-92de73f5212d",
+  "second": "ashby/harvey/c57d8ea8-5b8c-41be-87ec-911d4173bdfb",
+  "company": "Harvey",
+  "titles": [
+   "Senior Cybersecurity Counsel",
+   "Senior Cybersecurity Counsel"
+  ],
+  "places": [
+   "Dallas / San Francisco / Chicago / Remote / New York",
+   "San Francisco / Dallas / Chicago / Remote / New York"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000047529607",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Mumbai, Maharashtra, India"
+  ],
+  "same_opening": false,
+  "why": "other shop",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/zscaler/4989978007",
+  "second": "greenhouse/zscaler/5043560007",
+  "company": "Zscaler",
+  "titles": [
+   "Principal Software Development Engineer - Rust",
+   "Principal Software Development Engineer - Rust"
+  ],
+  "places": [
+   "Bangalore, IND",
+   "Bangalore, IND"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036139",
+  "second": "smartrecruiters/hmgroup/744000165035073",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Pune, Maharashtra, India",
+   "Pune, Maharashtra, India"
+  ],
+  "same_opening": false,
+  "why": "other shop",
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000167811209",
+  "second": "smartrecruiters/aecom2/744000167810949",
+  "company": "AECOM",
+  "titles": [
+   "Structural Engineering IV",
+   "Structural Engineering IV"
+  ],
+  "places": [
+   "Mumbai, TIMES SQUARE, India",
+   "Mumbai, TIMES SQUARE, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/rubrik/8273834",
+  "second": "greenhouse/rubrik/8273717",
+  "company": "Rubrik Job Board",
+  "titles": [
+   "Senior AI Engineer - Enterprise Agentic Systems",
+   "Senior AI Engineer - Enterprise Agentic Systems"
+  ],
+  "places": [
+   "Bangalore",
+   "Bangalore"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000164721579",
+  "second": "smartrecruiters/aecom2/744000155951571",
+  "company": "AECOM",
+  "titles": [
+   "Principal Engineer- Process (Wastewater Treatment/Desalination)",
+   "Principal Engineer- Process (Wastewater Treatment/Desalination)"
+  ],
+  "places": [
+   "Mumbai, TIMES SQUARE, India",
+   "Mumbai, TIMES SQUARE, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000165027539",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Mumbai, Maharashtra, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/mongodb/8432647",
+  "second": "greenhouse/mongodb/8443331",
+  "company": "MongoDB",
+  "titles": [
+   "Solutions Architect",
+   "Solutions Architect"
+  ],
+  "places": [
+   "Gurugram",
+   "Gurugram"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000162226320",
+  "second": "smartrecruiters/aecom2/744000150930310",
+  "company": "AECOM",
+  "titles": [
+   "Electrical Engineering I",
+   "Electrical Engineering I"
+  ],
+  "places": [
+   "Jodhpur, NEW POWER HOUSE, India",
+   "Jodhpur, NEW POWER HOUSE, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000142516559",
+  "second": "smartrecruiters/aecom2/744000142516439",
+  "company": "AECOM",
+  "titles": [
+   "Site Civil Engineer",
+   "Site Civil Engineer"
+  ],
+  "places": [
+   "Gurugram, HR, India",
+   "Gurugram, HR, India"
+  ],
+  "same_opening": true,
+  "merged_first_run": true,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/mongodb/8431899",
+  "second": "greenhouse/mongodb/8445058",
+  "company": "MongoDB",
+  "titles": [
+   "Technical Services Engineer",
+   "Technical Services Engineer"
+  ],
+  "places": [
+   "Bengaluru; Gurugram",
+   "Bengaluru"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036229",
+  "second": "smartrecruiters/hmgroup/744000112912857",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Surat, GUJARAT, India",
+   "New Delhi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/okta/8345801",
+  "second": "greenhouse/okta/8236496",
+  "company": "Okta",
+  "titles": [
+   "Staff Software Engineer",
+   "Staff Software Engineer"
+  ],
+  "places": [
+   "Bengaluru, India",
+   "Bengaluru, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001657781",
+  "second": "smartrecruiters/swiggy/6000000001654779",
+  "company": "SWIGGY",
+  "titles": [
+   "Growth Manager I",
+   "Growth Manager I"
+  ],
+  "places": [
+   "Bilaspur, CG, India",
+   "Hyderabad, TS, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001462168",
+  "second": "smartrecruiters/swiggy/6000000001326707",
+  "company": "SWIGGY",
+  "titles": [
+   "Associate Account Manager",
+   "Associate account manager"
+  ],
+  "places": [
+   "Gwalior, MP, India",
+   "Kolhapur, MH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165029835",
+  "second": "smartrecruiters/hmgroup/744000059678466",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Bangalore, , India",
+   "Dehradun, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165034905",
+  "second": "smartrecruiters/hmgroup/744000093873445",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Patna, BIHAR, India",
+   "Jodhpur, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036253",
+  "second": "smartrecruiters/hmgroup/744000165033727",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Jalandhar, , India",
+   "kochi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165035535",
+  "second": "smartrecruiters/hmgroup/744000165036139",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mohali, , India",
+   "Pune, Maharashtra, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/tekion/3e6314d9-b1a0-4d41-81e1-c05c2b4e5cd7",
+  "second": "ashby/tekion/0a9ec273-1b66-4b41-a831-79f664a64192",
+  "company": "Tekion",
+  "titles": [
+   "Staff Software Engineer",
+   "Staff Software Engineer"
+  ],
+  "places": [
+   "Bangalore HQ",
+   "Bangalore HQ / Chennai Regional Office"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/sutherland/744000139206989",
+  "second": "smartrecruiters/sutherland/744000137655770",
+  "company": "Sutherland",
+  "titles": [
+   "Associate / Sr. Associate - Refferal",
+   "Associate / Sr. Associate - Refferal"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Navi Mumbai, MH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001654779",
+  "second": "smartrecruiters/swiggy/6000000001645344",
+  "company": "SWIGGY",
+  "titles": [
+   "Growth Manager I",
+   "Growth Manager I"
+  ],
+  "places": [
+   "Hyderabad, TS, India",
+   "Roorkee, UK, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/mongodb/8432658",
+  "second": "greenhouse/mongodb/8484337",
+  "company": "MongoDB",
+  "titles": [
+   "Solutions Architect",
+   "Solutions Architect"
+  ],
+  "places": [
+   "Bengaluru",
+   "Hyderabad"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/sutherland/744000139206989",
+  "second": "smartrecruiters/sutherland/744000137655879",
+  "company": "Sutherland",
+  "titles": [
+   "Associate / Sr. Associate - Refferal",
+   "Associate / Sr. Associate - Refferal"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Kochi, KL, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000147506784",
+  "second": "smartrecruiters/hmgroup/744000133330240",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mysore , , India",
+   "hyderabad, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001522215",
+  "second": "smartrecruiters/swiggy/6000000001441799",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Mumbai, MH, India",
+   "Jaipur, RJ, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165025516",
+  "second": "smartrecruiters/hmgroup/744000165012215",
+  "company": "H&M Group",
+  "titles": [
+   "Visual Merchandiser",
+   "Visual Merchandiser"
+  ],
+  "places": [
+   "Aurangabad, Maharashtra, India",
+   "Mohali, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036620",
+  "second": "smartrecruiters/hmgroup/744000116937177",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Ludhiana, PUNJAB, India",
+   "Aurangabad, Maha, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165035360",
+  "second": "smartrecruiters/hmgroup/744000165035589",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Ahmedabad, GUJARAT, India",
+   "Faridabad, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001534564",
+  "second": "smartrecruiters/swiggy/6000000001441775",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Shillong, ML, India",
+   "Warangal, TS, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165035700",
+  "second": "smartrecruiters/hmgroup/744000165036529",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Gangtok, Sikkim, India",
+   "Raipur, Chhattisgarh , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000147506784",
+  "second": "smartrecruiters/hmgroup/744000116937177",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mysore , , India",
+   "Aurangabad, Maha, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165033639",
+  "second": "smartrecruiters/hmgroup/744000165032490",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Gurgaon, HARYANA, India",
+   "Ranchi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000133330240",
+  "second": "smartrecruiters/hmgroup/744000091296075",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "hyderabad, , India",
+   "Noida, UTTAR PRADESH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165024559",
+  "second": "smartrecruiters/hmgroup/744000165024379",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor-Part Time-Fixed Term",
+   "Sales Advisor-Part Time-Fixed Term"
+  ],
+  "places": [
+   "Hyderabad, , India",
+   "Coimbatore, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036229",
+  "second": "smartrecruiters/hmgroup/744000165028019",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Surat, GUJARAT, India",
+   "Jaipur, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001538507",
+  "second": "smartrecruiters/swiggy/6000000001522215",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Mumbai, MH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165035700",
+  "second": "smartrecruiters/hmgroup/744000112912857",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Gangtok, Sikkim, India",
+   "New Delhi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036529",
+  "second": "smartrecruiters/hmgroup/744000112912857",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Raipur, Chhattisgarh , India",
+   "New Delhi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000151525815",
+  "second": "smartrecruiters/hmgroup/744000090773285",
+  "company": "H&M Group",
+  "titles": [
+   "Visual Merchandiser",
+   "Visual Merchandiser"
+  ],
+  "places": [
+   "Gurgaon, , India",
+   "Gangtok, Sikkim, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165037729",
+  "second": "smartrecruiters/hmgroup/744000165036918",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Mumbai, Maharashtra, India",
+   "Mangalore , , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001658503",
+  "second": "smartrecruiters/swiggy/6000000001642567",
+  "company": "SWIGGY",
+  "titles": [
+   "Growth Manager I",
+   "Growth Manager I"
+  ],
+  "places": [
+   "Rajkot, GJ, India",
+   "Madurai, TN, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165033727",
+  "second": "smartrecruiters/hmgroup/744000165035589",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "kochi, , India",
+   "Faridabad, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000167868969",
+  "second": "smartrecruiters/aecom2/744000166591479",
+  "company": "AECOM",
+  "titles": [
+   "Commissioning Engineer",
+   "Commissioning Engineer"
+  ],
+  "places": [
+   "Ahmedabad, , India",
+   "Gandhinagar, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036253",
+  "second": "smartrecruiters/hmgroup/744000165029835",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Jalandhar, , India",
+   "Bangalore, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036469",
+  "second": "smartrecruiters/hmgroup/744000165029835",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Nagpur, Maharashtra, India",
+   "Bangalore, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001665564",
+  "second": "smartrecruiters/swiggy/6000000001538550",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Bhubaneswar, OD, India",
+   "Visakhapatnam, AP, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165035635",
+  "second": "smartrecruiters/hmgroup/744000147506784",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Bhopal, MADHYA PRADESH, India",
+   "Mysore , , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001545198",
+  "second": "smartrecruiters/swiggy/6000000001538507",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Guwahati, AS, India",
+   "Chennai, TN, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000121181623",
+  "second": "smartrecruiters/hmgroup/744000091296075",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Chennai, TN, India",
+   "Noida, UTTAR PRADESH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001645927",
+  "second": "smartrecruiters/swiggy/6000000001569918",
+  "company": "SWIGGY",
+  "titles": [
+   "Growth Manager I",
+   "Growth Manager I"
+  ],
+  "places": [
+   "Ahmedabad, GJ, India",
+   "Deogarh, JH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001522215",
+  "second": "smartrecruiters/swiggy/6000000001441775",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Mumbai, MH, India",
+   "Warangal, TS, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001538550",
+  "second": "smartrecruiters/swiggy/6000000001441767",
+  "company": "SWIGGY",
+  "titles": [
+   "Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Visakhapatnam, AP, India",
+   "Chandigarh, CH, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036253",
+  "second": "smartrecruiters/hmgroup/744000165032490",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Jalandhar, , India",
+   "Ranchi, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/hmgroup/744000165036253",
+  "second": "smartrecruiters/hmgroup/744000059679427",
+  "company": "H&M Group",
+  "titles": [
+   "Sales Advisor",
+   "Sales Advisor"
+  ],
+  "places": [
+   "Jalandhar, , India",
+   "Amritsar, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
+  "second": "ashby/legionhealth/6984138b-4118-4b5e-a313-983a98dd2698",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Arkansas",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Georgia"
+  ],
+  "places": [
+   "Remote / Jonesboro, Arkansas / Benton, Arkansas / Little Roc",
+   "Remote / Roswell, Georgia / Warner Robins, Georgia / Macon, "
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001612846",
+  "second": "smartrecruiters/swiggy/6000000001538507",
+  "company": "SWIGGY",
+  "titles": [
+   "Associate Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Srinagar, Jammu & Kashmir, India",
+   "Chennai, TN, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/agency/4606965101",
+  "second": "greenhouse/agency/4607779101",
+  "company": "Meridial",
+  "titles": [
+   "Coding Specialist (Fluent in Hindi) - Freelance AI Trainer Project",
+   "Science Specialist (Fluent in Hindi - Roman Script) - Freelance AI Trainer Project"
+  ],
+  "places": [
+   "India",
+   "India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/d96fbd68-822c-4345-93fa-76802ed52ef4",
+  "second": "ashby/legionhealth/c6b923d5-8e2d-40da-9197-499c00a74d9d",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Delaware",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | New Mexico"
+  ],
+  "places": [
+   "Remote / Smyrna, Delaware / Newark, Delaware / Middletown, D",
+   "Remote / Las Cruces, New Mexico / Rio Rancho, New Mexico / A"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/zscaler/5287177007",
+  "second": "greenhouse/zscaler/5324364007",
+  "company": "Zscaler",
+  "titles": [
+   "Sr. Staff Software Development Engineer (Backend Dev - C/Linux)",
+   "Sr. Staff Software Development Engineer (C/C++/Linux/Networking)"
+  ],
+  "places": [
+   "Bangalore, IND",
+   "Bangalore, IND"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000144696699",
+  "second": "smartrecruiters/aecom2/744000144695090",
+  "company": "AECOM",
+  "titles": [
+   "Sr. EHS Manager (Trivandrum, Mangalore & Ahmedabad)",
+   "Sr. Project Control Manager (Trivandrum, Mangalore & Ahmedabad)"
+  ],
+  "places": [
+   "Thiruvananthapuram, KL, India",
+   "Thiruvananthapuram, KL, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/63f2ff1c-d0db-45b4-8c8b-9853610c8d34",
+  "second": "ashby/legionhealth/622327d6-d627-4954-94e4-1976c5273c43",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Kansas",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Texas"
+  ],
+  "places": [
+   "Remote / Shawnee, Kansas / Salina, Kansas / Kansas City, Kan",
+   "Remote / Dallas, Texas / Austin, Texas / El Paso, Texas / Ho"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/zscaler/5271582007",
+  "second": "greenhouse/zscaler/5279068007",
+  "company": "Zscaler",
+  "titles": [
+   "Sr. Software Development Engineer (Backend Dev - C)",
+   "Staff Software Development Engineer"
+  ],
+  "places": [
+   "Bangalore, IND",
+   "Bangalore, IND"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/00d2334e-50dc-4afb-97a2-89dab8e6fa96",
+  "second": "ashby/legionhealth/8a2a161d-1d07-4ff7-ab3c-67bb4c7eedc5",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Georgia",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Mississippi"
+  ],
+  "places": [
+   "Remote / Roswell, Georgia / Warner Robins, Georgia / Macon, ",
+   "Remote / Biloxi, Mississippi / Southaven, Mississippi / Tupe"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/42c05762-c90d-484c-8999-e86c0cd925d8",
+  "second": "ashby/legionhealth/acb8d0a8-0a69-49c7-a0a5-fcdc048287ba",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Oregon",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Vermont"
+  ],
+  "places": [
+   "Remote / Corvallis, Oregon / Gresham, Oregon / Springfield, ",
+   "Remote / St. Albans, Vermont / South Burlington, Vermont / B"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001663205",
+  "second": "smartrecruiters/swiggy/6000000001420356",
+  "company": "SWIGGY",
+  "titles": [
+   "Strategic Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Bengaluru, KA, India",
+   "Ludhiana, PB, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/f3516bd2-3798-4755-98d5-aed88d0ba52b",
+  "second": "ashby/legionhealth/7ce86ec2-de3c-422d-b8bd-1832d07b8d4b",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | California",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Oklahoma"
+  ],
+  "places": [
+   "Remote / Long Beach, California / Oakland, California / San ",
+   "Remote / Norman, Oklahoma / Tulsa, Oklahoma / Moore, Oklahom"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/3283805f-67d5-4f1b-9529-7893a4f60a18",
+  "second": "ashby/legionhealth/617dd112-cd4f-4044-89fa-beec90f58d70",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Louisiana",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Minnesota"
+  ],
+  "places": [
+   "Remote / Monroe, Louisiana / Lake Charles, Louisiana / New O",
+   "Remote / Rochester, Minnesota / Minneapolis, Minnesota / Lak"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/sigmoid/8936113002",
+  "second": "greenhouse/sigmoid/8936127002",
+  "company": "Sigmoid",
+  "titles": [
+   "DataOps Engineer II",
+   "DataOps / MLOps Engineer II"
+  ],
+  "places": [
+   "Bengaluru, Karnataka, India",
+   "Bengaluru, Karnataka, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001658460",
+  "second": "smartrecruiters/swiggy/6000000001619880",
+  "company": "SWIGGY",
+  "titles": [
+   "Growth Manager II",
+   "Growth Manager"
+  ],
+  "places": [
+   "Greater Noida, UP, India",
+   "Ahmedabad, GJ, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/c524e1d7-d57f-4144-94ab-eb644801d00b",
+  "second": "ashby/legionhealth/2d3aa90f-c2ef-4821-afe4-b39dc9555660",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Kentucky",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Nebraska"
+  ],
+  "places": [
+   "Remote / Louisville, Kentucky / Nicholasville, Kentucky / Ri",
+   "Remote / Columbus, Nebraska / Omaha, Nebraska / Papillion, N"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/agency/4612822101",
+  "second": "greenhouse/agency/4607006101",
+  "company": "Meridial",
+  "titles": [
+   "Odia Language Specialist - Freelance AI Trainer Project",
+   "STEM Specialist - Freelance AI Trainer Project"
+  ],
+  "places": [
+   "India",
+   "India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/84726c9d-07e1-4dfa-acb5-f1c1e0a90e33",
+  "second": "ashby/legionhealth/90798870-78cf-4591-95ec-865663452199",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Arizona",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Indiana"
+  ],
+  "places": [
+   "Remote / Surprise, Arizona / Tucson, Arizona / Chandler, Ari",
+   "Remote / Bloomington, Indiana / Fort Wayne, Indiana / Indian"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/agency/4603936101",
+  "second": "greenhouse/agency/4633547101",
+  "company": "Meridial",
+  "titles": [
+   "Hindi Language Specialist - Freelance AI Trainer Project",
+   "HTML Coding Specialist - Freelance AI Trainer Project"
+  ],
+  "places": [
+   "India",
+   "India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/c15660d5-1a95-4f9c-86db-548456444d4b",
+  "second": "ashby/legionhealth/c05e206d-99e0-4d24-a60a-0f5d8b3af2a8",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Guam",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Alabama"
+  ],
+  "places": [
+   "Remote / Agat, Guam / Chalan Pago-Ordot, Guam / Mongmong-Tot",
+   "Remote / Huntsville, Alabama / Madison, Alabama / Birmingham"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/agency/4666574101",
+  "second": "greenhouse/agency/4633543101",
+  "company": "Meridial",
+  "titles": [
+   "Homography Specialist - Freelance AI Trainer Project",
+   "Java Coding Specialist - Freelance AI Trainer Project"
+  ],
+  "places": [
+   "India",
+   "India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
+  "second": "ashby/legionhealth/f7ce22a3-3695-4713-9e6a-60bac1a61e7b",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Arkansas",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | New Jersey"
+  ],
+  "places": [
+   "Remote / Jonesboro, Arkansas / Benton, Arkansas / Little Roc",
+   "Remote / Paterson, New Jersey / Jersey City, New Jersey / Tr"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/6604075f-47a0-4ab0-9773-d4656f4b944d",
+  "second": "ashby/legionhealth/831b5546-a083-4a32-8a49-bdaa15a64d17",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Arkansas",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Massachusetts"
+  ],
+  "places": [
+   "Remote / Jonesboro, Arkansas / Benton, Arkansas / Little Roc",
+   "Remote / Worcester, Massachusetts / Fall River, Massachusett"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/swiggy/6000000001612846",
+  "second": "smartrecruiters/swiggy/6000000001438551",
+  "company": "SWIGGY",
+  "titles": [
+   "Associate Account Manager",
+   "Account Manager"
+  ],
+  "places": [
+   "Srinagar, Jammu & Kashmir, India",
+   "Kurnool, AP, India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/fe3c1efe-e876-4377-9567-550c28645a37",
+  "second": "ashby/legionhealth/94115b17-aa7b-4746-b505-377294c71d23",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Commonwealth of the Northern Mariana Islands",
+   "Staff Psychiatric Mental Health Nurse Practitioner (PMHNP) — Remote | Telehealth | Full-Time or Part-Time | Kansas"
+  ],
+  "places": [
+   "Remote / Kagman, Commonwealth of the Northern Mariana Island",
+   "Remote / Shawnee, Kansas / Salina, Kansas / Kansas City, Kan"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/35394730-c86e-4787-966f-3c4c71cd5b11",
+  "second": "ashby/legionhealth/c05e206d-99e0-4d24-a60a-0f5d8b3af2a8",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Wyoming",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Alabama"
+  ],
+  "places": [
+   "Remote / Gillette, Wyoming / Jackson, Wyoming / Green River,",
+   "Remote / Huntsville, Alabama / Madison, Alabama / Birmingham"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/72abf0ab-6d78-49aa-ac81-40a33b4a6caf",
+  "second": "ashby/legionhealth/622327d6-d627-4954-94e4-1976c5273c43",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Oregon",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Texas"
+  ],
+  "places": [
+   "Remote / Corvallis, Oregon / Gresham, Oregon / Springfield, ",
+   "Remote / Dallas, Texas / Austin, Texas / El Paso, Texas / Ho"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "greenhouse/agency/4606965101",
+  "second": "greenhouse/agency/4633543101",
+  "company": "Meridial",
+  "titles": [
+   "Coding Specialist (Fluent in Hindi) - Freelance AI Trainer Project",
+   "Java Coding Specialist - Freelance AI Trainer Project"
+  ],
+  "places": [
+   "India",
+   "India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "ashby/legionhealth/a0844c94-1a91-41dd-a0e2-a80f6124d612",
+  "second": "ashby/legionhealth/217f6697-0c8e-4664-a542-62062ed3a7f2",
+  "company": "Legionhealth",
+  "titles": [
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Montana",
+   "Staff Psychiatrist (MD or DO) — Remote | Telehealth | Full-Time or Part-Time | Nebraska"
+  ],
+  "places": [
+   "Remote / Whitefish, Montana / Kalispell, Montana / Helena, M",
+   "Remote / Columbus, Nebraska / Omaha, Nebraska / Papillion, N"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ },
+ {
+  "first": "smartrecruiters/aecom2/744000166129929",
+  "second": "smartrecruiters/aecom2/744000160880317",
+  "company": "AECOM",
+  "titles": [
+   "BIM Specialist",
+   "BIM Specialist I"
+  ],
+  "places": [
+   "Chennai, , India",
+   "Hyderabad, , India"
+  ],
+  "same_opening": false,
+  "merged_first_run": false,
+  "labels": "ai_drafted"
+ }
+]

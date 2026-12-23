@@ -21,11 +21,12 @@ from rolevani.classify import topics
 from rolevani.collect import live_check
 from rolevani.db import connect
 from rolevani.filters import Filters
-from rolevani.guard import User, is_same_site, limit, optional_user
+from rolevani.guard import User, is_same_site, limit, optional_user, spend, visitor
 from rolevani.llm import transcribe
 from rolevani.match import match
 from rolevani.parse import parse
 from rolevani.places import city_index
+from rolevani.understand import improve
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(account_routes)
@@ -101,15 +102,31 @@ def health():
 
 
 @app.post("/api/py/understand", dependencies=[limit("search")])
-def understand(sentence: Sentence):
+def understand(sentence: Sentence, request: Request, user: Annotated[User | None, Depends(optional_user)]):
     parsed = parse(sentence.text, sentence.previous)
-    topic = parsed.filters.topic
+    filters = parsed.filters
+    if parsed.unexplained and _may_ask_model(request, user):
+        filters = improve(sentence.text, parsed)
+    topic = filters.topic
+    left = [word for word in parsed.unexplained if word not in filters.words]
     return {
-        "filters": parsed.filters,
+        "filters": filters,
         "corrections": parsed.corrections,
-        "unexplained": parsed.unexplained,
+        "unexplained": left,
         "topic_includes": topics()[topic]["title_words"] if topic else [],
     }
+
+
+def _may_ask_model(request, user):
+    """Past the daily limit, or with models switched off, the rules answer alone."""
+    try:
+        with connect() as connection:
+            if not switch_is_on(connection, "ai_enabled"):
+                return False
+            spend(connection, visitor(request, user), "read")
+    except HTTPException:
+        return False
+    return True
 
 
 @app.post("/api/py/transcribe", dependencies=[limit("voice")])

@@ -3,7 +3,7 @@ name: Refresh listings
 on:
   schedule:
     # Off the hour and half hour, when GitHub's scheduler is busiest.
-    - cron: "11,41 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:

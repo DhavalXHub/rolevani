@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 MIN_POPULATION = 40_000
-ALWAYS_INCLUDE = {"Gandhinagar", "Greater Noida", "Panaji"}
+ALWAYS_INCLUDE = {"Gandhinagar", "Greater Noida", "Manesar", "Manipal", "Navi Mumbai", "Pilani", "Sriperumbudur"}
 # Areas inside or beside a larger city that job adverts name on their own.
 EXTRA_NAMES = {
     "Bengaluru": ["bangalore", "bengalooru", "blr", "electronic city", "whitefield", "koramangala", "hsr layout"],
@@ -29,15 +29,20 @@ EXTRA_NAMES = {
     "Gandhinagar": ["gift city"],
     "Mysuru": ["mysore"],
     "Prayagraj": ["allahabad"],
-    "Visakhapatnam": ["vizag"],
+    "Visakhapatnam": ["vizag", "vishakhapatnam"],
+    "Bhubaneswar": ["bhubaneshwar"],
     "Puducherry": ["pondicherry"],
     "Mangaluru": ["mangalore"],
+    "Panaji": ["panjim", "goa"],
+    "Aurangabad": ["chhatrapati sambhajinagar", "sambhajinagar"],
+    "Navi Mumbai": ["vashi", "airoli", "belapur"],
     "Pune": ["poona", "hinjewadi", "hinjawadi"],
 }
 RENAME = {
     "Bangalore": "Bengaluru", "Gurgaon": "Gurugram", "Mysore": "Mysuru", "Cochin": "Kochi",
     "Allahabad": "Prayagraj", "Mangalore": "Mangaluru", "Ahmadabad": "Ahmedabad",
-    "Delhi": "New Delhi",
+    "Delhi": "New Delhi", "Mahesana": "Mehsana", "Morvi": "Morbi", "Sholapur": "Solapur", "Dombivali": "Dombivli",
+    "Panjim": "Panaji",
 }
 
 
@@ -53,7 +58,8 @@ def main(archive, admin_file, output):
         rows = csv.reader(io.StringIO(bundle.read("IN.txt").decode("utf-8")), delimiter="\t", quoting=csv.QUOTE_NONE)
         for row in rows:
             name, population = RENAME.get(row[2], row[2]), int(row[14] or 0)
-            if row[6] != "P" or row[7] in {"PPLX", "PPLH", "PPLQ"}:
+            is_part = row[7] in {"PPLX", "PPLH", "PPLQ"} and name not in ALWAYS_INCLUDE
+            if row[6] != "P" or is_part:
                 continue
             if population < MIN_POPULATION and name not in ALWAYS_INCLUDE:
                 continue

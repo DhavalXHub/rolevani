@@ -1,0 +1,127 @@
+{
+ "requests": {
+  "rules_only": {
+   "tune": {
+    "right": 130,
+    "of": 131,
+    "percent": 99.2
+   },
+   "test": {
+    "right": 44,
+    "of": 55,
+    "percent": 80.0
+   },
+   "wrong_in_test": [
+    "bina experience wali job ahmedabad mein",
+    "10 hazar se zyada stipend wali internship",
+    "grphic designer jobs",
+    "jobs with 12 lpa package",
+    "node js backend jobs",
+    "logistics jobs in Mundra",
+    "second year btech internships",
+    "internships starting next month",
+    "i am a student looking for something in robotics near chennai",
+    "kuch bhi remote paid ho to batao",
+    "internships in delhi / python"
+   ]
+  },
+  "with_model": {
+   "tune": {
+    "right": 128,
+    "of": 131,
+    "percent": 97.7
+   },
+   "test": {
+    "right": 50,
+    "of": 55,
+    "percent": 90.9
+   },
+   "wrong_in_test": [
+    "bina experience wali job ahmedabad mein",
+    "logistics jobs in Mundra",
+    "second year btech internships",
+    "internships starting next month",
+    "internships in delhi / python"
+   ]
+  }
+ },
+ "voice": null,
+ "listings_tune": {
+  "pay": {
+   "right": 119,
+   "of": 120,
+   "percent": 99.2
+  },
+  "cities": {
+   "right": 117,
+   "of": 120,
+   "percent": 97.5
+  },
+  "posted": {
+   "right": 119,
+   "of": 119,
+   "percent": 100.0
+  },
+  "wrong": [
+   {
+    "field": "cities",
+    "title": "area collections manager -jaipur - Recoveries",
+    "place": "multiple"
+   },
+   {
+    "field": "cities",
+    "title": "Commissioning Expert (Hydropower & Pumped Storage Projects)",
+    "place": "Panaura, UP, India"
+   },
+   {
+    "field": "pay",
+    "title": "Inside Sales Intern",
+    "place": "India (Remote)"
+   },
+   {
+    "field": "cities",
+    "title": "Affiliate Psychologist - Hinganghat",
+    "place": "Hinganghat"
+   }
+  ]
+ },
+ "listings_test": {
+  "pay": {
+   "right": 60,
+   "of": 60,
+   "percent": 100.0
+  },
+  "cities": {
+   "right": 60,
+   "of": 60,
+   "percent": 100.0
+  },
+  "posted": {
+   "right": 60,
+   "of": 60,
+   "percent": 100.0
+  },
+  "wrong": []
+ },
+ "duplicate_pairs": {
+  "merged_first_run": {
+   "right": 112,
+   "of": 120,
+   "percent": 93.3,
+   "merged_wrongly": 8,
+   "missed": 0
+  }
+ },
+ "search_top_ten": {
+  "searches_first_run": {
+   "right": 189,
+   "of": 248,
+   "percent": 76.2,
+   "searches": 32,
+   "with_no_result": [
+    "remote software jobs for freshers"
+   ]
+  }
+ },
+ "live": null
+}

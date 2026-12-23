@@ -44,7 +44,7 @@ def test_a_supported_draft_is_accepted_and_the_second_provider_is_tried(monkeypa
 
 def test_the_model_never_sees_contact_details(monkeypatch):
     seen = []
-    monkeypatch.setattr(llm, "providers", lambda: [("spy", lambda system, prompt: seen.append(system + prompt) or {})])
+    monkeypatch.setattr(llm, "providers", lambda: [("spy", lambda system, prompt, timeout: seen.append(system + prompt) or {})])
     draft.write_draft(FACTS, LISTING)
     assert not any(secret in seen[0] for secret in ("Asha", "asha@example.test", "98765"))
 

@@ -16,10 +16,10 @@ class ModelUnavailable(RuntimeError):
     pass
 
 
-def ask_gemini(system, prompt):
+def ask_gemini(system, prompt, timeout):
     reply = httpx.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=TIMEOUT,
+        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=timeout,
         json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": prompt}]}],
               "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3, "maxOutputTokens": 4000}},
     )
@@ -27,11 +27,11 @@ def ask_gemini(system, prompt):
     return json.loads(reply.json()["candidates"][0]["content"]["parts"][-1]["text"])
 
 
-def ask_groq(system, prompt):
+def ask_groq(system, prompt, timeout):
     reply = httpx.post(
         "https://api.groq.com/openai/v1/chat/completions",
-        headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, timeout=TIMEOUT,
-        json={"model": GROQ_MODEL, "temperature": 0.3, "max_tokens": 4000, "response_format": {"type": "json_object"},
+        headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, timeout=timeout,
+        json={"model": GROQ_MODEL, "temperature": 0.3, "max_tokens": 4000, "reasoning_effort": "low", "response_format": {"type": "json_object"},
               "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
     )
     reply.raise_for_status()
@@ -45,12 +45,12 @@ def providers():
     return [(name, ask) for name, key, ask in available if os.environ.get(key)]
 
 
-def ask_json(system, prompt, accept):
+def ask_json(system, prompt, accept, timeout=TIMEOUT, first="gemini"):
     """Return (provider, accept(reply)) from the first provider whose reply `accept` allows."""
-    for name, ask in providers():
+    for name, ask in sorted(providers(), key=lambda provider: provider[0] != first):
         try:
-            return name, accept(ask(system, prompt))
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
+            return name, accept(ask(system, prompt, timeout))
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
             # The reason only. The prompt and reply may hold personal details.
             log.warning(json.dumps({"provider": name, "problem": type(error).__name__,
                                     "status": getattr(getattr(error, "response", None), "status_code", None)}))
