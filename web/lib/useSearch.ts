@@ -41,13 +41,14 @@ function writeAddress(filters: Filters) {
   window.history.replaceState(null, "", query);
 }
 
-export function useSearch() {
+/** `first` holds the newest openings that came with the page, if there are any. */
+export function useSearch(first: SearchReply | null) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [reply, setReply] = useState<SearchReply | null>(null);
+  const [reply, setReply] = useState<SearchReply | null>(first);
   const [unstated, setUnstated] = useState<Listing[]>([]);
   const [understood, setUnderstood] = useState<Understood | null>(null);
   const [settled, setSettled] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!first);
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(0);
   const [firstRequest, setFirstRequest] = useState("");
@@ -105,9 +106,10 @@ export function useSearch() {
   useEffect(() => {
     const request = readRequest();
     setFirstRequest(request);
-    void (request ? askFrom(request, NO_FILTERS) : run(readAddress()));
+    if (request) void askFrom(request, NO_FILTERS);
+    else if (!first) void run(readAddress());
     return () => running.current?.abort();
-  }, [run, askFrom]);
+  }, [run, askFrom, first]);
 
   // The newest value, read by the timer below without restarting it.
   const shown = useRef<number[]>([]);
@@ -136,6 +138,8 @@ export function useSearch() {
       if (closed.length) removeClosed(new Set(closed));
     };
     const ignore = () => undefined; // The saved results stay on screen; the next look tries again.
+    // Openings that came with the page may be some minutes old.
+    if (upto === first?.upto) look().catch(ignore);
     checkSources(filters)
       .then(({ checked }) => (checked ? look() : undefined))
       .catch(ignore);
@@ -146,7 +150,7 @@ export function useSearch() {
       clearInterval(timer);
       clearTimeout(end);
     };
-  }, [filters, upto, removeClosed]);
+  }, [filters, upto, first, removeClosed]);
 
   function change(part: Partial<Filters>) {
     setUnderstood(null);

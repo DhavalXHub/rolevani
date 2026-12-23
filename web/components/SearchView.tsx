@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { useCallback, useEffect, useState } from "react";
 import { listTopics } from "@/lib/api";
-import type { Sort } from "@/lib/types";
+import type { SearchReply, Sort } from "@/lib/types";
 import { useMe } from "@/lib/useMe";
 import { useSearch } from "@/lib/useSearch";
 import { AlsoSearchOn } from "./AlsoSearchOn";
@@ -24,9 +24,9 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: "nearest", label: "Nearest" },
 ];
 
-export function SearchView() {
+export function SearchView({ first }: { first: SearchReply | null }) {
   const { me } = useMe();
-  const search = useSearch();
+  const search = useSearch(first);
   const { filters, reply, unstated, understood, isLoading } = search;
   const [text, setText] = useState("");
   const [topics, setTopics] = useState<{ value: string; label: string }[]>([]);

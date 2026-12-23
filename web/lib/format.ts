@@ -1,9 +1,18 @@
 import type { Listing } from "./types";
 
 const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
-const dayAndYear = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const clock = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const dayAndYear = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+const clock = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
 
 export const NOT_STATED = "Not stated";
 
@@ -88,7 +97,11 @@ export function applyMethod(listing: Listing): "email" | "form" | "site" {
 /** Turn 2027-01 or 2027-01-01 into Jan 2027. */
 export const formatMonth = (value: string | null) =>
   value
-    ? new Date(`${value.slice(0, 7)}-15`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+    ? new Date(`${value.slice(0, 7)}-15`).toLocaleDateString("en-IN", {
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      })
     : NOT_STATED;
 
 /** Pay for places where nothing beside it says that it is the pay. */

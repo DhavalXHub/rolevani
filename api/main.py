@@ -9,6 +9,7 @@ from typing import Annotated
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -197,6 +198,27 @@ def list_listings(
             "suggestions": [] if totals["confirmed"] else search.suggestions(connection, filters),
             "coverage": search.coverage(connection),
         }
+
+
+@app.get("/api/py/listings/first")
+def list_first():
+    """The newest openings, the same for everyone, so that the home page can hold them from the start.
+
+    A saved copy may be up to an hour old. The open page then asks at once for new and closed openings.
+    """
+    with connect() as connection:
+        reply = list_newest(connection)
+    return JSONResponse(jsonable_encoder(reply), headers={"Cache-Control": "public, s-maxage=60, stale-while-revalidate=3600"})
+
+
+def list_newest(connection):
+    filters = Filters()
+    upto = connection.execute("SELECT coalesce(max(id), 1) AS newest FROM listings").fetchone()["newest"]
+    return {
+        "items": search.find(connection, filters, upto=upto), "upto": upto,
+        "totals": {"confirmed": search.count(connection, filters), "unstated": 0},
+        "suggestions": [], "coverage": search.coverage(connection),
+    }
 
 
 @app.get("/api/py/listings/new")

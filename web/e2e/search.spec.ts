@@ -97,7 +97,8 @@ test("a failed search says so and can be tried again", async ({ page }) => {
         })
       : route.continue(),
   );
-  await page.goto("/");
+  // The plain page brings its first openings with it, so this asks for another order.
+  await page.goto(`/?filters=${encodeURIComponent('{"sort":"oldest"}')}`);
   await expect(page.getByRole("alert").getByText("Something went wrong")).toBeVisible();
   isDown = false;
   await page.getByRole("button", { name: "Try again" }).click();
@@ -199,3 +200,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("the first openings come with the page, before any script runs", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://localhost:3123/");
+  await expect(page.locator(results)).toHaveCount(25);
+  await context.close();
+});
