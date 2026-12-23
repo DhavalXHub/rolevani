@@ -42,7 +42,8 @@ REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|vir
 EITHER = re.compile(r"\b(?:or|ya|either|otherwise|else)\b|/")
 # These may follow "or": "remote or an office job in Ahmedabad". A field may not: "Pune, ML or AI, remote".
 CHOICE_NOUNS = re.compile(r"interns?|internships?|jobs?|hybrid|office|on-?site|person|in-?office|else|even|maybe")
-BOTH = re.compile(r"^[ ,]*(and|aur|also|plus|as well as|&|,)( also| even)?( in| at| from| near)?[ ,]*$")
+JOINERS = {"and", "aur", "also", "plus", "as", "&", ","}
+AFTER_JOINER = JOINERS | {"well", "even", "in", "at", "from", "near"}
 ALSO = re.compile(r"^\s*(or|also|and|include|including|plus|ya|aur)\b")
 HYBRID = re.compile(r"\bhybrid\b")
 OFFICE = re.compile(r"\b(in[- ]office|on[- ]?site|office based|work from office|wfo|in person)\b")
@@ -211,7 +212,8 @@ def _is_either(text, names):
                 *_, last = EITHER.split(between)
                 if EITHER.search(between) and all(word in FILLER or CHOICE_NOUNS.fullmatch(word) for word in re.findall(r"[a-z-]+", last)):
                     return True
-                if BOTH.search(between):
+                joined = between.replace(",", " , ").split()
+                if joined and joined[0] in JOINERS and AFTER_JOINER.issuperset(joined):
                     return True
     return False
 

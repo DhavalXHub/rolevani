@@ -153,6 +153,8 @@ PLACE_OR_REMOTE = {"workplace": None, "or_remote": True, "city": "Ahmedabad"}
     "hey I'm looking for an AI ML internship, it must be paid, and the location should be Ahmedabad or work from home",
     "find internship related to artificial intelligence with stipend, ahmedabad preferred or remote",
     "paid ahmedabad/remote ai internship",
+    "paid ai internship in ahmedabad, and also remote",
+    "paid ai internship in ahmedabad as well as remote",
     "ahmedabad ya ghar se kaam wali paid AI internship",
 ])
 def test_a_place_or_remote_keeps_both(text):
