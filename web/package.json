@@ -1,12 +1,14 @@
 {
   "name": "rolevani-web",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "biome check ."
+    "lint": "biome check . ../extension",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.33",

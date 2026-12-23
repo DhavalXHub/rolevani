@@ -140,6 +140,8 @@ def test_ai_topic_covers_related_roles_but_not_letters_inside_words():
     assert "ai" in read_topics("Machine Learning Intern")
     assert "ai" in read_topics("NLP Engineer")
     assert "ai" not in read_topics("Email Marketing Associate")
+    assert "design" in read_topics("Design Intern")
+    assert "design" not in read_topics("Mechanical Design Engineer")
     assert "ai" not in read_topics("Retail Manager")
 
 

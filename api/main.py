@@ -14,15 +14,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from account_routes import router as account_routes
-from account_routes import switch_is_on
+from account_routes import saved_facts, switch_is_on
 from admin_routes import router as admin_routes
 from rolevani import search
 from rolevani.classify import topics
 from rolevani.collect import live_check
 from rolevani.db import connect
 from rolevani.filters import Filters
-from rolevani.guard import is_same_site, limit
+from rolevani.guard import User, is_same_site, limit, optional_user
 from rolevani.llm import transcribe
+from rolevani.match import match
 from rolevani.parse import parse
 from rolevani.places import city_index
 
@@ -35,6 +36,7 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 AUDIO_TYPES = {"audio/webm", "audio/ogg", "audio/mp4", "audio/wav", "audio/mpeg"}
 MAX_AUDIO_BYTES = 2 * 1024 * 1024
 VOICE_IS_OFF = "Voice search is not available right now. Type your search instead."
+MATCHED_RESULTS = 200
 SHARED_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=120"
 
 
@@ -62,6 +64,16 @@ async def record_request(request: Request, call_next):
 async def invalid_request(request: Request, error: RequestValidationError):
     fields = sorted({str(part["loc"][-1]) for part in error.errors()})
     return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
+
+
+def best_matches(connection, facts, filters, section, offset, upto):
+    """Rank the newest results against the profile. Openings that rule the user out come last."""
+    newest = search.find(connection, filters, section, 0, upto, MATCHED_RESULTS)
+    scores = {row["id"]: match(facts, row) for row in search.many(connection, [item["id"] for item in newest])}
+    newest.sort(key=lambda item: (bool(scores[item["id"]]["blockers"]), -(scores[item["id"]]["score"] or 0)))
+    if offset >= len(newest):
+        return search.find(connection, filters, section, offset, upto)
+    return newest[offset:offset + search.PAGE_SIZE]
 
 
 def read_filters(filters: Annotated[str, Query(max_length=2000)] = "{}"):
@@ -147,6 +159,7 @@ def check_sources(filters: Filters):
 @app.get("/api/py/listings", dependencies=[limit("search")])
 def list_listings(
     filters: SearchFilters,
+    user: Annotated[User | None, Depends(optional_user)],
     section: Annotated[str, Query(pattern="^(confirmed|unstated)$")] = "confirmed",
     offset: Annotated[int, Query(ge=0, le=search.MAX_OFFSET)] = 0,
     upto: Annotated[int | None, Query(ge=1)] = None,
@@ -154,7 +167,11 @@ def list_listings(
     with connect() as connection:
         if upto is None:
             upto = connection.execute("SELECT coalesce(max(id), 1) AS newest FROM listings").fetchone()["newest"]
-        items = search.find(connection, filters, section, offset, upto)
+        facts = saved_facts(connection, user) if user and filters.sort == "match" else None
+        if facts:
+            items = best_matches(connection, facts, filters, section, offset, upto)
+        else:
+            items = search.find(connection, filters, section, offset, upto)
         if offset:
             return {"items": items, "upto": upto}
         totals = {name: search.count(connection, filters, name) for name in ("confirmed", "unstated")}

@@ -33,6 +33,7 @@ MAX_DETAILS = 250
 MAX_RECHECKS = 40
 AGGREGATORS = [name for name, source in SOURCES.items() if source.is_aggregator]
 BATCH = 40
+KEEP_CLOSED_DAYS = 30
 LIVE_FEEDS = 5
 LIVE_STALE_MINUTES = 10
 LIVE_SECONDS = 12
@@ -240,6 +241,18 @@ async def check_feeds(connection, feeds, fetcher=None):
     return counts, touched
 
 
+def clean_up(connection):
+    """Delete what we promise not to keep. See web/app/privacy/page.tsx."""
+    with connection.transaction():
+        connection.execute("DELETE FROM usage_counts WHERE window_start < now() - interval '2 days'")
+        connection.execute("""DELETE FROM "user" WHERE last_seen_at < now() - interval '12 months'""")
+        connection.execute("""DELETE FROM session WHERE "expiresAt" < now()""")
+        connection.execute("""DELETE FROM verification WHERE "expiresAt" < now()""")
+        connection.execute(
+            """DELETE FROM listings WHERE closed_at < now() - make_interval(days => %s)
+               AND NOT EXISTS (SELECT 1 FROM applications WHERE applications.listing_id = listings.id)""", (KEEP_CLOSED_DAYS,))
+
+
 async def live_check(connection, feed_ids, fetcher=None):
     """Recheck a few feeds while someone waits. A slow source is left for the background refresh."""
     feeds = claim_feeds(connection, LIVE_FEEDS, feed_ids, LIVE_STALE_MINUTES)
@@ -280,6 +293,7 @@ async def run(url, trigger, limit, everything=False):
                    changed = %s, closed = %s WHERE id = %s""",
             (counts["checked"], counts["failed"], counts["added"], counts["changed"], counts["closed"], run_id),
         )
+        clean_up(connection)
         connection.commit()
     print(f"{dict(counts)} in {time.monotonic() - started:.0f}s")
 

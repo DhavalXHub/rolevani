@@ -64,6 +64,8 @@ def optional_user(request: Request) -> User | None:
                WHERE session.token = %s AND session."expiresAt" > now() AND person."emailVerified" """,
             (token,),
         ).fetchone()
+        if row:
+            connection.execute("""UPDATE "user" SET last_seen_at = now() WHERE id = %s AND last_seen_at < now() - interval '1 day'""", (row["id"],))
     return User(**row) if row else None
 
 

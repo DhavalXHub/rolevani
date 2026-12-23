@@ -23,6 +23,9 @@ function readAddress(): Filters {
   }
 }
 
+/** A search sent before the scripts had loaded arrives in the address as plain text. */
+const readRequest = () => new URLSearchParams(window.location.search).get("q")?.slice(0, 300) ?? "";
+
 function writeAddress(filters: Filters) {
   // The device position stays out of the address, so a shared link never gives it away.
   const changed = Object.entries(filters).filter(
@@ -46,6 +49,7 @@ export function useSearch() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(0);
+  const [firstRequest, setFirstRequest] = useState("");
   const running = useRef<AbortController | null>(null);
 
   const run = useCallback(async (next: Filters) => {
@@ -72,10 +76,37 @@ export function useSearch() {
     setIsLoading(false);
   }, []);
 
+  const askFrom = useCallback(
+    async (text: string, current: Filters) => {
+      if (!text.trim()) return run(NO_FILTERS);
+      running.current?.abort();
+      const controller = new AbortController();
+      running.current = controller;
+      setIsLoading(true);
+      try {
+        const next = await understand(text, current);
+        // Someone who asks again quickly wants only the last answer.
+        if (controller.signal.aborted) return;
+        setUnderstood(next);
+        setSettled((times) => times + 1);
+        await run(next.filters);
+      } catch (problem) {
+        if (controller.signal.aborted) return;
+        setIsLoading(false);
+        setError(
+          problem instanceof Error ? problem.message : "That could not be read. Use the filters instead.",
+        );
+      }
+    },
+    [run],
+  );
+
   useEffect(() => {
-    void run(readAddress());
+    const request = readRequest();
+    setFirstRequest(request);
+    void (request ? askFrom(request, NO_FILTERS) : run(readAddress()));
     return () => running.current?.abort();
-  }, [run]);
+  }, [run, askFrom]);
 
   const upto = reply?.upto;
   useEffect(() => {
@@ -98,22 +129,6 @@ export function useSearch() {
       clearTimeout(end);
     };
   }, [filters, upto]);
-
-  async function ask(text: string) {
-    if (!text.trim()) return run(NO_FILTERS);
-    setIsLoading(true);
-    try {
-      const next = await understand(text, filters);
-      setUnderstood(next);
-      setSettled((times) => times + 1);
-      await run(next.filters);
-    } catch (problem) {
-      setIsLoading(false);
-      setError(
-        problem instanceof Error ? problem.message : "That could not be read. Use the filters instead.",
-      );
-    }
-  }
 
   function change(part: Partial<Filters>) {
     setUnderstood(null);
@@ -141,7 +156,8 @@ export function useSearch() {
     isLoading,
     error,
     fresh,
-    ask,
+    firstRequest,
+    ask: (text: string) => askFrom(text, filters),
     change,
     loadMore,
     showFresh: () => run(filters),

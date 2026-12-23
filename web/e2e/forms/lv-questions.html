@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<label><div class="application-label">Full name✱</div><div class="application-field"><input type="text" name="field0" data-expect="Asha Devi Test"></div></label>
+<label><div class="application-label">Email *</div><div class="application-field"><input type="email" name="field1" data-expect="asha@example.test"></div></label>
+<label><div class="application-label">Phone</div><div class="application-field"><input type="tel" name="field2" data-expect="+91 98765 43210"></div></label>
+<label for="question_3">Why are you interested in this role?</label><textarea id="question_3" name="question_3" data-expect="I enjoy working with data."></textarea>
+<label for="question_4">What is your favourite tool and why?</label><textarea id="question_4" name="question_4" data-expect=""></textarea>
+<label for="question_5">Cover letter</label><textarea id="question_5" name="question_5" data-expect="I would like to join your team."></textarea>
+<label><div class="application-label">How did you hear about us?</div><div class="application-field"><input type="text" name="field6" data-expect=""></div></label>
+<label><div class="application-label">Current company</div><div class="application-field"><input type="text" name="field7" data-expect=""></div></label>
+<button type="submit">Submit application</button>
+</form>

@@ -1,0 +1,29 @@
+.sections {
+  display: grid;
+  gap: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sections section {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sections h2 {
+  font-size: 17px;
+}
+
+.sections ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

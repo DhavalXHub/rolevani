@@ -1,6 +1,8 @@
 """A user's saved openings and applications. Every query is limited to the signed-in user."""
 import json
+import re
 from typing import Literal
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import HTTPException
 
@@ -10,7 +12,7 @@ from .profile import Facts
 from .sources import RawListing
 
 SENDS_A_DAY = 10
-FORM_FILLING = ("greenhouse", "lever", "ashby")
+FORM_HOSTS = re.compile(r"(job-)?boards(\.eu)?\.greenhouse\.io|jobs(\.eu)?\.lever\.co|jobs\.ashbyhq\.com")
 SNAPSHOT = ("title", "company", "description", "listing_url", "apply_url", "apply_email", "level", "cities", "workplace",
             "pay_status", "pay_min", "pay_max", "pay_period", "pay_quote", "duration_months", "warnings", "location_text")
 Status = Literal["interested", "prepared", "applied", "interview", "offer", "closed"]
@@ -23,7 +25,18 @@ FIELDS = """application.id, application.listing_id, application.snapshot, applic
 def method(snapshot):
     if snapshot.get("apply_email"):
         return "email"
-    return "form" if snapshot.get("source") in FORM_FILLING else "site"
+    return "form" if snapshot.get("form_url") else "site"
+
+
+def form_url(source, slug, external_id, apply_url):
+    """Return the address of a form that the extension can fill, or None."""
+    host = urlsplit(apply_url).hostname or ""
+    if FORM_HOSTS.fullmatch(host):
+        return apply_url
+    # Many employers show Greenhouse jobs on their own site. Greenhouse also serves each form by itself.
+    if source == "greenhouse":
+        return "https://boards.greenhouse.io/embed/job_app?" + urlencode({"for": slug, "token": external_id})
+    return None
 
 
 def record(connection, application_id, what):
@@ -73,13 +86,15 @@ def _add(connection, user, listing_id, snapshot):
 
 def save(connection, user, listing_id):
     listing = connection.execute(
-        f"""SELECT listing.id, feed.source, {', '.join(f'listing.{name}' for name in SNAPSHOT)}
+        f"""SELECT listing.id, feed.source, feed.slug, listing.external_id, {', '.join(f'listing.{name}' for name in SNAPSHOT)}
             FROM listings listing JOIN feeds feed ON feed.id = listing.feed_id
             WHERE listing.id = (SELECT coalesce(same_as, id) FROM listings WHERE id = %s)""",  # noqa: S608
         (listing_id,),
     ).fetchone()
     if listing is None:
         raise HTTPException(404, "This listing is no longer available.")
+    slug, external_id = listing.pop("slug"), listing.pop("external_id")
+    listing["form_url"] = form_url(listing["source"], slug, external_id, listing["apply_url"])
     return _add(connection, user, listing.pop("id"), listing)
 
 

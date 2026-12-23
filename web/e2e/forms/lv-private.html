@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<label><div class="application-label">Full name✱</div><div class="application-field"><input type="text" name="field0" data-expect="Asha Devi Test"></div></label>
+<label><div class="application-label">Email *</div><div class="application-field"><input type="email" name="field1" data-expect="asha@example.test"></div></label>
+<label><div class="application-label">Phone</div><div class="application-field"><input type="tel" name="field2" data-expect="+91 98765 43210"></div></label>
+<label><div class="application-label">Date of birth</div><div class="application-field"><input type="text" name="field3" data-expect=""></div></label>
+<label><div class="application-label">Expected CTC</div><div class="application-field"><input type="text" name="field4" data-expect=""></div></label>
+<label><div class="application-label">PAN number</div><div class="application-field"><input type="text" name="field5" data-expect=""></div></label>
+<label><div class="application-label">Password</div><div class="application-field"><input type="password" name="field6" data-expect=""></div></label>
+<label for="question_7">Gender</label><select id="question_7" name="question_7" data-expect=""><option value="">Select...</option><option>Woman</option><option>Man</option><option>Prefer not to say</option></select>
+<fieldset><legend>Do you need visa sponsorship?</legend><label><input type="radio" name="question_8" value="Yes">Yes</label><label><input type="radio" name="question_8" value="No">No</label></fieldset>
+<button type="submit">Submit application</button>
+</form>

@@ -8,7 +8,12 @@ export const GMAIL_SEND = "https://www.googleapis.com/auth/gmail.send";
 // Password sign-in exists only for automated tests. It cannot be turned on in production.
 export const isTestSignInOn = process.env.TEST_SIGN_IN === "on" && process.env.VERCEL_ENV !== "production";
 
-type Tokens = { accessToken?: string | null; refreshToken?: string | null; idToken?: string | null; scope?: string | null };
+type Tokens = {
+  accessToken?: string | null;
+  refreshToken?: string | null;
+  idToken?: string | null;
+  scope?: string | null;
+};
 
 /** Keep only the Gmail refresh token, encrypted. Sign-in itself needs no stored token. */
 function keepOnlyGmailToken(account: Tokens) {
@@ -26,7 +31,8 @@ function keepOnlyGmailToken(account: Tokens) {
 }
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  // A preview deployment has no fixed address, so it uses the one Vercel gives it.
+  baseURL: process.env.BETTER_AUTH_URL ?? (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`),
   secret: process.env.BETTER_AUTH_SECRET,
   database: new Pool({ connectionString: process.env.DATABASE_URL, max: 3 }),
   emailAndPassword: { enabled: isTestSignInOn },

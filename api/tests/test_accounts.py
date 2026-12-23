@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from rolevani import collect, gmail, guard, search
+from rolevani import applications, collect, gmail, guard, search
 from rolevani.normalise import normalise
 from rolevani.sources import RawListing
 
@@ -154,6 +154,12 @@ def test_match_adds_up_and_names_what_is_missing(world):
     assert clients["bilal"].get(f"/api/py/matches?ids={ids['form']}").json() == {}, "no profile was confirmed"
 
 
+def test_best_match_uses_the_profile_and_puts_ruled_out_openings_last(world):
+    _, clients, _ = world
+    found = clients["asha"].get("/api/py/listings", params={"filters": '{"sort": "match"}'}).json()["items"]
+    assert [item["title"] for item in found][-1] == "Senior Data Lead"
+
+
 def test_unconfirmed_profile_is_never_used(world):
     _, clients, ids = world
     clients["bilal"].put("/api/py/profile", json={"facts": FACTS, "confirm": False})
@@ -267,6 +273,17 @@ def test_tokens_sealed_by_the_web_app_can_be_opened(monkeypatch):
         gmail.open_token(sealed)
 
 
+@pytest.mark.parametrize("source, apply_url, expected", [
+    ("lever", "https://jobs.lever.co/acme/1/apply", "https://jobs.lever.co/acme/1/apply"),
+    ("greenhouse", "https://job-boards.greenhouse.io/acme/jobs/9", "https://job-boards.greenhouse.io/acme/jobs/9"),
+    ("greenhouse", "https://acme.test/careers?gh_jid=9", "https://boards.greenhouse.io/embed/job_app?for=acme&token=9"),
+    ("lever", "https://jobs.lever.co.evil.test/x", None),
+    ("recruitee", "https://acme.recruitee.com/o/x", None),
+])
+def test_only_known_forms_are_offered_for_filling(source, apply_url, expected):
+    assert applications.form_url(source, "acme", "9", apply_url) == expected
+
+
 def test_resume_needs_consent_and_a_real_pdf(world):
     client = world[1]["asha"]
     pdf = (Path(__file__).parent / "files" / "resume.pdf").read_bytes()
@@ -301,6 +318,19 @@ def test_export_and_deletion_are_complete(world, outbox):
         assert database.execute(f"SELECT count(*) AS n FROM {table} WHERE {column} = 'asha'").fetchone()["n"] == 0  # noqa: S608
     assert clients["asha"].get("/api/py/profile").status_code == 401
     assert search.count(database, search_filters()) == 3, "listings stay"
+
+
+def test_promised_deletions_happen(world):
+    database, clients, ids = world
+    save(clients["bilal"], ids["form"])
+    database.execute("UPDATE listings SET closed_at = now() - interval '31 days'")
+    database.execute("""UPDATE "user" SET last_seen_at = now() - interval '13 months' WHERE id = 'admin'""")
+    database.execute("UPDATE usage_counts SET window_start = window_start - interval '3 days'")
+    collect.clean_up(database)
+    kept = {row["id"] for row in database.execute("SELECT id FROM listings")}
+    assert ids["form"] in kept and ids["senior"] not in kept, "a saved listing stays"
+    assert {row["id"] for row in database.execute('SELECT id FROM "user"')} == {"bilal"}
+    assert database.execute("SELECT count(*) AS n FROM usage_counts").fetchone()["n"] == 0
 
 
 def search_filters():

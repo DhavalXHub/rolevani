@@ -62,6 +62,11 @@ def switch_is_on(connection, name):
     return connection.execute("SELECT value FROM settings WHERE name = %s", (name,)).fetchone()["value"] is True
 
 
+def saved_facts(connection, user):
+    row = connection.execute("SELECT facts FROM profiles WHERE user_id = %s AND confirmed_at IS NOT NULL", (user.id,)).fetchone()
+    return Facts.model_validate(row["facts"]) if row else None
+
+
 def may_send(user):
     """Google has not reviewed the app, so only approved test users may send from here."""
     listed = {address.strip().lower() for address in os.environ.get("GMAIL_TEST_USERS", "").split(",") if address.strip()}
@@ -259,10 +264,9 @@ def disconnect_gmail(user: Me):
 def match_listings(user: Me, ids: Annotated[str, Query(pattern=r"^\d{1,12}(,\d{1,12}){0,49}$")]):
     """Score listings against the confirmed profile. Returns {} until a profile is confirmed."""
     with connect() as connection:
-        row = connection.execute("SELECT facts FROM profiles WHERE user_id = %s AND confirmed_at IS NOT NULL", (user.id,)).fetchone()
-        if row is None:
+        facts = saved_facts(connection, user)
+        if facts is None:
             return {}
-        facts = Facts.model_validate(row["facts"])
         return {listing["id"]: match(facts, listing) for listing in search.many(connection, [int(key) for key in ids.split(",")])}
 
 

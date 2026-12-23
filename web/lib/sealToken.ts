@@ -7,5 +7,7 @@ export function sealToken(token: string): string {
   if (!secret) throw new Error("TOKEN_ENCRYPTION_KEY is not set");
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", createHash("sha256").update(secret).digest(), nonce);
-  return Buffer.concat([nonce, cipher.update(token, "utf8"), cipher.final(), cipher.getAuthTag()]).toString("base64");
+  return Buffer.concat([nonce, cipher.update(token, "utf8"), cipher.final(), cipher.getAuthTag()]).toString(
+    "base64",
+  );
 }

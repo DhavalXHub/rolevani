@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<div id="label0">Full name✱</div><input type="text" name="f0" aria-labelledby="label0" data-expect="Asha Devi Test">
+<div id="label1">Email *</div><input type="email" name="f1" aria-labelledby="label1" data-expect="asha@example.test">
+<div id="label2">Phone</div><input type="tel" name="f2" aria-labelledby="label2" data-expect="+91 98765 43210">
+<label for="question_3">City</label><select id="question_3" name="question_3" data-expect="Ahmedabad"><option value="">Select...</option><option>Mumbai</option><option>Ahmedabad</option><option>Pune</option></select>
+<label for="question_4">Notice period</label><select id="question_4" name="question_4" data-expect=""><option value="">Select...</option><option>None</option><option>One month</option></select>
+<label><input type="checkbox" name="question_5">I agree to the privacy notice</label>
+<label for="question_6">Photo</label><input type="file" id="question_6" name="question_6" data-expect="">
+<button type="submit">Submit application</button>
+</form>

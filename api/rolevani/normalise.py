@@ -9,7 +9,7 @@ from .places import read_location, read_workplace
 from .text import plain_text
 
 # Raise this when a rule changes, so that stored listings are read again on the next check.
-RULES_VERSION = 3
+RULES_VERSION = 4
 
 
 def content_hash(raw):

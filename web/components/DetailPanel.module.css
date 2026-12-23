@@ -123,3 +123,31 @@
     border-radius: 6px;
   }
 }
+
+.match {
+  margin-top: 24px;
+}
+
+.match h3 {
+  margin-top: 0;
+}
+
+.match ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.blockers {
+  margin-bottom: 8px;
+  font-weight: 600;
+}

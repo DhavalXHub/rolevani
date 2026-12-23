@@ -30,7 +30,9 @@ function shortQuote(quote: string | null) {
   return quote.replace(/^([\d,.]+) - \1\b/, "$1");
 }
 
-export function formatPay(listing: Listing): string {
+type Pay = Pick<Listing, "pay_status" | "pay_min" | "pay_max" | "pay_period" | "pay_quote">;
+
+export function formatPay(listing: Pay): string {
   const { pay_min: low, pay_max: high, pay_period: period } = listing;
   if (listing.pay_status === "unpaid") return "Unpaid";
   if (listing.pay_status === "unstated") return NOT_STATED;

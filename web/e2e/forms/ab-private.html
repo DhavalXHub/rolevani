@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<div id="label0">Full name✱</div><input type="text" name="f0" aria-labelledby="label0" data-expect="Asha Devi Test">
+<div id="label1">Email *</div><input type="email" name="f1" aria-labelledby="label1" data-expect="asha@example.test">
+<div id="label2">Phone</div><input type="tel" name="f2" aria-labelledby="label2" data-expect="+91 98765 43210">
+<div id="label3">Date of birth</div><input type="text" name="f3" aria-labelledby="label3" data-expect="">
+<div id="label4">Expected CTC</div><input type="text" name="f4" aria-labelledby="label4" data-expect="">
+<div id="label5">PAN number</div><input type="text" name="f5" aria-labelledby="label5" data-expect="">
+<label for="question_6">Password</label><input type="password" id="question_6" name="question_6" data-expect="">
+<label for="question_7">Gender</label><select id="question_7" name="question_7" data-expect=""><option value="">Select...</option><option>Woman</option><option>Man</option><option>Prefer not to say</option></select>
+<fieldset><legend>Do you need visa sponsorship?</legend><label><input type="radio" name="question_8" value="Yes">Yes</label><label><input type="radio" name="question_8" value="No">No</label></fieldset>
+<button type="submit">Submit application</button>
+</form>
