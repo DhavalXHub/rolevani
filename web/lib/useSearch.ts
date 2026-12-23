@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { checkSources, countNew, moreListings, searchListings, understand } from "./api";
+import { checkSources, lookForChanges, moreListings, searchListings, understand } from "./api";
 import {
   type Filters,
   type Listing,
@@ -12,6 +12,7 @@ import {
 } from "./types";
 
 const POLL_EVERY_MS = 60_000;
+const MOST_CHECKED = 100;
 const POLL_FOR_MS = 10 * 60_000;
 
 function readAddress(): Filters {
@@ -22,6 +23,9 @@ function readAddress(): Filters {
     return NO_FILTERS;
   }
 }
+
+/** A search sent before the scripts had loaded arrives in the address as plain text. */
+const readRequest = () => new URLSearchParams(window.location.search).get("q")?.slice(0, 300) ?? "";
 
 function writeAddress(filters: Filters) {
   // The device position stays out of the address, so a shared link never gives it away.
@@ -46,6 +50,7 @@ export function useSearch() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState(0);
+  const [firstRequest, setFirstRequest] = useState("");
   const running = useRef<AbortController | null>(null);
 
   const run = useCallback(async (next: Filters) => {
@@ -72,10 +77,52 @@ export function useSearch() {
     setIsLoading(false);
   }, []);
 
+  const askFrom = useCallback(
+    async (text: string, current: Filters) => {
+      if (!text.trim()) return run(NO_FILTERS);
+      running.current?.abort();
+      const controller = new AbortController();
+      running.current = controller;
+      setIsLoading(true);
+      try {
+        const next = await understand(text, current);
+        // Someone who asks again quickly wants only the last answer.
+        if (controller.signal.aborted) return;
+        setUnderstood(next);
+        setSettled((times) => times + 1);
+        await run(next.filters);
+      } catch (problem) {
+        if (controller.signal.aborted) return;
+        setIsLoading(false);
+        setError(
+          problem instanceof Error ? problem.message : "That could not be read. Use the filters instead.",
+        );
+      }
+    },
+    [run],
+  );
+
   useEffect(() => {
-    void run(readAddress());
+    const request = readRequest();
+    setFirstRequest(request);
+    void (request ? askFrom(request, NO_FILTERS) : run(readAddress()));
     return () => running.current?.abort();
-  }, [run]);
+  }, [run, askFrom]);
+
+  // The newest value, read by the timer below without restarting it.
+  const shown = useRef<number[]>([]);
+  shown.current = [...(reply?.items ?? []), ...unstated].slice(0, MOST_CHECKED).map(({ id }) => id);
+
+  const removeClosed = useCallback((closed: Set<number>) => {
+    const isOpen = ({ id }: Listing) => !closed.has(id);
+    setUnstated((items) => items.filter(isOpen));
+    setReply((current) => {
+      if (!current) return current;
+      const items = current.items.filter(isOpen);
+      const confirmed = current.totals.confirmed - (current.items.length - items.length);
+      return { ...current, items, totals: { ...current.totals, confirmed } };
+    });
+  }, []);
 
   const upto = reply?.upto;
   useEffect(() => {
@@ -83,8 +130,10 @@ export function useSearch() {
     let isCurrent = true;
     const look = async () => {
       if (document.visibilityState !== "visible") return;
-      const { total } = await countNew(filters, upto);
-      if (isCurrent) setFresh(total);
+      const { total, closed } = await lookForChanges(filters, upto, shown.current);
+      if (!isCurrent) return;
+      setFresh(total);
+      if (closed.length) removeClosed(new Set(closed));
     };
     const ignore = () => undefined; // The saved results stay on screen; the next look tries again.
     checkSources(filters)
@@ -97,23 +146,7 @@ export function useSearch() {
       clearInterval(timer);
       clearTimeout(end);
     };
-  }, [filters, upto]);
-
-  async function ask(text: string) {
-    if (!text.trim()) return run(NO_FILTERS);
-    setIsLoading(true);
-    try {
-      const next = await understand(text, filters);
-      setUnderstood(next);
-      setSettled((times) => times + 1);
-      await run(next.filters);
-    } catch (problem) {
-      setIsLoading(false);
-      setError(
-        problem instanceof Error ? problem.message : "That could not be read. Use the filters instead.",
-      );
-    }
-  }
+  }, [filters, upto, removeClosed]);
 
   function change(part: Partial<Filters>) {
     setUnderstood(null);
@@ -141,7 +174,8 @@ export function useSearch() {
     isLoading,
     error,
     fresh,
-    ask,
+    firstRequest,
+    ask: (text: string) => askFrom(text, filters),
     change,
     loadMore,
     showFresh: () => run(filters),

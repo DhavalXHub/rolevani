@@ -30,7 +30,9 @@ function shortQuote(quote: string | null) {
   return quote.replace(/^([\d,.]+) - \1\b/, "$1");
 }
 
-export function formatPay(listing: Listing): string {
+type Pay = Pick<Listing, "pay_status" | "pay_min" | "pay_max" | "pay_period" | "pay_quote">;
+
+export function formatPay(listing: Pay): string {
   const { pay_min: low, pay_max: high, pay_period: period } = listing;
   if (listing.pay_status === "unpaid") return "Unpaid";
   if (listing.pay_status === "unstated") return NOT_STATED;
@@ -81,6 +83,18 @@ const FORM_FILLING = new Set(["greenhouse", "lever", "ashby"]);
 export function applyMethod(listing: Listing): "email" | "form" | "site" {
   if (listing.apply_email) return "email";
   return FORM_FILLING.has(listing.source) ? "form" : "site";
+}
+
+/** Turn 2027-01 or 2027-01-01 into Jan 2027. */
+export const formatMonth = (value: string | null) =>
+  value
+    ? new Date(`${value.slice(0, 7)}-15`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+    : NOT_STATED;
+
+/** Pay for places where nothing beside it says that it is the pay. */
+export function payText(listing: Pay): string {
+  const pay = formatPay(listing);
+  return pay === NOT_STATED ? "Pay not stated" : pay;
 }
 
 export const APPLY_LABELS = { email: "Apply from here", form: "Fill the form for me", site: "Apply on site" };

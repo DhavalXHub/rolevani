@@ -2,7 +2,7 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import { Mic, Square } from "lucide-react";
-import { type FormEvent, useRef } from "react";
+import { type FormEvent, useEffect, useRef } from "react";
 import { useVoice, type VoiceState } from "@/lib/useVoice";
 import styles from "./SearchBox.module.css";
 
@@ -31,6 +31,11 @@ export function SearchBox({ text, onText, onSearch }: Props) {
   const isListening = voice.state === "listening";
   const message = MESSAGES[voice.state];
 
+  // Keep what was typed while the page was still loading.
+  useEffect(() => {
+    if (input.current?.value) onText(input.current.value);
+  }, [onText]);
+
   function submit(event: FormEvent) {
     event.preventDefault();
     input.current?.blur();
@@ -39,7 +44,7 @@ export function SearchBox({ text, onText, onSearch }: Props) {
 
   return (
     <search>
-      <form onSubmit={submit}>
+      <form action="/" onSubmit={submit}>
         <div className={styles.box} data-state={voice.state}>
           <label htmlFor="request" className="visually-hidden">
             What are you looking for?
@@ -47,6 +52,7 @@ export function SearchBox({ text, onText, onSearch }: Props) {
           <input
             ref={input}
             id="request"
+            name="q"
             type="text"
             enterKeyHint="search"
             autoComplete="off"

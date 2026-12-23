@@ -9,3 +9,6 @@ __pycache__/
 .claude/
 next-env.d.ts
 *.tsbuildinfo
+AGENTS.md
+test-results/
+playwright-report/

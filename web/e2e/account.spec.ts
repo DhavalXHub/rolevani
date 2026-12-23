@@ -1,0 +1,159 @@
+import { fileURLToPath } from "node:url";
+import AxeBuilder from "@axe-core/playwright";
+import { signInAs } from "./signIn";
+import { expect, type Page, test } from "./visitor";
+
+const resume = fileURLToPath(new URL("../../api/tests/files/resume.pdf", import.meta.url));
+
+async function confirmProfile(page: Page) {
+  await page.goto("/profile");
+  await page.getByRole("checkbox", { name: /Store my resume/ }).check();
+  await page.getByLabel("Resume file").setInputFiles(resume);
+  await expect(page.getByText("We filled the empty fields from your resume.")).toBeVisible();
+  await expect(page.getByLabel("Skills")).toHaveValue(/Python, SQL/);
+  await page.getByRole("button", { name: "Everything here is correct" }).click();
+  await expect(page.getByText("Your profile is confirmed.")).toBeVisible();
+}
+
+async function save(page: Page, city: string) {
+  await page.goto(`/?filters=${encodeURIComponent(JSON.stringify({ kind: "internship", city }))}`);
+  await page.locator("[data-listing]").first().click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Saved. Prepare it" })).toBeVisible();
+}
+
+test("profile, match reasons, saving and preparing two applications together", async ({ page }) => {
+  await signInAs(page, "Asha");
+  await confirmProfile(page);
+  await save(page, "Mumbai");
+  await expect(page.getByText(/out of 100 for your profile/)).toBeVisible();
+  await save(page, "Surat");
+  await page.goto("/interested");
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await page.getByRole("button", { name: "Prepare 2 applications" }).click();
+  await page.waitForURL("**/apply");
+  await expect(page.getByLabel("Your note")).toHaveValue(/I am interested in the/);
+  await page.getByText("Where each claim in the draft comes from").click();
+  await expect(page.getByText("B.Tech in Computer Engineering").first()).toBeVisible();
+});
+
+test("applying by email shows the exact message and offers Gmail", async ({ page }) => {
+  await signInAs(page, "Bilal");
+  await confirmProfile(page);
+  await save(page, "Pune");
+  await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await page.getByRole("button", { name: "Write a draft from my profile" }).click();
+  await page.getByLabel("Your note").fill("I would like to join your marketing team.");
+  await expect(page.getByRole("button", { name: "Review the email" })).toBeHidden();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Review the email" }).click();
+  const message = page.getByLabel("The email that will be sent");
+  await expect(message).toContainText("jobs@acme.test");
+  await expect(message).toContainText("I would like to join your marketing team.");
+  await expect(message).toContainText("resume.pdf");
+  await expect(message.getByRole("link", { name: "Open in Gmail" })).toHaveAttribute(
+    "href",
+    /^https:\/\/mail\.google\.com\/mail\/\?.*jobs%40acme\.test/,
+  );
+  await message.getByRole("button", { name: "I sent it" }).click();
+  await page.goto("/tracker");
+  await expect(page.getByRole("combobox", { name: "Status of Marketing Intern" })).toContainText("Applied");
+});
+
+test("applying on a site: the link, copy buttons, and applied only when confirmed", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await signInAs(page, "Chitra");
+  await confirmProfile(page);
+  await save(page, "Mumbai");
+  await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await expect(page.getByRole("link", { name: "Open the application page" })).toHaveAttribute(
+    "href",
+    "https://acme.recruitee.com/o/on-site",
+  );
+  await page.getByRole("button", { name: "Copy phone" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("+91 98765 43210");
+  await page.goto("/tracker");
+  const status = page.getByRole("combobox", { name: "Status of Design Intern" });
+  await expect(status).toContainText("Interested");
+  await page.getByRole("link", { name: "Design Intern" }).click();
+  await page.getByRole("button", { name: "I submitted it" }).click();
+  await page.goto("/tracker");
+  await expect(status).toContainText("Applied");
+});
+
+test("a form listing explains the extension when it is missing", async ({ page }) => {
+  await signInAs(page, "Dev");
+  await confirmProfile(page);
+  await save(page, "Surat");
+  await page.getByRole("link", { name: "Saved. Prepare it" }).click();
+  await page.waitForURL("**/apply?id=*");
+  await page.getByRole("button", { name: "Fill the form for me", exact: true }).click();
+  await expect(page.getByText("Filling forms needs the Rolevani browser extension.")).toBeVisible();
+});
+
+test("a pasted listing with an email address becomes an email application", async ({ page }) => {
+  await signInAs(page, "Esha");
+  await page.goto("/interested");
+  await page.getByRole("button", { name: "Paste a listing" }).click();
+  await page.getByLabel("Title").fill("Content Intern");
+  await page.getByLabel("Company").fill("Small Studio");
+  await page
+    .getByLabel("Text of the listing")
+    .fill("Write for our blog for two months. To apply, send your resume to hello@studio.test.");
+  await page.getByRole("button", { name: "Save listing" }).click();
+  await expect(page.getByText("Pay not stated").or(page.getByText("Not stated"))).toBeVisible();
+  await expect(page.getByText("Apply from here")).toBeVisible();
+});
+
+test("a damaged resume gives a clear message", async ({ page }) => {
+  await signInAs(page, "Farah");
+  await page.goto("/profile");
+  await page.getByRole("checkbox", { name: /Store my resume/ }).check();
+  await page.getByLabel("Resume file").setInputFiles({
+    name: "broken.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7 broken"),
+  });
+  await expect(page.getByRole("alert").getByText("The PDF could not be read.")).toBeVisible();
+});
+
+test("the admin sees admin controls and other users do not", async ({ page, browser }) => {
+  await signInAs(page, "Admin", "admin@example.test");
+  await page.goto("/admin");
+  await expect(page.getByRole("switch", { name: "Sending email" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Admin" })).toBeVisible();
+  const other = await browser.newPage();
+  await signInAs(other, "Gita");
+  await other.goto("/admin");
+  await expect(other.getByRole("alert").getByText("Not found.")).toBeVisible();
+  await expect(other.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await other.close();
+});
+
+test("deleting the account removes everything and signs out", async ({ page }) => {
+  await signInAs(page, "Hari");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete everything" }).click();
+  await page.waitForURL("**/");
+  expect((await page.request.get("/api/py/profile")).status()).toBe(401);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`account pages have no accessibility faults (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAs(page, "Admin", `admin@example.test`);
+    await confirmProfile(page);
+    await save(page, colorScheme === "light" ? "Mumbai" : "Pune");
+    for (const path of ["/interested", "/apply", "/tracker", "/profile", "/admin"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [path, id, nodes[0]?.html.slice(0, 200)])).toEqual([]);
+    }
+  });
+}

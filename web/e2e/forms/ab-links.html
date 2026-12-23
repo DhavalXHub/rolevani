@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<div id="label0">Full name✱</div><input type="text" name="f0" aria-labelledby="label0" data-expect="Asha Devi Test">
+<div id="label1">Email *</div><input type="email" name="f1" aria-labelledby="label1" data-expect="asha@example.test">
+<div id="label2">Phone</div><input type="tel" name="f2" aria-labelledby="label2" data-expect="+91 98765 43210">
+<label for="question_3">Resume/CV *</label><input type="file" id="question_3" name="question_3" data-expect="asha.pdf">
+<div id="label4">LinkedIn Profile</div><input type="url" name="f4" aria-labelledby="label4" data-expect="https://linkedin.com/in/asha-test">
+<div id="label5">GitHub URL</div><input type="text" name="f5" aria-labelledby="label5" data-expect="https://github.com/asha-test">
+<div id="label6">Website</div><input type="url" name="f6" aria-labelledby="label6" data-expect="">
+<button type="submit">Submit application</button>
+</form>

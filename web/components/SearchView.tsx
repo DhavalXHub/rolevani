@@ -5,6 +5,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { useCallback, useEffect, useState } from "react";
 import { listTopics } from "@/lib/api";
 import type { Sort } from "@/lib/types";
+import { useMe } from "@/lib/useMe";
 import { useSearch } from "@/lib/useSearch";
 import { AlsoSearchOn } from "./AlsoSearchOn";
 import { CoverageLine } from "./CoverageLine";
@@ -24,17 +25,24 @@ const SORTS: { value: Sort; label: string }[] = [
 ];
 
 export function SearchView() {
+  const { me } = useMe();
   const search = useSearch();
   const { filters, reply, unstated, understood, isLoading } = search;
   const [text, setText] = useState("");
   const [topics, setTopics] = useState<{ value: string; label: string }[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
   const hasPlace = filters.city !== null || filters.lat !== null;
+  const canMatch = me?.signed_in === true || filters.words !== "" || filters.skills.length > 0;
   const close = useCallback(() => setOpenId(null), []);
 
   useEffect(() => {
     listTopics().then(setTopics, () => setTopics([]));
   }, []);
+
+  const { firstRequest } = search;
+  useEffect(() => {
+    if (firstRequest) setText(firstRequest);
+  }, [firstRequest]);
 
   function ask(sentence: string) {
     setText(sentence);
@@ -100,7 +108,9 @@ export function SearchView() {
               isLabelHidden
               variant="ghost"
               size="lg"
-              options={SORTS.filter((sort) => hasPlace || sort.value !== "nearest")}
+              options={SORTS.filter((sort) =>
+                sort.value === "nearest" ? hasPlace : sort.value !== "match" || canMatch,
+              )}
               value={filters.sort}
               onChange={(sort) => sort && search.change({ sort: sort as Sort })}
             />

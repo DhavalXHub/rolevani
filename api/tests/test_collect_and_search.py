@@ -165,7 +165,7 @@ def test_the_same_opening_from_two_feeds_shows_once_with_both_links(world):
 def test_api(world):
     from main import app
 
-    client = TestClient(app)
+    client = TestClient(app, headers={"Origin": "http://testserver"})
     understood = client.post("/api/py/understand", json={"text": "paid ai internships near ahmedebad"}).json()
     assert understood["filters"]["city"] == "Ahmedabad" and understood["corrections"] == {"ahmedebad": "Ahmedabad"}
     reply = client.get("/api/py/listings", params={"filters": '{"topic": "ai"}'})

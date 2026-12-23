@@ -532,6 +532,11 @@ export const rolevaniTheme = {
         "padding": "var(--spacing-3)"
       }
     },
+    "text-input": {
+      "base": {
+        "minHeight": "44px"
+      }
+    },
     "selector": {
       "base": {
         "minHeight": "44px",

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Latin } from "next/font/google";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -21,7 +23,9 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Each response needs its own script nonce (see proxy.ts), so pages are never built ahead.
+  await connection();
   return (
     <html lang="en-IN" className={anek.variable}>
       <body>
@@ -31,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </a>
           <Header />
           <main id="main">{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>

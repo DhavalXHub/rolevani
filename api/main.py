@@ -6,23 +6,37 @@ import time
 import uuid
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from account_routes import router as account_routes
+from account_routes import saved_facts, switch_is_on
+from admin_routes import router as admin_routes
 from rolevani import search
 from rolevani.classify import topics
 from rolevani.collect import live_check
 from rolevani.db import connect
 from rolevani.filters import Filters
+from rolevani.guard import User, is_same_site, limit, optional_user
+from rolevani.llm import transcribe
+from rolevani.match import match
 from rolevani.parse import parse
 from rolevani.places import city_index
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(account_routes)
+app.include_router(admin_routes)
 log = logging.getLogger("rolevani")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
+AUDIO_TYPES = {"audio/webm", "audio/ogg", "audio/mp4", "audio/wav", "audio/mpeg"}
+MAX_AUDIO_BYTES = 2 * 1024 * 1024
+VOICE_IS_OFF = "Voice search is not available right now. Type your search instead."
+MATCHED_RESULTS = 200
 SHARED_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=120"
 
 
@@ -31,7 +45,10 @@ async def record_request(request: Request, call_next):
     request_id, started = uuid.uuid4().hex[:12], time.monotonic()
     request.state.request_id = request_id
     try:
-        response = await call_next(request)
+        if is_same_site(request):
+            response = await call_next(request)
+        else:
+            response = JSONResponse({"detail": "This request did not come from Rolevani."}, 403)
     except Exception:
         log.exception(json.dumps({"request": request_id, "path": request.url.path, "status": 500}))
         response = JSONResponse({"detail": "Something went wrong on our side. Please try again.", "request_id": request_id}, 500)
@@ -47,6 +64,16 @@ async def record_request(request: Request, call_next):
 async def invalid_request(request: Request, error: RequestValidationError):
     fields = sorted({str(part["loc"][-1]) for part in error.errors()})
     return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
+
+
+def best_matches(connection, facts, filters, section, offset, upto):
+    """Rank the newest results against the profile. Openings that rule the user out come last."""
+    newest = search.find(connection, filters, section, 0, upto, MATCHED_RESULTS)
+    scores = {row["id"]: match(facts, row) for row in search.many(connection, [item["id"] for item in newest])}
+    newest.sort(key=lambda item: (bool(scores[item["id"]]["blockers"]), -(scores[item["id"]]["score"] or 0)))
+    if offset >= len(newest):
+        return search.find(connection, filters, section, offset, upto)
+    return newest[offset:offset + search.PAGE_SIZE]
 
 
 def read_filters(filters: Annotated[str, Query(max_length=2000)] = "{}"):
@@ -73,7 +100,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/api/py/understand")
+@app.post("/api/py/understand", dependencies=[limit("search")])
 def understand(sentence: Sentence):
     parsed = parse(sentence.text, sentence.previous)
     topic = parsed.filters.topic
@@ -83,6 +110,31 @@ def understand(sentence: Sentence):
         "unexplained": parsed.unexplained,
         "topic_includes": topics()[topic]["title_words"] if topic else [],
     }
+
+
+@app.post("/api/py/transcribe", dependencies=[limit("voice")])
+async def transcribe_speech(request: Request):
+    """Turn a short recording into text. The audio is passed on and never stored."""
+    content_type = request.headers.get("content-type", "").split(";")[0].strip()
+    if content_type not in AUDIO_TYPES:
+        raise HTTPException(415, "That recording format is not supported. Type your search instead.")
+    audio = bytearray()
+    async for chunk in request.stream():
+        audio += chunk
+        if len(audio) > MAX_AUDIO_BYTES:
+            raise HTTPException(413, "The recording is too long. Keep it under 15 seconds.")
+    return {"text": await run_in_threadpool(_hear, bytes(audio), content_type)}
+
+
+def _hear(audio, content_type):
+    with connect() as connection:
+        if not switch_is_on(connection, "ai_enabled"):
+            raise HTTPException(503, VOICE_IS_OFF)
+    try:
+        return transcribe(audio, content_type)[:300]
+    except (httpx.HTTPError, KeyError, ValueError) as error:
+        log.warning(json.dumps({"provider": "groq speech", "problem": type(error).__name__}))
+        raise HTTPException(503, VOICE_IS_OFF) from error
 
 
 @app.get("/api/py/topics")
@@ -97,16 +149,17 @@ def list_cities():
                         headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.post("/api/py/listings/check")
+@app.post("/api/py/listings/check", dependencies=[limit("check")])
 def check_sources(filters: Filters):
     """Recheck the sources behind this search that were last read more than ten minutes ago."""
     with connect() as connection:
         return asyncio.run(live_check(connection, search.relevant_feeds(connection, filters)))
 
 
-@app.get("/api/py/listings")
+@app.get("/api/py/listings", dependencies=[limit("search")])
 def list_listings(
     filters: SearchFilters,
+    user: Annotated[User | None, Depends(optional_user)],
     section: Annotated[str, Query(pattern="^(confirmed|unstated)$")] = "confirmed",
     offset: Annotated[int, Query(ge=0, le=search.MAX_OFFSET)] = 0,
     upto: Annotated[int | None, Query(ge=1)] = None,
@@ -114,7 +167,11 @@ def list_listings(
     with connect() as connection:
         if upto is None:
             upto = connection.execute("SELECT coalesce(max(id), 1) AS newest FROM listings").fetchone()["newest"]
-        items = search.find(connection, filters, section, offset, upto)
+        facts = saved_facts(connection, user) if user and filters.sort == "match" else None
+        if facts:
+            items = best_matches(connection, facts, filters, section, offset, upto)
+        else:
+            items = search.find(connection, filters, section, offset, upto)
         if offset:
             return {"items": items, "upto": upto}
         totals = {name: search.count(connection, filters, name) for name in ("confirmed", "unstated")}
@@ -126,10 +183,16 @@ def list_listings(
 
 
 @app.get("/api/py/listings/new")
-def count_new(filters: SearchFilters, after: Annotated[int, Query(ge=1)]):
+def look_for_changes(
+    filters: SearchFilters,
+    after: Annotated[int, Query(ge=1)],
+    shown: Annotated[str, Query(max_length=1500, pattern=r"^(\d{1,12}(,\d{1,12}){0,99})?$")] = "",
+):
+    """Tell an open results page how many openings are new, and which of those it shows have closed."""
     with connect() as connection:
         total = search.count(connection, filters, after=after)
-    return JSONResponse({"total": total}, headers={"Cache-Control": SHARED_CACHE})
+        closed = search.closed_among(connection, [int(number) for number in shown.split(",") if number])
+    return JSONResponse({"total": total, "closed": closed}, headers={"Cache-Control": SHARED_CACHE})
 
 
 @app.get("/api/py/listings/{listing_id}")

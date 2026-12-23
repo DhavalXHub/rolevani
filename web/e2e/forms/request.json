@@ -1,0 +1,38 @@
+{
+  "type": "rolevani:fill",
+  "facts": {
+    "full_name": "Asha Devi Test",
+    "email": "asha@example.test",
+    "phone": "+91 98765 43210",
+    "city": "Ahmedabad",
+    "linkedin": "https://linkedin.com/in/asha-test",
+    "github": "https://github.com/asha-test",
+    "website": "",
+    "skills": ["Python"],
+    "studies": [
+      {
+        "course": "B.Tech",
+        "school": "Test University",
+        "end_year": 2027,
+        "result": ""
+      }
+    ],
+    "work": [],
+    "projects": [],
+    "years_of_experience": null,
+    "available_from": "",
+    "level": "student",
+    "wants_paid_only": false
+  },
+  "note": "I would like to join your team.",
+  "answers": [
+    {
+      "question": "Why are you interested in this role?",
+      "answer": "I enjoy working with data."
+    }
+  ],
+  "resume": {
+    "name": "asha.pdf",
+    "base64": "JVBERi0xLjQKJSVFT0YK"
+  }
+}

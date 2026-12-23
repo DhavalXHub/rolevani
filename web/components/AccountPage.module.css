@@ -1,0 +1,39 @@
+.page {
+  display: grid;
+  gap: 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.signedOut {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 60ch;
+}
+
+.signedOut > p:first-child {
+  font-size: 17px;
+}
+
+.small {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.problem {
+  padding: 12px 14px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 4px;
+}

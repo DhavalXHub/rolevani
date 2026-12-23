@@ -7,9 +7,9 @@ import {
   formatAge,
   formatDate,
   formatLevel,
-  formatPay,
   formatPlace,
   NOT_STATED,
+  payText,
   SOURCE_NAMES,
 } from "@/lib/format";
 import type { Listing } from "@/lib/types";
@@ -33,7 +33,6 @@ function Row({
   isOpen: boolean;
   onOpen: (id: number) => void;
 }) {
-  const pay = formatPay(listing);
   const sources = [listing.source, ...(listing.also_on ?? []).filter((name) => name !== listing.source)];
   return (
     <li>
@@ -55,7 +54,7 @@ function Row({
             formatPlace(listing) + (listing.distance != null ? `, ${Math.round(listing.distance)} km` : "")
           }
         />
-        <Fact name="Pay" value={pay === NOT_STATED ? "Pay not stated" : pay} />
+        <Fact name="Pay" value={payText(listing)} />
         <Fact name="Posted" value={listing.posted_at ? formatDate(listing.posted_at) : "Date not stated"} />
         <span className={styles.meta}>
           {APPLY_LABELS[applyMethod(listing)]}

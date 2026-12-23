@@ -24,7 +24,7 @@ ORDER = {
 }
 SUMMARY = """listing.id, listing.title, listing.company, listing.location_text, listing.cities, listing.in_india,
     listing.workplace, listing.level, listing.pay_status, listing.pay_min, listing.pay_max, listing.pay_period,
-    listing.pay_quote, listing.duration_months, listing.posted_at, listing.deadline_at, listing.apply_email,
+    listing.pay_quote, listing.duration_months, listing.start_at, listing.graduation_years, listing.posted_at, listing.deadline_at, listing.apply_email,
     jsonb_array_length(listing.warnings) AS warning_count, feed.source, feed.last_checked_at"""
 
 
@@ -74,6 +74,12 @@ def build(filters):
     if filters.max_months:
         softer.append(("listing.duration_months <= %(max_months)s", "listing.duration_months IS NULL"))
         values["max_months"] = filters.max_months
+    if filters.start_month:
+        softer.append(("listing.start_at = %(start_at)s", "listing.start_at IS NULL"))
+        values["start_at"] = f"{filters.start_month}-01"
+    if filters.graduation_year:
+        softer.append(("%(graduation_year)s = ANY(listing.graduation_years)", "listing.graduation_years IS NULL"))
+        values["graduation_year"] = filters.graduation_year
     if filters.posted_within_days:
         where.append("listing.posted_at >= now() - make_interval(days => %(days)s)")
         values["days"] = filters.posted_within_days
@@ -185,6 +191,19 @@ def one(connection, listing_id):
             {"id": listing["id"]},
         ).fetchall()
     return listing
+
+
+def many(connection, listing_ids):
+    return connection.execute(
+        "SELECT id, title, description, level, workplace, cities, pay_status FROM listings WHERE id = ANY(%s)", (listing_ids,)
+    ).fetchall()
+
+
+def closed_among(connection, listing_ids):
+    rows = connection.execute(
+        f"SELECT listing.id FROM listings listing WHERE listing.id = ANY(%s) AND NOT ({OPEN})", (listing_ids,)  # noqa: S608
+    ).fetchall()
+    return [row["id"] for row in rows]
 
 
 def coverage(connection):

@@ -1,0 +1,40 @@
+.article {
+  max-width: 68ch;
+}
+
+.article h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.article h2 {
+  margin-block: 32px 8px;
+  font-size: 21px;
+}
+
+.article p,
+.article ul,
+.article ol {
+  margin-block: 8px;
+}
+
+.article li + li {
+  margin-top: 6px;
+}
+
+.article ul,
+.article ol {
+  padding-left: 20px;
+}
+
+.article ul {
+  list-style: disc;
+}
+
+.article ol {
+  list-style: decimal;
+}
+
+.article a {
+  color: var(--color-text-primary);
+}

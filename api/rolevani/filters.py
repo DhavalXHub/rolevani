@@ -26,6 +26,8 @@ class Filters(BaseModel):
     lon: float | None = Field(None, ge=-180, le=180)
     workplace: Literal["remote", "hybrid", "office"] | None = None
     max_months: int | None = Field(None, ge=1, le=24)
+    start_month: str | None = Field(None, pattern=r"^20[2-3]\d-(0[1-9]|1[0-2])$")
+    graduation_year: int | None = Field(None, ge=2020, le=2039)
     posted_within_days: int | None = Field(None, ge=1, le=365)
     sort: Sort = "newest"
 

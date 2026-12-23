@@ -15,6 +15,9 @@ export type Filters = {
   lon: number | null;
   workplace: "remote" | "hybrid" | "office" | null;
   max_months: number | null;
+  /** The month in which it starts, as 2027-01. */
+  start_month: string | null;
+  graduation_year: number | null;
   posted_within_days: number | null;
   sort: Sort;
 };
@@ -34,6 +37,8 @@ export type Listing = {
   pay_period: "month" | "year" | null;
   pay_quote: string | null;
   duration_months: number | null;
+  start_at: string | null;
+  graduation_years: number[] | null;
   posted_at: string | null;
   deadline_at: string | null;
   apply_email: string | null;
@@ -96,6 +101,8 @@ export const NO_FILTERS: Filters = {
   lon: null,
   workplace: null,
   max_months: null,
+  start_month: null,
+  graduation_year: null,
   posted_within_days: null,
   sort: "newest",
 };

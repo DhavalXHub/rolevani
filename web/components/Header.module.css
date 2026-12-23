@@ -48,9 +48,29 @@
   font-weight: 600;
 }
 
+.signIn {
+  min-height: 44px;
+  margin-left: auto;
+  padding-inline: 12px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 @media (max-width: 640px) {
   .inner {
+    position: relative;
     display: block;
+  }
+
+  .signIn {
+    position: absolute;
+    top: 2px;
+    right: -12px;
   }
 
   .name {
@@ -65,6 +85,6 @@
   }
 
   .nav a {
-    padding-inline: 8px;
+    padding-inline: clamp(4px, 1.6vw, 8px);
   }
 }

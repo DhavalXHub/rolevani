@@ -11,13 +11,17 @@ import {
   formatDate,
   formatDuration,
   formatLevel,
+  formatMonth,
   formatPay,
   formatPlace,
   formatWorkplace,
+  NOT_STATED,
   SOURCE_NAMES,
 } from "@/lib/format";
 import type { ListingDetail } from "@/lib/types";
 import styles from "./DetailPanel.module.css";
+import { MatchReasons } from "./MatchReasons";
+import { SaveButton } from "./SaveButton";
 
 export function DetailPanel({ id, onClose }: { id: number; onClose: () => void }) {
   const [listing, setListing] = useState<ListingDetail | null>(null);
@@ -67,6 +71,8 @@ function Details({ listing }: { listing: ListingDetail }) {
     ["Place", formatPlace(listing)],
     ["Way of working", formatWorkplace(listing)],
     ["Length", formatDuration(listing.duration_months)],
+    ["Starts", formatMonth(listing.start_at)],
+    ["For students finishing in", listing.graduation_years?.join(", ") ?? NOT_STATED],
     ["Posted", formatDate(listing.posted_at)],
     ["Closes", formatDate(listing.deadline_at)],
   ];
@@ -116,7 +122,9 @@ function Details({ listing }: { listing: ListingDetail }) {
           endContent={<ExternalLink size={16} aria-hidden="true" />}
           isDisabled={listing.closed_at !== null}
         />
+        <SaveButton listing={listing} />
       </div>
+      <MatchReasons listingId={listing.id} />
       <h3>About this opening</h3>
       <p className={styles.description}>{listing.description}</p>
       <h3>Where we found it</h3>

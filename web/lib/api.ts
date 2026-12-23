@@ -51,8 +51,10 @@ export const searchListings = (filters: Filters, signal?: AbortSignal) =>
 export const moreListings = (filters: Filters, section: Section, offset: number, upto: number) =>
   api<{ items: Listing[] }>(`/listings?${query(filters, { section, offset, upto })}`);
 
-export const countNew = (filters: Filters, after: number) =>
-  api<{ total: number }>(`/listings/new?${query(filters, { after })}`);
+export const lookForChanges = (filters: Filters, after: number, shown: number[]) =>
+  api<{ total: number; closed: number[] }>(
+    `/listings/new?${query(filters, { after, shown: shown.join(",") })}`,
+  );
 
 export const getListing = (id: number) => api<ListingDetail>(`/listings/${id}`);
 

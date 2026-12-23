@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8"><title>Test form</title>
+<form onsubmit="document.title='SUBMITTED'; return false">
+<label><div class="application-label">Full name✱</div><div class="application-field"><input type="text" name="field0" data-expect="Asha Devi Test"></div></label>
+<label><div class="application-label">Email *</div><div class="application-field"><input type="email" name="field1" data-expect="asha@example.test"></div></label>
+<label><div class="application-label">Phone</div><div class="application-field"><input type="tel" name="field2" data-expect="+91 98765 43210"></div></label>
+<label><div class="application-label">University</div><div class="application-field"><input type="text" name="field3" data-expect="Test University"></div></label>
+<label><div class="application-label">Expected graduation year</div><div class="application-field"><input type="number" name="field4" data-expect="2027"></div></label>
+<label><div class="application-label">Degree</div><div class="application-field"><input type="text" name="field5" data-expect="B.Tech"></div></label>
+<button type="submit">Submit application</button>
+</form>

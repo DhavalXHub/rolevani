@@ -13,6 +13,7 @@ export const rolevaniTheme = defineTheme({
   motion: { fast: 120, medium: 160, ratio: 0.75 },
   components: {
     button: { base: { minHeight: "44px" } },
+    "text-input": { base: { minHeight: "44px" } },
     selector: { base: { minHeight: "44px", paddingBlock: "0" } },
     "selector-option": { base: { minHeight: "44px" } },
   },
