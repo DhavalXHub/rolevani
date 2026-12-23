@@ -302,14 +302,34 @@ test("the place filter takes older city names and states", async ({ page }) => {
       .first()
       .click();
     await page.getByLabel("City or state").fill(place);
-    await page.getByRole("button", { name: "Show openings here" }).click();
+    // The panel moves with the page, so a click that has to scroll first can land beside it.
+    await page.getByLabel("City or state").press("Enter");
   };
   await choose("Bangalore");
   await expect(page.getByRole("button", { name: "Within 50 km of Bengaluru" })).toBeVisible();
+  await expect(page.getByLabel("City or state")).toBeHidden();
   await choose("gujarat");
   await expect(page.getByRole("button", { name: "In Gujarat" })).toBeVisible();
+  await expect(page.getByLabel("City or state")).toBeHidden();
   await choose("Atlantis");
   await expect(page.getByText("That place is not in our list.")).toBeVisible();
+});
+
+test("a place chosen before the list of places has loaded still works", async ({ page }) => {
+  let failOnce = true;
+  await page.route("**/api/py/places", async (route) => {
+    if (failOnce) {
+      failOnce = false;
+      return route.fulfill({ status: 503, json: { detail: "Not now." } });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Place", exact: true }).click();
+  await page.getByLabel("City or state").fill("Bangalore");
+  await page.getByLabel("City or state").press("Enter");
+  await expect(page.getByRole("button", { name: "Within 50 km of Bengaluru" })).toBeVisible();
 });
 
 test("going back keeps the search that is in the address", async ({ page }) => {

@@ -68,8 +68,8 @@ test("remote openings can be added to a place, and taken away", async ({ page })
   const found = page.locator("[aria-label='Matching openings'] li");
   await expect(found).toHaveCount(2);
   await page.getByRole("button", { name: "Within 50 km of Ahmedabad" }).click();
-  await page.getByLabel("Include remote openings").check();
+  await page.getByLabel("Include remote openings").press("Space");
   await expect(found).toHaveCount(3);
-  await page.getByLabel("Include remote openings").uncheck();
+  await page.getByLabel("Include remote openings").press("Space");
   await expect(found).toHaveCount(2);
 });

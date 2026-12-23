@@ -95,3 +95,17 @@ CodeQL then stopped the pull request with these fixes: one new pattern could be 
 ## Result
 
 Six rounds is the limit that was set. The goal was two rounds in a row without anything critical, high or medium, and **that was not reached**: rounds 4, 5 and 6 found nothing critical or high, but one, one and two medium problems. All are fixed. Each review read the whole code afresh and still found something, so more such problems should be expected, mostly unusual wording in adverts and requests.
+
+## After the release
+
+Found on 2026-12-23 by the owner's first real search, and by looking into a browser test that failed now and then.
+
+| Severity | Found | Done |
+|---|---|---|
+| High | "Ahmedabad or remote" was searched as remote only, without saying so | Both are kept, test |
+| High | A short pause in speech could end the sentence, so half of it was searched | It waits for 2.5 seconds of silence, tests |
+| Medium | Polite words in long requests, such as "either" and "must", were searched for when no model answered | Ignored, tests |
+| Medium | Choosing a place with Enter reopened the panel in about 4 of 100 tries | Fixed; 300 repeats pass |
+| Low | A place chosen before the list of places had loaded gave an error | It waits for the list, test |
+
+The six rounds missed all of these. The reviewers and the test sentences used short requests with one place, spoken without a pause.

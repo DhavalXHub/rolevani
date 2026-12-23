@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Selector } from "@astryxdesign/core/Selector";
 import { ChevronDown, LocateFixed, X } from "lucide-react";
-import { type CSSProperties, useEffect, useId, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { formatMonth } from "@/lib/format";
 import { type Filters, NO_FILTERS } from "@/lib/types";
@@ -96,22 +96,41 @@ function Choice({ label, options, value, onChange, order }: ChoiceProps) {
   );
 }
 
+type Places = { cities: Record<string, string>; states: string[] };
+
 function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange: Change; order: number }) {
   const [isOpen, setIsOpen] = useState(false);
   const chosen = filters.city ?? filters.state ?? "";
   const [place, setPlace] = useState(chosen);
   const [problem, setProblem] = useState("");
-  const [places, setPlaces] = useState<{ cities: Record<string, string>; states: string[] } | null>(null);
+  const [places, setPlaces] = useState<Places | null>(null);
+  const loading = useRef<Promise<Places | null> | null>(null);
   const listId = useId();
   const isNearMe = filters.lat !== null;
   const isSet = chosen !== "" || isNearMe;
 
   useEffect(() => setPlace(chosen), [chosen]);
+  /** Load the list once. After a failure the next call tries again. */
+  const loadPlaces = useCallback(() => {
+    loading.current ??= api<Places>("/places").then(
+      (found) => {
+        setPlaces(found);
+        return found;
+      },
+      () => {
+        loading.current = null;
+        return null;
+      },
+    );
+    return loading.current;
+  }, []);
   useEffect(() => {
-    if (isOpen && !places) api<NonNullable<typeof places>>("/places").then(setPlaces, () => undefined);
-  }, [isOpen, places]);
+    if (isOpen) void loadPlaces();
+  }, [isOpen, loadPlaces]);
 
-  function apply() {
+  async function apply() {
+    // Someone may type faster than the list loads.
+    const places = await loadPlaces();
     const typed = place.trim().toLowerCase();
     const isTyped = (name: string) => name.toLowerCase() === typed;
     const city = Object.entries(places?.cities ?? {}).find(([name]) => isTyped(name))?.[1] ?? null;
@@ -120,7 +139,7 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
       setProblem(
         places
           ? "That place is not in our list. Try the nearest larger city."
-          : "The list of places did not load. Close this and open it again.",
+          : "The list of places did not load. Please try again.",
       );
       return;
     }
@@ -172,7 +191,12 @@ function PlaceFilter({ filters, onChange, order }: { filters: Filters; onChange:
                 value={place}
                 placeholder="All of India"
                 onChange={(event) => setPlace(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && apply()}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  // Focus goes back to the button that opened this, and the same key press would open it again.
+                  event.preventDefault();
+                  void apply();
+                }}
               />
               <datalist id={listId}>
                 {[...Object.keys(places?.cities ?? {}), ...(places?.states ?? [])].map((name) => (
