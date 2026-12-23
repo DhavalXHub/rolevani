@@ -1,3 +1,4 @@
+import time
 from datetime import date
 
 import pytest
@@ -38,3 +39,12 @@ def test_requests():
     assert found.graduation_year == 2027
     assert found.words == ""
     assert parse("internships for final year students").filters.graduation_year in (date.today().year, date.today().year + 1)
+
+
+@pytest.mark.parametrize("text", ["2027" + " &" * 5000, "batch 2027" + " and" * 5000, "start" + " " * 9000, " " * 9000 + "km"])
+def test_no_text_makes_reading_slow(text):
+    started = time.perf_counter()
+    read_start(text, POSTED)
+    read_graduation_years(text, POSTED)
+    parse(text[:300])
+    assert time.perf_counter() - started < 0.5

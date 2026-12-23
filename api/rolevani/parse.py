@@ -23,11 +23,11 @@ MIN_PAY = re.compile(
     r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa) ?(?:\+|or more|and above|plus|per month|stipend|salary|rupees)?"
 )
 PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\dk\b")
-DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)?\s*(\d{1,3})\s*(?:kms?|kilometers?|kilometres?)\b(?:\s*(?:of|from|around))?")
+DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)? {0,3}(\d{1,3}) {0,3}(?:kms?|kilometers?|kilometres?)\b(?: {0,3}(?:of|from|around))?")
 REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|virtual|ghar se)\b")
 HYBRID = re.compile(r"\bhybrid\b")
 OFFICE = re.compile(r"\b(in[- ]office|on[- ]?site|office based|work from office|wfo|in person)\b")
-MONTHS = re.compile(r"\b(?:(?:for|of|upto|up to|under|less than|within)\s*)?(\d{1,2}|one|two|three|four|five|six)[- ]*(?:months?|mahine|mahina)\b")
+MONTHS = re.compile(r"\b(?:(?:for|of|upto|up to|under|less than|within) {0,3})?(\d{1,2}|one|two|three|four|five|six)[- ]{0,3}(?:months?|mahine|mahina)\b")
 POSTED = (
     (re.compile(r"\b(posted )?(today|last 24 hours|past day|aaj)\b"), 1),
     (re.compile(r"\b(posted )?(this week|last week|past week|last 7 days|recent(ly)?( posted)?)\b"), 7),

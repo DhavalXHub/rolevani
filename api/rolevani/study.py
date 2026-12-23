@@ -9,9 +9,11 @@ STARTS = re.compile(
     rf"\b(?:start(?:s|ing)?(?: date)?|joining(?: date)?|begin(?:s|ning)?|commenc(?:es|ing))\b\W{{0,3}}(?:in |from |on |by |is )?(?:early |mid[- ]|late )?"
     rf"(?:\d{{1,2}}(?:st|nd|rd|th)? )?{MONTH}\b(?: \d{{1,2}}(?:st|nd|rd|th)?)?,? ?{YEAR}?", re.I)
 AT_ONCE = re.compile(r"\b(immediate(ly)? (joiners?|joining|start|availab\w+)|(start|join)(ing)? immediately|can (start|join) immediately)\b", re.I)
+# One separator between two years, such as ", " or " and ". Bounded, so no text can make it slow.
+YEARS = r"20[2-3]\d(?: ?(?:,|/|&|-|–|and|or|to) ?(?:and |or |& ?)?20[2-3]\d){0,5}"
 GRADUATES = re.compile(
-    r"\b(?:batch(?:es)?|class|graduat(?:es?|ing|ion)|passing[- ]?out|pass[- ]?outs?)\b[^.\d]{0,30}(20[2-3]\d(?:(?:\s*(?:,|/|&|-|–|and|or|to)\s*)+20[2-3]\d)*)"
-    r"|\b(20[2-3]\d(?:(?:\s*(?:,|/|&|and|or)\s*)+20[2-3]\d)*) (?:batch(?:es)?|graduates?|pass[- ]?outs?|grads?)\b", re.I)
+    rf"\b(?:batch(?:es)?|class|graduat(?:es?|ing|ion)|passing[- ]?out|pass[- ]?outs?)\b[^.\d]{{0,30}}({YEARS})"
+    rf"|\b({YEARS}) (?:batch(?:es)?|graduates?|pass[- ]?outs?|grads?)\b", re.I)
 STUDY_YEAR = re.compile(r"\b(pre[- ]?final|penultimate|final|last|fourth|4th|third|3rd|second|2nd|first|1st)[- ]year\b", re.I)
 STUDENT = re.compile(r"\b(students?|undergrad\w*|candidates|b\.?\s?tech|b\.?e)\b", re.I)
 # How many years are left after this academic year. Third and earlier years assume a four-year course.
