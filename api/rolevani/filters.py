@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .classify import topics
 from .places import city_index
 
+MAX_PAY = 10_000_000
 Sort = Literal["newest", "oldest", "match", "pay", "nearest"]
 
 
@@ -19,7 +20,7 @@ class Filters(BaseModel):
     skills: list[str] = Field(default_factory=list, max_length=8)
     company: str = Field("", max_length=80)
     paid: bool = False
-    min_pay: int | None = Field(None, ge=0, le=10_000_000)
+    min_pay: int | None = Field(None, ge=0, le=MAX_PAY)
     city: str | None = None
     km: int = Field(50, ge=5, le=500)
     lat: float | None = Field(None, ge=-90, le=90)

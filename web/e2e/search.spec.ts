@@ -1,15 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { expect, test } from "./visitor";
+import { expect, type Page, test } from "./visitor";
 
 const results = "[aria-label='Matching openings'] li";
+// The nine internships of the test data. The start page leaves out jobs that ask for experience.
+const ON_START_PAGE = 9;
+const everything = "/?filters=%7B%7D";
+
+/** Choose an option once the menu has settled. A click during its first moments would scroll the page instead. */
+async function choose(page: Page, name: string, option: string) {
+  await page.getByRole("combobox", { name }).click();
+  const choice = page.getByRole("option", { name: option });
+  await expect(choice).toBeInViewport({ ratio: 1 });
+  await choice.click();
+}
 
 test("a guest types a request, sees filters and opens a listing", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   page.on("pageerror", (error) => problems.push(error.message));
   await page.goto("/");
-  await expect(page.locator(results)).toHaveCount(25);
+  await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
 
   await page.getByLabel("What are you looking for?").fill("paid ai internships near ahmedebad");
   await page.keyboard.press("Enter");
@@ -50,11 +61,9 @@ test("sorting by pay and by oldest, with missing dates last", async ({ page }) =
   await page.goto(`/?filters=${encodeURIComponent(JSON.stringify({ kind: "internship" }))}`);
   await expect(page.locator(results)).toHaveCount(9);
   await expect(page.locator(results).last()).toContainText("Date not stated");
-  await page.getByRole("combobox", { name: "Sort" }).click();
-  await page.getByRole("option", { name: "Highest pay" }).click();
+  await choose(page, "Sort", "Highest pay");
   await expect(page.locator(results).first()).toContainText("₹22,000");
-  await page.getByRole("combobox", { name: "Sort" }).click();
-  await page.getByRole("option", { name: "Oldest first" }).click();
+  await choose(page, "Sort", "Oldest first");
   await expect(page.locator(results).first()).toContainText("Data Entry Intern");
   await expect(page.locator(results).last()).toContainText("Date not stated");
 });
@@ -134,7 +143,7 @@ test("asking twice quickly shows only the last answer", async ({ page }) => {
     await route.continue().catch(() => undefined);
   });
   await page.goto("/");
-  await expect(page.locator(results)).toHaveCount(25);
+  await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
   const box = page.getByLabel("What are you looking for?");
   await box.fill("marketing internships");
   await box.press("Enter");
@@ -205,6 +214,67 @@ test("the first openings come with the page, before any script runs", async ({ b
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://localhost:3123/");
-  await expect(page.locator(results)).toHaveCount(25);
+  await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
   await context.close();
+});
+
+test("the start page shows internships and fresher jobs, with a filter that can be removed", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("combobox", { name: "Experience" })).toContainText("Students and freshers");
+  await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page).toHaveURL(/filters=%7B%7D/);
+  await expect(page.locator(results)).toHaveCount(25);
+  await page.reload();
+  await expect(page.locator(results)).toHaveCount(25);
+  await expect(page.getByRole("combobox", { name: "Experience" })).toBeHidden();
+});
+
+test("more openings that arrive late do not mix into a newer search", async ({ page }) => {
+  await page.route(/offset=25/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue().catch(() => undefined);
+  });
+  await page.goto(everything);
+  await page.getByRole("button", { name: "Show more" }).first().click();
+  const box = page.getByLabel("What are you looking for?");
+  await box.fill("design internships");
+  await box.press("Enter");
+  await expect(page.locator(results)).toHaveCount(1);
+  await page.waitForTimeout(2000);
+  await expect(page.locator(results)).toHaveCount(1);
+});
+
+test("trying again repeats the request that failed", async ({ page }) => {
+  let failures = 1;
+  await page.route("**/api/py/understand", (route) =>
+    failures-- > 0 ? route.fulfill({ status: 500, json: { detail: "It failed." } }) : route.continue(),
+  );
+  await page.goto("/");
+  await page.getByLabel("What are you looking for?").fill("design internships");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").getByText("It failed.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(results)).toHaveCount(1);
+  await expect(page.locator(results)).toContainText("Design Intern");
+});
+
+test("the keyboard returns to the opening after its details close, and cannot leave them on a phone", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const row = page.locator(results).nth(2).getByRole("button");
+  await row.focus();
+  await page.keyboard.press("Enter");
+  const details = page.getByRole("complementary", { name: "Opening details" });
+  await expect(details.getByRole("heading").first()).toBeVisible();
+  await expect(details).toBeFocused();
+  if (info.project.name === "phone") {
+    for (let presses = 0; presses < 15; presses++) await page.keyboard.press("Tab");
+    expect(await details.evaluate((panel) => panel.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(row).toBeFocused();
 });

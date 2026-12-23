@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type Application, getApplications, getProfile } from "@/lib/account";
@@ -14,7 +15,7 @@ const OPEN = new Set(["interested", "prepared"]);
 export function ApplyView() {
   const { me } = useMe();
   const { data, setData, error } = useLoad(getApplications, me?.signed_in === true);
-  const { data: profile } = useLoad(getProfile, me?.signed_in === true);
+  const { data: profile, error: profileError, reload } = useLoad(getProfile, me?.signed_in === true);
   const [openId, setOpenId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -29,15 +30,22 @@ export function ApplyView() {
     setOpenId(id);
     window.history.replaceState(null, "", `/apply?id=${id}`);
   }
-  const replace = (changed: Application) =>
-    setData((data ?? []).map((entry) => (entry.id === changed.id ? { ...entry, ...changed } : entry)));
+  function replace(changed: Application) {
+    // Keep it on screen after it is sent, so that the confirmation can be read.
+    setOpenId(changed.id);
+    setData(
+      (entries) =>
+        entries?.map((entry) => (entry.id === changed.id ? { ...entry, ...changed } : entry)) ?? null,
+    );
+  }
 
   return (
     <AccountPage
       title="Apply"
       signedOutText="Prepare a note and answers from your own details, check them, then apply."
     >
-      <Problem>{error}</Problem>
+      <Problem>{error || profileError}</Problem>
+      {profileError && <Button label="Try again" size="lg" clickAction={reload} />}
       {profile && !profile.confirmed_at && (
         <Problem>Confirm your profile first. Drafts use only the details you have confirmed.</Problem>
       )}

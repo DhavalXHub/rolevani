@@ -60,3 +60,8 @@ def test_new_reading_rules_ignore_the_saved_version_of_a_feed():
     assert collect.usable_etag(f'{RULES_VERSION - 1} W/"1"') is None
     assert collect.usable_etag('W/"1"') is None
     assert collect.usable_etag(None) is None
+
+
+def test_characters_that_cannot_be_stored_are_removed():
+    assert fetch.read_json(b'{"jobs": [{"title": "Intern \\ud83d", "company": "A\\u0000cme", "id": 5}]}') == {
+        "jobs": [{"title": "Intern ", "company": "Acme", "id": 5}]}

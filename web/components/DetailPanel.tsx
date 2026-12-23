@@ -2,7 +2,7 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import { ExternalLink, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getListing } from "@/lib/api";
 import {
   APPLY_LABELS,
@@ -23,6 +23,19 @@ import styles from "./DetailPanel.module.css";
 import { MatchReasons } from "./MatchReasons";
 import { SaveButton } from "./SaveButton";
 
+/** On narrow screens the panel covers the list, so Tab must not reach what is behind it. */
+const COVERS_PAGE = "(max-width: 1023px)";
+
+function keepFocusIn(panel: HTMLElement, event: KeyboardEvent) {
+  const stops = [...panel.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)")];
+  const edge = event.shiftKey ? stops[0] : stops.at(-1);
+  const isOutside = !panel.contains(document.activeElement);
+  if (!isOutside && document.activeElement !== edge && document.activeElement !== panel) return;
+  if (document.activeElement === panel && !event.shiftKey) return;
+  event.preventDefault();
+  (event.shiftKey ? stops.at(-1) : stops[0])?.focus();
+}
+
 export function DetailPanel({ id, onClose }: { id: number; onClose: () => void }) {
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [error, setError] = useState("");
@@ -34,16 +47,27 @@ export function DetailPanel({ id, onClose }: { id: number; onClose: () => void }
       (found) => isCurrent && setListing(found),
       (problem) => isCurrent && setError(problem.message),
     );
-    panel.current?.focus();
-    const row = document.querySelector<HTMLElement>(`[data-listing="${id}"]`);
     return () => {
       isCurrent = false;
-      if (panel.current?.contains(document.activeElement)) row?.focus();
+    };
+  }, [id]);
+
+  // A layout effect, because the panel must still be on the page when the focus moves back to the list.
+  useLayoutEffect(() => {
+    const opened = panel.current;
+    opened?.focus();
+    return () => {
+      if (opened?.contains(document.activeElement))
+        document.querySelector<HTMLElement>(`[data-listing="${id}"]`)?.focus();
     };
   }, [id]);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "Tab" && panel.current && window.matchMedia(COVERS_PAGE).matches)
+        keepFocusIn(panel.current, event);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);

@@ -48,3 +48,13 @@ def test_no_text_makes_reading_slow(text):
     read_graduation_years(text, POSTED)
     parse(text[:300])
     assert time.perf_counter() - started < 0.5
+
+
+@pytest.mark.parametrize("text", ["Start date may vary.", "Interns joining may be asked to relocate.", "Our financial year begins in April."])
+def test_words_that_are_not_a_start_date(text):
+    assert read_start(text, POSTED) is None
+
+
+@pytest.mark.parametrize("text", ["Start date: May 2027", "Starting in May 2027", "Joining 5 May 2027"])
+def test_starting_in_may(text):
+    assert read_start(text, POSTED) == date(2027, 5, 1)

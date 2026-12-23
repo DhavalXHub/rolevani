@@ -79,6 +79,9 @@ export type SearchReply = {
   coverage: Coverage[];
 };
 
+/** The start page holds both sections from the start. */
+export type FirstReply = SearchReply & { unstated: Listing[] };
+
 export type Understood = {
   filters: Filters;
   corrections: Record<string, string>;
@@ -106,3 +109,6 @@ export const NO_FILTERS: Filters = {
   posted_within_days: null,
   sort: "newest",
 };
+
+/** The start page. The filter shows in the filter row and can be removed. */
+export const START_FILTERS: Filters = { ...NO_FILTERS, level: "fresher" };

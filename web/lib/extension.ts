@@ -16,6 +16,15 @@ export async function fillForm(application: Application, { facts, resume }: Prof
   window.postMessage(message, window.location.origin);
 }
 
+/** Tell the page when the extension could not open a form. Returns a function that stops listening. */
+export function onFillProblem(show: (problem: string) => void) {
+  const listen = (event: MessageEvent) => {
+    if (event.source === window && event.data?.type === "rolevani:problem") show(String(event.data.problem));
+  };
+  window.addEventListener("message", listen);
+  return () => window.removeEventListener("message", listen);
+}
+
 async function readResume(): Promise<string> {
   const response = await fetch("/api/py/resume");
   if (!response.ok) throw new Error("Your resume could not be read. Try again.");

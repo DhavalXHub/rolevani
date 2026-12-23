@@ -7,6 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from rolevani import applications, gmail, search
 from rolevani.db import connect
@@ -119,8 +120,12 @@ async def upload_resume(request: Request, user: Me, consent: Annotated[bool, Que
         content += chunk
         if len(content) > MAX_BYTES:
             raise HTTPException(413, TOO_LARGE)
+    return await run_in_threadpool(save_resume, bytes(content), filename, user)
+
+
+def save_resume(content, filename, user):
     try:
-        facts = suggest_facts(extract_text(bytes(content)))
+        facts = suggest_facts(extract_text(content))
     except ResumeError as error:
         raise HTTPException(422, str(error)) from error
     safe_name = re.sub(r"[^\w .()-]", "", filename).strip(" .")[:80] or "resume"
@@ -130,7 +135,7 @@ async def upload_resume(request: Request, user: Me, consent: Annotated[bool, Que
             """INSERT INTO resumes (user_id, filename, content, sha256, consented_at) VALUES (%s, %s, %s, %s, now())
                ON CONFLICT (user_id) DO UPDATE SET filename = EXCLUDED.filename, content = EXCLUDED.content,
                    sha256 = EXCLUDED.sha256, consented_at = now(), uploaded_at = now()""",
-            (user.id, safe_name, bytes(content), hashlib.sha256(content).hexdigest()))
+            (user.id, safe_name, content, hashlib.sha256(content).hexdigest()))
     return {"filename": safe_name, "suggested": facts}
 
 
@@ -186,7 +191,7 @@ def change_application(application_id: int, change: ApplicationChange, user: Me)
 @router.delete("/applications/{application_id}", dependencies=[limit("change")])
 def delete_application(application_id: int, user: Me):
     with connect() as connection:
-        application = applications.load(connection, user, application_id)
+        application = applications.load(connection, user, application_id, lock=True)
         if application["send_started_at"]:
             raise HTTPException(409, "A sent application is kept, so that it is not sent again. Mark it as closed instead.")
         connection.execute("DELETE FROM applications WHERE id = %s AND user_id = %s", (application_id, user.id))
@@ -227,24 +232,25 @@ def send_email(application_id: int, approval: Approval, user: Me, request: Reque
         message = applications.claim_send(connection, user, application_id, approval.fingerprint)
         resume = connection.execute("SELECT filename, content FROM resumes WHERE user_id = %s AND sha256 = %s",
                                     (user.id, message["attachment_sha256"])).fetchone()
-        connection.commit()
-        try:
-            if message["attachment"] and resume is None:
-                raise gmail.Refused("Your resume changed. Check the message again.")
-            message_id = gmail.send(account["token"], message, resume)
-        except gmail.NotConnected as error:
+    # The reservation is saved. No connection is held while Google answers.
+    try:
+        if message["attachment"] and resume is None:
+            raise gmail.Refused("Your resume changed. Check the message again.")
+        message_id = gmail.send(account["token"], message, resume)
+    except gmail.NotConnected as error:
+        with connect() as connection:
             applications.release_send(connection, user, application_id)
             connection.execute('UPDATE account SET "refreshToken" = NULL WHERE id = %s', (account["id"],))
-            connection.commit()
-            raise HTTPException(409, "Nothing was sent, because Gmail is no longer connected. Connect it again.") from error
-        except gmail.Refused as error:
+        raise HTTPException(409, "Nothing was sent, because Gmail is no longer connected. Connect it again.") from error
+    except gmail.Refused as error:
+        with connect() as connection:
             applications.release_send(connection, user, application_id)
-            connection.commit()
-            raise HTTPException(502, f"Nothing was sent. {error}") from error
-        except gmail.Uncertain as error:
+        raise HTTPException(502, f"Nothing was sent. {error}") from error
+    except gmail.Uncertain as error:
+        with connect() as connection:
             applications.record(connection, application_id, "Gmail did not confirm the send")
-            connection.commit()
-            raise HTTPException(502, "Gmail did not confirm the message. Look in your Sent folder. We will not send it again.") from error
+        raise HTTPException(502, "Gmail did not confirm the message. Look in your Sent folder. We will not send it again.") from error
+    with connect() as connection:
         applications.finish_send(connection, user, application_id, message_id)
         return applications.load(connection, user, application_id)
 

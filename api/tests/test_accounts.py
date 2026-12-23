@@ -4,6 +4,7 @@ import re
 from email import message_from_bytes
 from pathlib import Path
 
+import httpx
 import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -306,6 +307,74 @@ def test_limits_stop_a_flood(world, monkeypatch):
     assert codes.count(429) >= 1 and codes[0] == 200
     names = [row["who"] for row in database.execute("SELECT DISTINCT who FROM usage_counts")]
     assert not any("testclient" in name for name in names), "addresses are stored only as a hash"
+
+
+def test_one_visitor_cannot_use_up_what_everyone_shares(world, monkeypatch):
+    database, clients, _ = world
+    monkeypatch.setitem(guard.LIMITS, "search", (3, 5, 60))
+    database.execute("DELETE FROM usage_counts")
+    database.commit()
+
+    def ask(name):
+        return clients[name].post("/api/py/understand", json={"text": "internships"}).status_code
+    assert [ask("guest") for _ in range(8)] == [200] * 3 + [429] * 5
+    assert ask("asha") == 200
+
+
+@pytest.mark.parametrize("change", [("DELETE", None), ("PATCH", {"note": "Changed"})])
+def test_an_application_cannot_change_while_it_is_being_sent(world, monkeypatch, change):
+    database, clients, _ = world
+    asha = clients["asha"]
+    connect_gmail(database)
+    database.execute("DELETE FROM usage_counts")
+    database.execute("UPDATE applications SET send_started_at = send_started_at - interval '2 days'")
+    database.commit()
+    title = f"Role {change[0]}"
+    pasted = asha.post("/api/py/applications/pasted", json={"title": title, "company": "Acme", "text": BY_EMAIL}).json()
+    path, during = f"/api/py/applications/{pasted['id']}", []
+
+    def send(*_):
+        during.append(asha.request(change[0], path, json=change[1]).status_code)
+        return "gmail-1"
+
+    monkeypatch.setattr(gmail, "send", send)
+    asha.patch(path, json={"note": "Hello"})
+    shown = asha.get(f"{path}/email").json()
+    assert asha.post(f"{path}/send", json={"fingerprint": shown["fingerprint"]}).status_code == 200
+    assert during == [409]
+
+
+def test_saved_openings_have_a_limit(world, monkeypatch):
+    _, clients, _ = world
+    monkeypatch.setattr(applications, "MOST_KEPT", 0)
+    body = {"title": "Intern", "company": "X", "text": "A pasted listing with enough text."}
+    assert clients["asha"].post("/api/py/applications/pasted", json=body).status_code == 409
+
+
+def test_text_that_cannot_be_stored_is_refused(world):
+    _, clients, _ = world
+    body = {"title": "Intern", "company": "X\x00Y", "text": "A pasted listing with enough text."}
+    assert clients["asha"].post("/api/py/applications/pasted", json=body).status_code == 422
+
+
+@pytest.mark.parametrize("status, answer, expected", [
+    (400, {"error": "invalid_grant"}, gmail.NotConnected), (401, {"error": "invalid_client"}, gmail.Refused),
+])
+def test_only_an_ended_permission_is_forgotten(monkeypatch, status, answer, expected):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "x")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "x")
+    monkeypatch.setattr(gmail.httpx, "post", lambda *_, **__: httpx.Response(status, json=answer))
+    with pytest.raises(expected):
+        gmail.access_token("token")
+
+
+@pytest.mark.parametrize("reason, expected", [("insufficientPermissions", gmail.NotConnected), ("userRateLimitExceeded", gmail.Refused)])
+def test_a_sending_limit_keeps_the_permission(monkeypatch, reason, expected):
+    monkeypatch.setattr(gmail, "open_token", lambda _: "x")
+    monkeypatch.setattr(gmail, "access_token", lambda _: "x")
+    monkeypatch.setattr(gmail.httpx, "post", lambda *_, **__: httpx.Response(403, json={"error": {"errors": [{"reason": reason}]}}))
+    with pytest.raises(expected):
+        gmail.send("sealed", {"to": "a@b.test", "subject": "Hi", "body": "Hello"}, None)
 
 
 def test_export_and_deletion_are_complete(world, outbox):

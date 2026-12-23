@@ -83,4 +83,6 @@ def citable(facts: Facts) -> dict[str, str]:
         entries["city"] = f"Lives in {facts.city}"
     if facts.available_from:
         entries["available"] = f"Available from {facts.available_from}"
-    return {key: " ".join(value.split()) for key, value in entries.items()}
+    tidy = {key: " ".join(value.split()) for key, value in entries.items()}
+    # An entry that was added and left empty says nothing, such as "Work: .".
+    return {key: value for key, value in tidy.items() if re.search(r"\w", value.partition(":")[2] if ":" in value else value)}

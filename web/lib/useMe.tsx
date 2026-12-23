@@ -3,14 +3,19 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getMe, type Me } from "./account";
 
+const RETRY_AFTER_MS = 2000;
+
 type Value = { me: Me | null; refresh: () => void };
 const MeContext = createContext<Value>({ me: null, refresh: () => undefined });
 
 export function MeProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const refresh = useCallback(() => {
-    // If the account cannot be read, the public pages still work as they do for a guest.
-    getMe().then(setMe, () => setMe({ signed_in: false }));
+    // If the account cannot be read twice, the public pages still work as they do for a guest.
+    const again = () => new Promise((done) => setTimeout(done, RETRY_AFTER_MS)).then(getMe);
+    getMe()
+      .catch(again)
+      .then(setMe, () => setMe({ signed_in: false }));
   }, []);
   useEffect(refresh, [refresh]);
   const value = useMemo(() => ({ me, refresh }), [me, refresh]);

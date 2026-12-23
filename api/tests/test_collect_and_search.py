@@ -188,8 +188,11 @@ def test_api(world):
     assert reply.json()["coverage"] and reply.headers["X-Request-Id"]
     assert reply.headers["X-Content-Type-Options"] == "nosniff"
     first = client.get("/api/py/listings/first").json()
-    everything = client.get("/api/py/listings", params={"filters": "{}"}).json()
+    everything = client.get("/api/py/listings", params={"filters": '{"level": "fresher"}'}).json()
     assert (first["items"], first["upto"], first["totals"]) == (everything["items"], everything["upto"], everything["totals"])
+    unstated = client.get("/api/py/listings", params={"filters": '{"level": "fresher"}', "section": "unstated"}).json()
+    assert first["unstated"] == unstated["items"] and len(first["unstated"]) == first["totals"]["unstated"] > 0
+    assert client.post("/api/py/understand", json={"text": "jobs with salary above 999999999"}).status_code == 200
     listing = client.get(f"/api/py/listings/{reply.json()['items'][0]['id']}").json()
     assert listing["description"] and listing["sources"]
     assert client.get("/api/py/listings/999999").status_code == 404
@@ -248,3 +251,56 @@ def test_live_check_gives_up_on_a_slow_source(world, monkeypatch):
     feeds = search.relevant_feeds(database, Filters())
     assert asyncio.run(collect.live_check(lend(database), lambda _: feeds, SlowFetcher()))["slow"] == len(feeds)
     assert search.count(database, Filters()) == before
+
+
+def add_feed(database, slug):
+    collect.seed_feeds(database, [{"source": "lever", "slug": slug}])
+    return database.execute("SELECT * FROM feeds WHERE slug = %s", (slug,)).fetchone()
+
+
+def open_titles(database, feed):
+    rows = database.execute("SELECT title FROM listings WHERE feed_id = %s AND closed_at IS NULL", (feed["id"],)).fetchall()
+    return [row["title"] for row in rows]
+
+
+def test_a_listing_that_cannot_be_stored_stops_only_its_own_feed(world):
+    database, fetcher, _ = world
+    feeds = [add_feed(database, "broken"), add_feed(database, "sound")]
+    fetcher.feeds["broken"] = [job("bad", "Intern", company="Bro\x00ken")]
+    fetcher.feeds["sound"] = [job("good", "Quality Intern", "Indore, India", company="Sound")]
+    counts, _ = asyncio.run(collect.check_feeds(database, feeds, fetcher))
+    assert (counts["checked"], counts["failed"]) == (2, 1)
+    assert open_titles(database, feeds[1]) == ["Quality Intern"]
+    assert database.execute("SELECT failures FROM feeds WHERE slug = 'broken'").fetchone()["failures"] == 1
+
+
+def test_a_board_that_is_gone_does_not_leave_openings_behind(world):
+    database, fetcher, _ = world
+    feed = add_feed(database, "leaver")
+    fetcher.feeds["leaver"] = [job("left", "Leaving Intern", "Indore, India", company="Leaver")]
+    asyncio.run(collect.check_feeds(database, [feed], fetcher))
+    fetcher.feeds["leaver"] = FeedError("HTTP 404")
+    for _ in range(collect.MAX_FAILURES - 1):
+        asyncio.run(collect.check_feeds(database, [feed], fetcher))
+    assert open_titles(database, feed) == ["Leaving Intern"], "a short outage closes nothing"
+    asyncio.run(collect.check_feeds(database, [feed], fetcher))
+    assert open_titles(database, feed) == []
+
+
+def test_a_claimed_feed_is_not_checked_twice(world):
+    database, *_ = world
+    feed = add_feed(database, "busy")
+    assert [row["slug"] for row in collect.claim_feeds(database, 5, [feed["id"]], 10)] == ["busy"]
+    assert collect.claim_feeds(database, 5, [feed["id"]], 10) == []
+    assert "busy" not in [row["slug"] for row in collect.claim_feeds(database, 50)]
+
+
+def test_a_long_feed_whose_listings_cannot_be_opened_counts_as_failed(world):
+    class NoDetails(FakeFetcher):
+        async def detail(self, source, raw):
+            raise FeedError("HTTP 429")
+    fetcher = NoDetails()
+    fetcher.feeds["long"] = [job(str(n), "Intern", text="", detail_url="https://example.test") for n in range(collect.MAX_DETAILS + 1)]
+    feed = {"id": 1, "source": "smartrecruiters", "slug": "long", "company": "Long", "etag": None}
+    with pytest.raises(FeedError):
+        asyncio.run(collect.read_feed(fetcher, feed, {}))

@@ -53,7 +53,7 @@ def read_greenhouse(data, company):
     for job in data["jobs"]:
         ranges = [
             f"{pay.get('title') or 'Pay'}: {pay['min_cents'] / 100:,.0f} - {pay['max_cents'] / 100:,.0f} "
-            f"{pay['currency_type']} per year"
+            f"{pay['currency_type']}"  # The feed does not say for which period.
             for pay in job.get("pay_input_ranges") or []
         ]
         listings.append(RawListing(

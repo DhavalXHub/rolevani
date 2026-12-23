@@ -108,7 +108,8 @@ export function EmailApply({ application, onChange }: Props) {
                 variant="ghost"
                 size="lg"
                 clickAction={async () => {
-                  await connectGmail(`/apply?id=${application.id}`);
+                  const { error: refused } = await connectGmail(`/apply?id=${application.id}`);
+                  if (refused) setError("Gmail did not open. Try again, or use Open in Gmail.");
                 }}
               />
             )}

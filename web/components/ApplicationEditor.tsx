@@ -137,7 +137,11 @@ export function ApplicationEditor({ application, profile, onChange }: Props) {
       )}
       {!isChanged &&
         (method === "email" ? (
-          <EmailApply application={application} onChange={show} />
+          <EmailApply
+            key={`${application.subject}\n${application.note}`}
+            application={application}
+            onChange={show}
+          />
         ) : (
           <SiteApply application={application} profile={profile} onChange={show} />
         ))}

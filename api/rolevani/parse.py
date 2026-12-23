@@ -7,7 +7,7 @@ from functools import cache
 from rapidfuzz import fuzz, process
 
 from .classify import topics
-from .filters import Filters
+from .filters import MAX_PAY, Filters
 from .places import city_index, find_cities
 from .study import AT_ONCE, GRADUATES, MONTH, STUDY_YEAR, finishing_year, next_month
 
@@ -203,7 +203,7 @@ def parse(text, previous=None):
         amount, unit = _amount(number, unit)
         yearly = unit in {"lakh", "lpa", "l"} or amount >= 100_000
         # The filter is monthly, so a yearly figure is divided by twelve.
-        found["min_pay"] = amount // 12 if yearly else amount
+        found["min_pay"] = min(amount // 12 if yearly else amount, MAX_PAY)
         found["paid"] = True
     unpaid = reader.take(UNPAID)
     while reader.take(PAID):

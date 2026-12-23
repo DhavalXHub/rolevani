@@ -2,10 +2,9 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { usePathname } from "next/navigation";
-import { type ReactNode, useState } from "react";
-import { signIn } from "@/lib/authClient";
+import type { ReactNode } from "react";
 import { useMe } from "@/lib/useMe";
+import { useSignIn } from "@/lib/useSignIn";
 import styles from "./AccountPage.module.css";
 
 type Props = { title: string; signedOutText: string; action?: ReactNode; children: ReactNode };
@@ -13,13 +12,7 @@ type Props = { title: string; signedOutText: string; action?: ReactNode; childre
 /** The frame of every page that needs an account. Guests see what the page is for and how to sign in. */
 export function AccountPage({ title, signedOutText, action, children }: Props) {
   const { me } = useMe();
-  const path = usePathname();
-  const [error, setError] = useState("");
-
-  async function start() {
-    const { error: problem } = await signIn(path);
-    if (problem) setError("Google sign-in did not start. Try again in a minute.");
-  }
+  const { start, error } = useSignIn();
 
   return (
     <div className={styles.page}>

@@ -41,7 +41,10 @@ RANGE = re.compile(
     re.I,
 )
 MONTHLY = re.compile(r"(per[- ]month|a month|/ ?-? ?month|/ ?mo\b|\bp\.?m\.?\b|monthly|per mensem)", re.I)
-YEARLY = re.compile(r"(per annum|per[- ]year|a year|/ ?year|/ ?yr|\bp\.?a\.?\b|annual|annum|\blpa\b|\bctc\b)", re.I)
+YEARLY = re.compile(
+    r"(per annum|per[- ]year|a year|/ ?year|/ ?yr|\bp\.?a\.?\b|yearly|annual(ly)?(?! (bonus|leave|increment|hike|incentive|review))|annum)", re.I)
+IS_YEARLY = re.compile(r"\b(lpa|ctc)\b", re.I)
+IN_TOTAL = re.compile(r"\b(one[- ]time|lump ?sum|(entire|whole|full|complete) (internship|duration|period|programme?|term)|in total|total stipend)\b", re.I)
 SCALE = {"k": 1e3, "l": 1e5, "lakh": 1e5, "lac": 1e5, "lpa": 1e5, "crore": 1e7, "cr": 1e7}
 FOREIGN = re.compile(r"(?:[$€£]|\b(?:usd|eur|gbp|cad|aud|sgd|aed)\b)\s?\$?\s?\d[\d,.]*\s?k?", re.I)
 FOREIGN_PAY = re.compile(
@@ -79,6 +82,19 @@ def _statements(text):
         yield f"{sentence.rstrip(':')}: {following}" if is_heading and STARTS_WITH_AMOUNT.search(following) else sentence
 
 
+def _period(sentence, start, end):
+    """Return the period named nearest to the amount, or the one its pay word implies, or None."""
+    named = [(max(start - word.end(), word.start() - end, 0), period)
+             for period, pattern in (("month", MONTHLY), ("year", YEARLY)) for word in pattern.finditer(sentence)]
+    if named:
+        return min(named)[1]
+    if IN_TOTAL.search(sentence):
+        return None
+    if IS_YEARLY.search(sentence):
+        return "year"
+    return "month" if re.search(r"\bstipend\b", sentence, re.I) else None
+
+
 def _read_sentence(sentence):
     for match in RANGE.finditer(sentence):
         currency, low, low_unit, high, high_unit, dash, tail = match.groups()
@@ -89,15 +105,13 @@ def _read_sentence(sentence):
         shared = high_unit or ("lpa" if "lpa" in units else None)
         minimum = _amount(low, low_unit or shared)
         maximum = _amount(high, shared) if high else minimum
-        if "lpa" in units or YEARLY.search(sentence):
-            period, bounds = "year", YEARLY_BOUNDS
-        elif MONTHLY.search(sentence) or re.search(r"\bstipend\b", sentence, re.I):
-            period, bounds = "month", MONTHLY_BOUNDS
-        elif minimum >= MONTHLY_BOUNDS[1] and re.search(r"\bsalary\b", sentence, re.I):
+        period = "year" if "lpa" in units else _period(sentence, *match.span())
+        if not period and minimum >= MONTHLY_BOUNDS[1] and re.search(r"\b(salary|pay)\b", sentence, re.I):
             # No one is paid ten lakh or more a month here, so a salary this large is a yearly one.
-            period, bounds = "year", YEARLY_BOUNDS
-        else:
+            period = "year"
+        if not period:
             continue
+        bounds = YEARLY_BOUNDS if period == "year" else MONTHLY_BOUNDS
         if bounds[0] <= minimum <= maximum <= bounds[1]:
             return int(minimum), int(maximum), period
     return None
@@ -119,6 +133,10 @@ def read_pay(text, declared=None, internship=False):
             return Pay("paid", *found, quote[:MAX_QUOTE])
     if declared and re.search(r"\d", declared):
         return Pay("paid", quote=declared[:MAX_QUOTE])
+    # An amount without a clear period is quoted as it stands.
+    for quote in quotes:
+        if any(currency or dash for currency, *_, dash, _ in RANGE.findall(quote)) and not CONDITIONAL.search(quote):
+            return Pay("paid", quote=quote[:MAX_QUOTE])
     for sentence in sentences(text):
         if UNPAID.search(sentence) and re.search(r"\b(intern(ship)?|role|position|stipend)\b", sentence, re.I):
             return Pay("unpaid", quote=sentence[:MAX_QUOTE])

@@ -57,6 +57,10 @@ test("applying by email shows the exact message and offers Gmail", async ({ page
     /^https:\/\/mail\.google\.com\/mail\/\?.*jobs%40acme\.test/,
   );
   await message.getByRole("button", { name: "I sent it" }).click();
+  await expect(page.getByRole("button", { name: /Marketing Intern/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await page.goto("/tracker");
   await expect(page.getByRole("combobox", { name: "Status of Marketing Intern" })).toContainText("Applied");
 });
@@ -157,3 +161,21 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("typing is kept when a resume is added, and years can be a fraction", async ({ page }) => {
+  await signInAs(page, "Gita");
+  await page.goto("/profile");
+  await page.getByLabel("Phone").fill("+91 90000 11111");
+  await page.getByLabel("Years of work experience").pressSequentially("1.5");
+  await page.getByRole("checkbox", { name: /Store my resume/ }).check();
+  await page.getByLabel("Resume file").setInputFiles(resume);
+  await expect(page.getByText("We filled the empty fields from your resume.")).toBeVisible();
+  await expect(page.getByLabel("Phone")).toHaveValue("+91 90000 11111");
+  await expect(page.getByLabel("Years of work experience")).toHaveValue("1.5");
+  await page.getByLabel("Years of work experience").fill("one");
+  await page.getByRole("button", { name: "Everything here is correct" }).click();
+  await expect(page.getByText("Write years as numbers")).toBeVisible();
+  await page.getByLabel("Years of work experience").fill("1.5");
+  await page.getByRole("button", { name: "Everything here is correct" }).click();
+  await expect(page.getByText("Your profile is confirmed.")).toBeVisible();
+});

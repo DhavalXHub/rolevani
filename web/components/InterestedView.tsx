@@ -23,23 +23,27 @@ export function InterestedView() {
 
   async function prepare() {
     setError("");
-    const failed: string[] = [];
-    for (const id of chosen) {
+    const failed: Application[] = [];
+    let reason = "";
+    for (const entry of saved.filter(({ id }) => chosen.includes(id))) {
       try {
-        await draftApplication(id);
+        const drafted = await draftApplication(entry.id);
+        setData((entries) => entries?.map((other) => (other.id === entry.id ? drafted : other)) ?? null);
       } catch (problem) {
-        failed.push((problem as Error).message);
+        failed.push(entry);
+        reason = (problem as Error).message;
       }
     }
-    if (failed[0]) setError(failed[0]);
-    if (failed.length < chosen.length) router.push("/apply");
+    if (failed.length === 0) return router.push("/apply");
+    setChosen(failed.map(({ id }) => id));
+    setError(`Not prepared: ${failed.map(({ snapshot }) => snapshot.title).join(", ")}. ${reason}`);
   }
 
   async function remove(entry: Application) {
     try {
       await deleteApplication(entry.id);
-      setData((data ?? []).filter((other) => other.id !== entry.id));
-      setChosen(chosen.filter((id) => id !== entry.id));
+      setData((entries) => entries?.filter((other) => other.id !== entry.id) ?? null);
+      setChosen((ids) => ids.filter((id) => id !== entry.id));
     } catch (problem) {
       setError((problem as Error).message);
     }
@@ -60,7 +64,7 @@ export function InterestedView() {
       {isPasting && (
         <PasteListing
           onSaved={(entry) => {
-            setData([entry, ...(data ?? [])]);
+            setData((entries) => [entry, ...(entries ?? [])]);
             setIsPasting(false);
           }}
         />

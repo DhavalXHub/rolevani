@@ -12,6 +12,8 @@ from .profile import Facts
 from .sources import RawListing
 
 SENDS_A_DAY = 10
+MOST_KEPT = 500
+ALREADY_SENT = "This application was already sent."
 FORM_HOSTS = re.compile(r"(job-)?boards(\.eu)?\.greenhouse\.io|jobs(\.eu)?\.lever\.co|jobs\.ashbyhq\.com")
 SNAPSHOT = ("title", "company", "description", "listing_url", "apply_url", "apply_email", "level", "cities", "workplace",
             "pay_status", "pay_min", "pay_max", "pay_period", "pay_quote", "duration_months", "warnings", "location_text")
@@ -43,10 +45,11 @@ def record(connection, application_id, what):
     connection.execute("INSERT INTO application_events (application_id, what) VALUES (%s, %s)", (application_id, what))
 
 
-def load(connection, user, application_id):
+def load(connection, user, application_id, lock=False):
+    """Read one application. With `lock`, nothing else can change or send it until this transaction ends."""
     row = connection.execute(
         f"""SELECT {FIELDS} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
-            WHERE application.id = %s AND application.user_id = %s""",  # noqa: S608  constant columns
+            WHERE application.id = %s AND application.user_id = %s {"FOR UPDATE OF application" if lock else ""}""",  # noqa: S608  constants
         (application_id, user.id),
     ).fetchone()
     if row is None:
@@ -57,7 +60,7 @@ def load(connection, user, application_id):
 def load_all(connection, user):
     rows = connection.execute(
         f"""SELECT {FIELDS} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
-            WHERE application.user_id = %s ORDER BY application.updated_at DESC, application.id DESC LIMIT 500""",  # noqa: S608
+            WHERE application.user_id = %s ORDER BY application.updated_at DESC, application.id DESC""",  # noqa: S608
         (user.id,),
     ).fetchall()
     return [row | {"method": method(row["snapshot"])} for row in rows]
@@ -73,6 +76,9 @@ def events(connection, user, application_id):
 
 
 def _add(connection, user, listing_id, snapshot):
+    kept = connection.execute("SELECT count(*) AS n FROM applications WHERE user_id = %s", (user.id,)).fetchone()["n"]
+    if kept >= MOST_KEPT:
+        raise HTTPException(409, f"You can keep {MOST_KEPT} openings. Remove some you no longer need, then save this one.")
     # DO UPDATE without a change, so that saving twice returns the first one.
     row = connection.execute(
         """INSERT INTO applications (user_id, listing_id, snapshot, subject) VALUES (%s, %s, %s, %s)
@@ -107,7 +113,7 @@ def save_pasted(connection, user, title, company, text, link):
 
 
 def update(connection, user, application_id, changes):
-    before = load(connection, user, application_id)
+    before = load(connection, user, application_id, lock=True)
     if before["send_started_at"] and changes.keys() & {"subject", "note"}:
         raise HTTPException(409, "This application was already sent, so its message cannot change.")
     if "answers" in changes:
@@ -162,9 +168,9 @@ def claim_send(connection, user, application_id, seen):
     """Reserve the one and only send of this application, or say why not. Returns the message."""
     with connection.transaction():
         connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (user.id,))
-        application = load(connection, user, application_id)
+        application = load(connection, user, application_id, lock=True)
         if application["send_started_at"]:
-            raise HTTPException(409, "This application was already sent.")
+            raise HTTPException(409, ALREADY_SENT)
         message = preview(connection, user, application)
         if message["fingerprint"] != seen:
             raise HTTPException(409, "The message changed after you reviewed it. Check it again before sending.")

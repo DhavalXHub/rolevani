@@ -5,8 +5,11 @@ import { sealToken } from "./sealToken";
 
 export const GMAIL_SEND = "https://www.googleapis.com/auth/gmail.send";
 
-// Password sign-in exists only for automated tests. It cannot be turned on in production.
-export const isTestSignInOn = process.env.TEST_SIGN_IN === "on" && process.env.VERCEL_ENV !== "production";
+// Password sign-in exists only for automated tests, on this computer or on a protected preview.
+const isTestPlace =
+  process.env.VERCEL_ENV === "preview" ||
+  (!process.env.VERCEL && /^http:\/\/localhost(:|$)/.test(process.env.BETTER_AUTH_URL ?? ""));
+export const isTestSignInOn = process.env.TEST_SIGN_IN === "on" && isTestPlace;
 
 type Tokens = {
   accessToken?: string | null;

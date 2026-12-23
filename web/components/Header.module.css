@@ -88,3 +88,8 @@
     padding-inline: clamp(4px, 1.6vw, 8px);
   }
 }
+
+.problem {
+  margin: 0;
+  font-size: 14px;
+}

@@ -49,3 +49,34 @@ test("a blocked microphone is explained, and typing still works", async ({ page 
   await page.keyboard.press("Enter");
   await expect(page.locator("[aria-label='Matching openings'] li")).toHaveCount(1);
 });
+
+test("a voice service that is off says so, and leaving the page stops the microphone", async ({ page }) => {
+  await page.route("**/api/py/transcribe", (route) =>
+    route.fulfill({ status: 503, json: { detail: "Voice search is not available right now." } }),
+  );
+  await page.addInitScript(() => {
+    Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined, tracks: [] });
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const stream = await ask(wanted);
+      (window as unknown as { tracks: MediaStreamTrack[] }).tracks.push(...stream.getTracks());
+      return stream;
+    };
+  });
+  const states = () =>
+    page.evaluate(() =>
+      (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map((track) => track.readyState),
+    );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search by voice" }).click();
+  await expect(page.getByRole("button", { name: "Search by voice" })).toBeDisabled();
+  await expect(page.getByText("Listening.")).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "Stop listening" }).click();
+  await expect(page.getByText("Voice search is not available right now.")).toBeVisible();
+  await page.getByRole("button", { name: "Search by voice" }).click();
+  await page.getByRole("link", { name: "Tracker" }).click();
+  await page.waitForTimeout(700);
+  expect(await states()).toEqual(["ended", "ended"]);
+});

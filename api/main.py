@@ -7,6 +7,7 @@ import uuid
 from typing import Annotated
 
 import httpx
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
@@ -75,6 +76,13 @@ async def record_request(request: Request, call_next):
 async def invalid_request(request: Request, error: RequestValidationError):
     fields = sorted({str(part["loc"][-1]) for part in error.errors()})
     return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
+
+
+@app.exception_handler(psycopg.DataError)
+@app.exception_handler(UnicodeEncodeError)
+async def text_that_cannot_be_stored(request: Request, error: Exception):
+    return JSONResponse({"detail": "That text has a character that cannot be stored. Remove it and try again.",
+                         "request_id": request.state.request_id}, 422)
 
 
 def best_matches(connection, facts, filters, section, offset, upto):
@@ -221,16 +229,18 @@ def list_first():
 
 
 def list_newest(connection):
-    filters = Filters()
+    """The start page opens on internships and fresher jobs. See START_FILTERS in web/lib/types.ts."""
+    filters = Filters(level="fresher")
     upto = connection.execute("SELECT coalesce(max(id), 1) AS newest FROM listings").fetchone()["newest"]
     return {
         "items": search.find(connection, filters, upto=upto), "upto": upto,
-        "totals": {"confirmed": search.count(connection, filters), "unstated": 0},
+        "unstated": search.find(connection, filters, "unstated", upto=upto),
+        "totals": {name: search.count(connection, filters, name) for name in ("confirmed", "unstated")},
         "suggestions": [], "coverage": search.coverage(connection),
     }
 
 
-@app.get("/api/py/listings/new")
+@app.get("/api/py/listings/new", dependencies=[limit("search")])
 def look_for_changes(
     filters: SearchFilters,
     after: Annotated[int, Query(ge=1)],

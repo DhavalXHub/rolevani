@@ -1,10 +1,10 @@
 import { SearchView } from "@/components/SearchView";
-import type { SearchReply } from "@/lib/types";
+import type { FirstReply } from "@/lib/types";
 
 const MOST_WAIT_MS = 1500;
 
 /** The newest openings, or nothing when the API is slow, in which case the browser asks for them itself. */
-async function newest(): Promise<SearchReply | null> {
+async function newest(): Promise<FirstReply | null> {
   const origin = process.env.BETTER_AUTH_URL ?? `https://${process.env.VERCEL_URL}`;
   try {
     const reply = await fetch(`${origin}/api/py/listings/first`, {

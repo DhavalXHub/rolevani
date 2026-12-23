@@ -33,6 +33,22 @@ class FeedError(Exception):
     pass
 
 
+BROKEN = re.compile("[\x00\ud800-\udfff]")
+
+
+def read_json(body):
+    """Read a feed without the characters that the database cannot store, such as half of a cut-off emoji."""
+    def tidy(value):
+        if isinstance(value, str):
+            return BROKEN.sub("", value)
+        if isinstance(value, list):
+            return [tidy(entry) for entry in value]
+        if isinstance(value, dict):
+            return {key: tidy(entry) for key, entry in value.items()}
+        return value
+    return tidy(json.loads(body))
+
+
 def check_url(url):
     parts = urlsplit(url)
     host = parts.hostname or ""
@@ -116,7 +132,7 @@ class Fetcher:
             body, new_etag = await self.get(url, None if source.page_size else etag)
             if body is None:
                 return None
-            data = json.loads(body)
+            data = read_json(body)
             found = source.read(data, company)
             listings += found
             if source.page_size and len(listings) >= data["totalFound"]:
@@ -137,7 +153,7 @@ class Fetcher:
                     if not found:
                         raise
                     return list(found.values())
-                listings = source.read(json.loads(body), company)
+                listings = source.read(read_json(body), company)
                 if not listings:
                     break
                 found |= {raw.external_id: raw for raw in listings}
@@ -153,7 +169,7 @@ class Fetcher:
 
     async def detail(self, source_name, listing):
         body, _ = await self.get(listing.detail_url)
-        SOURCES[source_name].read_detail(json.loads(body), listing)
+        SOURCES[source_name].read_detail(read_json(body), listing)
 
 
 def new_client():
