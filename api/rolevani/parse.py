@@ -46,6 +46,10 @@ SORTS = (
 )
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
                 "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "chhe": 6}
+TENS = {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "twenty": 20, "twenty five": 25,
+        "thirty": 30, "forty": 40, "fifty": 50, "das": 10, "pandrah": 15, "bees": 20, "pachees": 25, "tees": 30, "pachas": 50}
+# Speech gives "ten thousand" and Hindi gives "das hazar". Both become "10 thousand".
+SPOKEN_AMOUNT = re.compile(r"\b(" + "|".join(sorted(NUMBER_WORDS | TENS, key=len, reverse=True)) + r"|\d{1,3}) (thousand|hazaar|hazar|hajar|lakhs?)\b")
 SKILLS = {
     "python", "java", "javascript", "typescript", "react", "angular", "vue", "node", "nodejs", "django", "flask",
     "fastapi", "spring", "sql", "mysql", "postgres", "mongodb", "excel", "tableau", "power bi", "figma", "photoshop",
@@ -156,9 +160,15 @@ def _correct_spelling(text, corrections):
     return " ".join(fixed)
 
 
+def _spoken_amount(match):
+    number, unit = match.groups()
+    return f"{(NUMBER_WORDS | TENS).get(number, number)} {unit if unit.startswith('lakh') else 'thousand'}"
+
+
 def parse(text, previous=None):
     """Read a sentence. With `previous`, a follow-up such as "only remote ones" changes that search."""
     lowered = re.sub(r"[“”\"!?]", " ", text.lower()).replace("’", "'")
+    lowered = SPOKEN_AMOUNT.sub(_spoken_amount, lowered)
     corrections = {}
     reader = _Reader(_correct_spelling(re.sub(r"[ \t\n]+", " ", lowered), corrections))
     found = {}

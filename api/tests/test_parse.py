@@ -56,3 +56,13 @@ def test_hostile_text_is_read_quickly(text):
 def test_hostile_text_stays_text():
     found = parse("'; DROP TABLE listings; -- <script>alert(1)</script>").filters
     assert found.city is None and len(found.words) <= 120
+
+
+@pytest.mark.parametrize("text, amount", [
+    ("internships with at least ten thousand rupees stipend", 10_000),
+    ("das hazar se zyada stipend wali internship", 10_000),
+    ("internships paying at least 20000", 20_000),
+    ("jobs with a salary of six lakh", 50_000),
+])
+def test_amounts_said_in_words(text, amount):
+    assert parse(text).filters.min_pay == amount

@@ -7,13 +7,12 @@
     "percent": 99.2
    },
    "test": {
-    "right": 44,
+    "right": 45,
     "of": 55,
-    "percent": 80.0
+    "percent": 81.8
    },
    "wrong_in_test": [
     "bina experience wali job ahmedabad mein",
-    "10 hazar se zyada stipend wali internship",
     "grphic designer jobs",
     "jobs with 12 lpa package",
     "node js backend jobs",
@@ -45,7 +44,55 @@
    ]
   }
  },
- "voice": null,
+ "voice": {
+  "word_error_rate_percent": 10.1,
+  "same_words": {
+   "right": 28,
+   "of": 40,
+   "percent": 70.0
+  },
+  "same_filters": {
+   "right": 32,
+   "of": 40,
+   "percent": 80.0
+  },
+  "wrong": [
+   {
+    "said": "machine learning internships within one hundred kilometres of Vadodara",
+    "heard": "Machine learning internships within 100 kilometers of Bhudodra."
+   },
+   {
+    "said": "mechanical internships in Rajkot",
+    "heard": "Mechanical internships in Rochcote."
+   },
+   {
+    "said": "software jobs in Chennai for freshers",
+    "heard": "Software jobs in Chennai for pressures."
+   },
+   {
+    "said": "cloud jobs in Pune",
+    "heard": "Cloud jobs and puns."
+   },
+   {
+    "said": "sales jobs in Jaipur",
+    "heard": "Sales jobs in Jailbura."
+   },
+   {
+    "said": "robotics internships in Chennai",
+    "heard": "Robotics internships in China."
+   },
+   {
+    "said": "android internships in Kochi",
+    "heard": "Android internships in Kaqi."
+   },
+   {
+    "said": "graphic design internships with stipend",
+    "heard": "Graphic design internships with Skype and"
+   }
+  ],
+  "seconds_p50": 0.54,
+  "seconds_p95": 0.72
+ },
  "listings_tune": {
   "pay": {
    "right": 119,
@@ -108,6 +155,8 @@
    "right": 112,
    "of": 120,
    "percent": 93.3,
+   "precision_percent": 82.2,
+   "recall_percent": 100.0,
    "merged_wrongly": 8,
    "missed": 0
   }
