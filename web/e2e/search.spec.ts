@@ -222,7 +222,7 @@ test("the start page shows internships and fresher jobs, with a filter that can 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Experience" })).toContainText("Students and freshers");
+  await expect(page.getByRole("combobox", { name: "Experience" })).toContainText("Student or fresher");
   await expect(page.locator(results)).toHaveCount(ON_START_PAGE);
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(page).toHaveURL(/filters=%7B%7D/);

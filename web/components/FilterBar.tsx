@@ -35,7 +35,7 @@ const WORKPLACES: Option[] = [
   { value: "office", label: "In office" },
 ];
 const LEVELS: Option[] = [
-  { value: "fresher", label: "Students and freshers" },
+  { value: "fresher", label: "Student or fresher" },
   { value: "experienced", label: "Experienced" },
 ];
 const DURATIONS: Option[] = [

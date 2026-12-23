@@ -24,6 +24,10 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: "nearest", label: "Nearest" },
 ];
 
+const INITIALS =
+  /\b(ai|aiml|apm|asic|bdr|bim|cad|hr|hvac|ml|nlp|qa|scm|sde|sdet|sdr|seo|soc|sre|ui|ux|vlsi)\b/g;
+const withInitials = (words: string) => words.replace(INITIALS, (word) => word.toUpperCase());
+
 export function SearchView({ first }: { first: FirstReply | null }) {
   const { me } = useMe();
   const search = useSearch(first);
@@ -55,7 +59,7 @@ export function SearchView({ first }: { first: FirstReply | null }) {
     ? [
         ...Object.entries(understood.corrections).map(([typed, read]) => `Read “${typed}” as “${read}”.`),
         understood.topic_includes.length
-          ? `This field covers ${understood.topic_includes.slice(0, 6).join(", ")}.`
+          ? `This field covers ${understood.topic_includes.slice(0, 6).map(withInitials).join(", ")}.`
           : "",
         understood.unexplained.length ? `Not used: “${understood.unexplained.join(" ")}”.` : "",
       ].filter(Boolean)
