@@ -5,12 +5,11 @@ import re
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import llm
-from .profile import Facts, citable
+from .profile import CONTACT, Facts, citable
 from .skills import find_skills
 
 QUESTIONS = ("Why are you interested in this role?", "Describe work or a project that fits this role.")
 MAX_LISTING = 5_000
-CONTACT = re.compile(r"https?://|www\.|\S+@\S+|\+?\d[\d -]{8,}\d")
 CLAIM = re.compile(
     r"\b(i|my|we)\b.{0,30}\b(have|had|has|am|was|were|built|led|made|created|developed|worked|completed|graduated|studied|"
     r"studying|designed|managed|won|earned|know|experienced?|skilled|proficient|expert|hold|certified|interned|published|improved|increased)\b", re.I)

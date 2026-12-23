@@ -1,4 +1,6 @@
-"""Score every saved evaluation set and write the numbers to docs/evaluation.json. Needs no key and no network.
+"""Score every saved evaluation set and write the numbers to docs/evaluation.json and into docs/EVALUATION.md.
+
+Needs no key and no network.
 
 From api/:  PYTHONPATH=.;../eval  uv run python ../eval/run.py
 """
@@ -105,12 +107,55 @@ def searches():
     return result
 
 
+def of(score):
+    return f"{score['right']} of {score['of']} ({score['percent']}%)"
+
+
+def tables(scores):
+    """The numbers in docs/EVALUATION.md, so that nobody copies them by hand."""
+    asked, heard, tune, test = scores["requests"], scores["voice"], scores["listings_tune"], scores["listings_test"]
+    first, latest = scores["duplicate_pairs"]["merged_first_run"], scores["duplicate_pairs"]["merged_latest"]
+    top, forms, live, speed = scores["search_top_ten"], scores["forms"], scores["live"], scores["speed"]
+    recheck = live["recheck"]["total"]
+    delay = "; ".join(f"{row['source']} {row['minutes_p50']} minutes in the middle, {row['minutes_p95']} at the slow end ({row['new_openings']} openings)"
+                      for row in live["delay_until_shown"])
+    rows = [
+        ("Requests, all filters right: tuning set", f"{of(asked['rules_only']['tune'])} rules only; {of(asked['with_model']['tune'])} with a model"),
+        ("Requests, all filters right: **test set**", f"{of(asked['rules_only']['test'])} rules only; **{of(asked['with_model']['test'])} with a model**"),
+        ("Voice: word error rate", f"{heard['word_error_rate_percent']}%"),
+        ("Voice: same filters as the typed sentence", of(heard["same_filters"])),
+        ("Voice: time to text", f"{heard['seconds_p50']} s in the middle, {heard['seconds_p95']} s at the slow end"),
+        *((f"Listings, {name}: tuning set / **test set**", f"{of(tune[field])} / **{of(test[field])}**") for field, name in (("pay", "pay"), ("cities", "city"), ("posted", "date"))),
+        ("Duplicates, first run", f"{of(first)}; precision {first['precision_percent']}%, recall {first['recall_percent']}%"),
+        ("Duplicates, latest", f"{of(latest)}; precision {latest['precision_percent']}%, recall {latest['recall_percent']}%; {latest['merged_wrongly']} merged wrongly, {latest['missed']} missed"),
+        ("Search, top ten results that fit: first run / latest", f"{of(top['searches_first_run'])} / {of(top['searches_latest'])}, from {top['searches_latest']['searches']} searches"),
+        ("Form filling", f"{forms['forms']} forms, {forms['fields']} fields: {forms['filled_correctly']} filled correctly, {forms['left_blank_correctly']} rightly left blank, "
+                         f"{forms['wrong']} wrong, {forms['blank_but_known']} blank though known"),
+        ("Freshness: shown as open but gone at the source", f"{recheck['wrongly_open']} of {recheck['shown']} openings ({100 * recheck['wrongly_open'] / recheck['shown']:.1f}%), in {recheck['feeds']} feeds"),
+        ("Freshness: at the source but not shown yet", f"{recheck['not_shown_yet']} of {recheck['at_source']}"),
+        ("Freshness: from posting to appearing", delay),
+        ("Refresh runs finished", str(len(live["refresh_runs"]))),
+        ("Speed on the public site, sentence to results", f"{speed['sentence to results']['p50']} ms in the middle, {speed['sentence to results']['p95']} ms at the slow end, {speed['sentence to results']['count']} searches"),
+    ]
+    near = live["near_ahmedabad"]
+    supply = [("Ahmedabad, Gandhinagar and Sanand", near["internships"], near["fresher_jobs"], near["openings"]),
+              *((row["source"], row["internships"], row["fresher_jobs"], row["openings"]) for row in live["by_source"])]
+    return "\n".join([
+        "| Test | Result |", "|---|---|", *(f"| {name} | {value} |" for name, value in rows), "",
+        f"Openings on the site at {live['measured_at'][:16].replace('T', ' ')} UTC:", "",
+        "| Where | Internships | Fresher jobs | All openings |", "|---|---|---|---|", *("| " + " | ".join(str(cell) for cell in row) + " |" for row in supply), "",
+        "| City | Internships | All openings |", "|---|---|---|", *(f"| {row['city']} | {row['internships']} | {row['openings']} |" for row in live["by_city"])])
+
+
 def main():
     scores = {"requests": requests(), "voice": voice(), "listings_tune": listings("listings.json"),
               "listings_test": listings("listings_test.json"), "duplicate_pairs": pairs(), "search_top_ten": searches(),
-              "live": load("live.json")}
+              "forms": load("forms.json"), "live": load("live.json"), "speed": load("speed.json")}
     path = HERE.parent / "docs/evaluation.json"
     path.write_text(json.dumps(scores, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    page = HERE.parent / "docs/EVALUATION.md"
+    before, _, rest = page.read_text(encoding="utf-8").partition("<!-- scores -->\n")
+    page.write_text(f"{before}<!-- scores -->\n{tables(scores)}\n<!-- end -->{rest.partition('<!-- end -->')[2]}", encoding="utf-8", newline="\n")
     print(json.dumps(scores, indent=1, ensure_ascii=False))
 
 

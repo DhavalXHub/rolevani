@@ -1,7 +1,7 @@
 // Which details belong in which field. A label must match a whole pattern, because a wrong answer is worse than a blank.
 
 const PRIVATE_QUESTION =
-  /gender|sex\b|race|ethnic|disab|veteran|religio|caste|marital|pregnan|sexual|orientation|pronoun|birth|\bage\b|aadhaar|\bpan\b|passport|bank|account number|password|salary|ctc|compensation|visa|sponsor|authori[sz]ed|criminal|convict|relative|refer|emergency|parent|father|mother|spouse/i;
+  /gender|sex\b|race|ethnic|disab|veteran|religio|caste|marital|pregnan|sexual|orientation|pronoun|birth|\bage\b|aadhaar|\bpan\b|passport|bank|account number|password|salary|ctc|compensation|visa|sponsor|authori[sz]ed|criminal|convict|relative|\brefer|emergency|parent|father|mother|spouse/i;
 
 const FIELDS = [
   [/^(full |your |legal |candidate )?name$/, (facts) => facts.full_name],

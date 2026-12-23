@@ -1,10 +1,11 @@
+import re
 import time
 from pathlib import Path
 
 import pytest
 
 from rolevani import draft, llm, resume
-from rolevani.profile import Facts, Project, Study, citable
+from rolevani.profile import Facts, Project, Study, Work, citable
 
 FACTS = Facts(full_name="Asha Test", email="asha@example.test", phone="+91 98765 43210", city="Ahmedabad", skills=["Python", "SQL"],
               studies=[Study(course="B.Tech", school="Test University", end_year=2027)],
@@ -87,3 +88,20 @@ def test_a_long_word_does_not_slow_the_reading_of_a_resume():
     started = time.perf_counter()
     resume.suggest_facts("a" * 30_000)
     assert time.perf_counter() - started < 1
+
+
+def test_contact_details_inside_a_project_never_reach_the_model():
+    details = "A chat app in Python 3 for 2,000 users. Code: https://github.com/asha/chat or github.com/asha. Contact asha@example.com, +91 98765 43210."
+    text = " ".join(citable(Facts(full_name="A B", email="a@b.test", projects=[Project(name="Chat", details=details)])).values())
+    assert not any(secret in text for secret in ("github.com", "asha@", "98765")), text
+    assert "A chat app in Python 3 for 2,000 users." in text
+
+
+def test_degrees_dates_and_tools_are_not_contact_details():
+    facts = Facts(full_name="A B", email="a@b.test", skills=["ASP.NET", "Socket.io"],
+                  studies=[Study(course="B.Com", school="Mumbai University", end_year=2027)],
+                  work=[Work(role="Sales intern", organisation="Acme", dates="2023 - 2024", details="Sold tea.")])
+    text = " ".join(citable(facts).values())
+    assert all(kept in text for kept in ("B.Com", "ASP.NET", "Socket.io", "2023 - 2024")), text
+    hidden = citable(Facts(full_name="A B", email="a@b.test", projects=[Project(name="Site", details="See asha.dev, call 98765 43210 or 098-765-43210")]))
+    assert not re.search(r"asha|987|432", hidden["project-1"]), hidden

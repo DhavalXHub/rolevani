@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getMe, type Me } from "./account";
+import { authClient } from "./authClient";
 
 const RETRY_AFTER_MS = 2000;
 
@@ -15,7 +16,14 @@ export function MeProvider({ children }: { children: ReactNode }) {
     const again = () => new Promise((done) => setTimeout(done, RETRY_AFTER_MS)).then(getMe);
     getMe()
       .catch(again)
-      .then(setMe, () => setMe({ signed_in: false }));
+      .then(
+        (found) => {
+          setMe(found);
+          // Only this address extends a sign-in, so that someone who comes back each week stays signed in.
+          if (found.signed_in) void authClient.getSession();
+        },
+        () => setMe({ signed_in: false }),
+      );
   }, []);
   useEffect(refresh, [refresh]);
   const value = useMemo(() => ({ me, refresh }), [me, refresh]);

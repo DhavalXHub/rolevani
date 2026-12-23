@@ -113,7 +113,8 @@ export function useSearch(first: FirstReply | null) {
     const request = readRequest();
     setFirstRequest(request);
     if (request) void askFrom(request, NO_FILTERS);
-    else if (!first) void run(readAddress());
+    // Going back restores the start page as it came, while the address holds a later search.
+    else if (!first || window.location.search) void run(readAddress());
     return () => running.current?.abort();
   }, [run, askFrom, first]);
 
@@ -121,14 +122,18 @@ export function useSearch(first: FirstReply | null) {
   const shown = useRef<number[]>([]);
   shown.current = [...(reply?.items ?? []), ...unstated].slice(0, MOST_CHECKED).map(({ id }) => id);
 
+  const latestUnstated = useRef(unstated);
+  latestUnstated.current = unstated;
+
   const removeClosed = useCallback((closed: Set<number>) => {
     const isOpen = ({ id }: Listing) => !closed.has(id);
+    const goneBelow = latestUnstated.current.filter((listing) => closed.has(listing.id)).length;
     setUnstated((items) => items.filter(isOpen));
     setReply((current) => {
       if (!current) return current;
       const items = current.items.filter(isOpen);
       const confirmed = current.totals.confirmed - (current.items.length - items.length);
-      return { ...current, items, totals: { ...current.totals, confirmed } };
+      return { ...current, items, totals: { confirmed, unstated: current.totals.unstated - goneBelow } };
     });
   }, []);
 

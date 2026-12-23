@@ -3,13 +3,13 @@ import time
 import pytest
 
 from rolevani.classify import (
+    asked_years,
     read_apply_email,
     read_duration_months,
     read_level,
     read_topics,
     read_warnings,
 )
-from rolevani.match import YEARS
 from rolevani.pay import read_pay
 from rolevani.places import city_index, distance_km, find_cities, read_location, read_workplace
 from rolevani.text import plain_text
@@ -253,9 +253,78 @@ def test_only_a_denial_about_the_fee_counts(text, codes):
 ])
 def test_no_listing_makes_reading_slow(text):
     started = time.perf_counter()
-    list(YEARS.finditer(plain_text(text)))
+    asked_years(plain_text(text))
     assert time.perf_counter() - started < 1
 
 
 def test_a_comparison_is_not_a_tag():
     assert plain_text("<p>Score 5 < 6 and up</p><!-- <b>old</b> --><p>Next</p>") == "Score 5 < 6 and up\n\nNext"
+
+
+@pytest.mark.parametrize("text", ["Stipend: ₹3,000 per week", "Stipend: ₹1,000/day", "Salary: ₹500 an hour, paid hourly"])
+def test_pay_by_the_day_or_week_is_quoted_and_not_called_monthly(text):
+    pay = read_pay(text)
+    assert (pay.status, pay.maximum, pay.period, pay.quote) == ("paid", None, None, text)
+
+
+@pytest.mark.parametrize("text, low, high", [
+    ("Stipend: 15000 per month", 15_000, 15_000),
+    ("Stipend: 10k per month", 10_000, 10_000),
+    ("Stipend - 8000 to 12000 per month", 8_000, 12_000),
+    ("Salary: 20,000 to 25,000 per month", 20_000, 25_000),
+    ("Stipend: ₹10,000 per month plus travel allowance", 10_000, 10_000),
+    ("Salary: ₹25,000 per month and medical insurance", 25_000, 25_000),
+])
+def test_pay_without_a_rupee_sign_or_with_a_benefit_after_it(text, low, high):
+    pay = read_pay(text)
+    assert (pay.status, pay.minimum, pay.maximum, pay.period) == ("paid", low, high, "month")
+
+
+@pytest.mark.parametrize("text", [
+    "Stipend 2027 batch", "Compensation includes ₹5,00,000 health insurance", "Salary and ₹5,00,000 accident insurance",
+    "Salary depends on closing 5000 calls per quarter", "Compensation, ₹5,00,000 medical cover",
+    "Base salary: 120,000 to 150,000 per year",
+])
+def test_other_numbers_near_a_pay_word_are_not_pay(text):
+    assert read_pay(text).status == "unstated"
+
+
+@pytest.mark.parametrize("title, text, level", [
+    ("Software Engineer", "We have over 25 years of experience in logistics.\nFreshers can apply.", "fresher"),
+    ("Software Engineer", "0-1 years of experience required.\nOur founders have 20 years of experience.", "fresher"),
+    ("Lead Generation Executive", "Freshers welcome", "fresher"),
+    ("Software Engineer", "We are looking for someone with 4 years of experience.", "experienced"),
+    ("Software Engineer", "Our ideal candidate has 5+ years of experience.", "experienced"),
+    ("Lead Engineer", "", "experienced"),
+])
+def test_years_a_company_boasts_of_are_not_asked_of_the_applicant(title, text, level):
+    assert read_level(title, text) == level
+
+
+@pytest.mark.parametrize("text", [
+    "The base salary range for this role is $98,000 - $115,000 per year.", "Compensation: $150K–$300K per year",
+    "Estimated annual salary is between €116,000 - €182,000.", "Salary: we give a $800/month remote work stipend",
+])
+def test_other_currencies_are_never_read_as_rupees(text):
+    pay = read_pay(text)
+    assert (pay.minimum, pay.maximum) == (None, None)
+
+
+def test_a_bare_remote_with_another_country_is_not_open_to_india():
+    assert not read_location(["Remote"], "US", True).suits_india
+    assert read_location(["Remote - Global"], "US", True).open_remote
+    assert read_location(["Remote"], "", True).open_remote
+    assert read_location(["Remote"], "IN", True).in_india
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Stipend: ₹15,000 per month + PPO opportunity", ("paid", 15000)),
+    ("Stipend: ₹5,000-10,000 per month based on performance", ("paid", 10000)),
+    ("You may earn a stipend of ₹10,000 per month based on performance", ("unstated", None)),
+    ("After conversion the salary is ₹50,000 per month", ("unstated", None)),
+    ("Stipend: possible after 2 months, ₹5,000 per month", ("unstated", None)),
+])
+def test_a_stated_stipend_beside_a_later_promise(text, expected):
+    pay = read_pay(text, None, True)
+    assert (pay.status, pay.maximum) == expected
+    assert pay.quote is None or pay.quote == text

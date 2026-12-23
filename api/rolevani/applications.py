@@ -57,9 +57,11 @@ def load(connection, user, application_id, lock=False):
     return row | {"method": method(row["snapshot"])}
 
 
-def load_all(connection, user):
+def load_all(connection, user, with_text=False):
+    """Return a user's applications. Without the text of each listing, hundreds of them stay a small answer."""
+    fields = FIELDS if with_text else FIELDS.replace("application.snapshot,", "application.snapshot - 'description' AS snapshot,")
     rows = connection.execute(
-        f"""SELECT {FIELDS} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
+        f"""SELECT {fields} FROM applications application LEFT JOIN listings listing ON listing.id = application.listing_id
             WHERE application.user_id = %s ORDER BY application.updated_at DESC, application.id DESC""",  # noqa: S608
         (user.id,),
     ).fetchall()
@@ -116,6 +118,9 @@ def update(connection, user, application_id, changes):
     before = load(connection, user, application_id, lock=True)
     if before["send_started_at"] and changes.keys() & {"subject", "note"}:
         raise HTTPException(409, "This application was already sent, so its message cannot change.")
+    if before["status"] == "interested" and changes.get("note", "").strip():
+        # Writing a note is preparing. The Interested page would otherwise offer to replace it with a draft.
+        changes.setdefault("status", "prepared")
     if "answers" in changes:
         changes["answers"] = json.dumps(changes["answers"])
     if changes:

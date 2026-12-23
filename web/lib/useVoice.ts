@@ -68,14 +68,16 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       for (const track of stream.getTracks()) track.stop();
       return;
     }
-    const stopMeter = watchLevel(stream, setLevel);
+    const Recognizer =
+      (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
+    // On Android only one of them can hear the microphone, so the recogniser gets it and there is no meter.
+    const isShared = !(Recognizer && /Android/i.test(navigator.userAgent));
+    const stopMeter = isShared ? watchLevel(stream, setLevel) : () => undefined;
     const release = () => {
       stopMeter();
       for (const track of stream.getTracks()) track.stop();
     };
     setState("listening");
-    const Recognizer =
-      (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
 
     const record = () => {
       const recorder = new MediaRecorder(stream);
@@ -117,6 +119,16 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       record();
       return;
     }
+    if (!isShared) release();
+    const listenAgain = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (own === attempt.current) record();
+        else release();
+      } catch {
+        if (own === attempt.current) setState("blocked");
+      }
+    };
     const recognition = new Recognizer();
     let heard = "";
     let handedOver = false;
@@ -130,7 +142,8 @@ export function useVoice(onText: (text: string, isFinal: boolean) => void) {
       if (error === "network" || error === "service-not-allowed" || error === "language-not-supported") {
         // Some browsers offer the recogniser but have no service behind it.
         handedOver = true;
-        record();
+        if (isShared) record();
+        else void listenAgain();
       } else if (error === "not-allowed") {
         handedOver = true;
         cleanUp();

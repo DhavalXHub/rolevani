@@ -33,7 +33,7 @@ Planned use must stay below 70% of each limit.
 
 | Resource | Limit a month | Estimate | Share |
 |---|---|---|---|
-| Neon compute | 100 CU-hours | 48 refreshes a day at 6 minutes awake (1 working, 5 before sleep) x 30 days x 0.25 CU = 36, plus 2 hours of visits a day x 0.25 CU = 15. Total 51 | 51% |
+| Neon compute | 100 CU-hours | 48 refreshes a day at 8 minutes awake (3 working, 5 before sleep) x 30 days x 0.25 CU = 48, plus 2 hours of visits a day x 0.25 CU = 15. Total 63 | 63% |
 | Neon storage | 1 GB | 15,000 listings x 12 KB with indexes = 180 MB | 18% |
 | Neon transfer | 5 GB | Refresh reads hashes only: 15,000 x 100 bytes x 1,440 runs = 2.2 GB. Searches: 10,000 x 60 KB = 0.6 GB. Total 2.8 GB | 56% |
 | Vercel CPU | 4 hours | 20,000 calls x 150 ms = 0.8 hours | 21% |

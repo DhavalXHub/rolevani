@@ -25,7 +25,7 @@ RESUME = [("Resume/CV *", "file", "asha.pdf")]
 LINKS = [("LinkedIn Profile", "url", F["linkedin"]), ("GitHub URL", "text", F["github"])]
 SETS = {
     "basic": [*REACH, *RESUME],
-    "links": [*REACH, *RESUME, *LINKS, ("Website", "url", "")],
+    "links": [*REACH, *RESUME, ("Preferred First Name", "text", "Asha Devi"), *LINKS, ("Website", "url", "")],
     "study": [*REACH, ("University", "text", "Test University"), ("Expected graduation year", "number", "2027"), ("Degree", "text", "B.Tech")],
     "other-people": [*REACH, ("Emergency contact name", "text", ""), ("Emergency contact phone", "tel", ""), ("Reference email", "email", ""),
                      ("Name of employee who referred you", "text", ""), ("Father's name", "text", "")],

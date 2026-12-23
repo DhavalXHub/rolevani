@@ -66,3 +66,74 @@ def test_hostile_text_stays_text():
 ])
 def test_amounts_said_in_words(text, amount):
     assert parse(text).filters.min_pay == amount
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("jobs above 1 lakh per month", {"min_pay": 100_000}),
+    ("jobs paying 150000 per month", {"min_pay": 150_000}),
+    ("6 lakh per annum jobs", {"min_pay": 50_000, "words": ""}),
+    ("jobs with 0 years experience", {"level": "fresher"}),
+    ("0 to 1 years experience jobs", {"level": "fresher"}),
+    ("jobs with 5 years experience", {"level": "experienced"}),
+    ("lead generation internship", {"kind": "internship", "level": None}),
+    ("sales lead intern", {"kind": "internship", "level": None}),
+    ("jobs in aurangabad, bihar", {"city": "Aurangabad, Bihar"}),
+    ("jobs in aurangabad", {"city": "Aurangabad"}),
+])
+def test_requests_that_were_once_misread(text, expected):
+    found = parse(text).filters.model_dump()
+    assert {name: found[name] for name in expected} == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("internship above 10000", {"min_pay": 10_000}),
+    ("internship 10000 per month", {"min_pay": 10_000}),
+    ("internship with 15000 stipend", {"min_pay": 15_000}),
+    ("jobs with salary 25000", {"min_pay": 25_000}),
+    ("experienced java jobs in mumbai above 50000", {"min_pay": 50_000, "skills": ["java"], "city": "Mumbai"}),
+    ("marketing job 20 hazar", {"min_pay": 20_000, "words": ""}),
+    ("jobs in Gujarat", {"state": "Gujarat", "city": None, "words": ""}),
+    ("internships in tamilnadu", {"state": "Tamil Nadu", "words": ""}),
+    ("jobs in surat gujarat", {"state": None, "city": "Surat"}),
+    ("jobs in delhi", {"state": None, "city": "New Delhi"}),
+    ("react js internship", {"skills": ["react"], "words": ""}),
+    ("node js developer internship", {"skills": ["node.js"], "words": ""}),
+    ("bina experience wali job ahmedabad mein", {"kind": "job", "level": "fresher", "city": "Ahmedabad"}),
+    ("flutter developer jobs", {"topic": "mobile"}),
+    ("cloud developer jobs", {"topic": "cloud"}),
+    ("embedded developer jobs", {"topic": "hardware"}),
+    ("mujhe internship karna hai", {"kind": "internship", "city": None, "words": ""}),
+    ("next.js jobs", {"skills": ["next.js"], "words": ""}),
+])
+def test_pay_places_and_frameworks_in_ordinary_words(text, expected):
+    found = parse(text).filters.model_dump()
+    assert {name: found[name] for name in expected} == expected
+
+
+def test_what_cannot_be_used_is_reported():
+    assert parse("internship with stipend below 10000").unused == ["below 10000"]
+    assert parse("internship 20272").unused == ["20272"]
+    assert parse("internships near me").unused == ["near me"]
+    assert parse("internship in mumbai or pune").unused == ["Pune"]
+    assert parse("internships near pune").unused == []
+    assert parse("jobs in delhi ncr").unused == []
+
+
+@pytest.mark.parametrize("text", ["Remote software internships", "Paid marketing internships", "In Pune finance jobs"])
+def test_a_new_search_does_not_keep_the_old_one(text):
+    before = parse("experienced java jobs in mumbai").filters
+    assert parse(text, before).filters == parse(text).filters
+
+
+@pytest.mark.parametrize("text, change", [("remote ones", {"workplace": "remote", "city": None}), ("paid", {"paid": True}),
+                                          ("with python", {"skills": ["python"]}), ("in Gujarat", {"state": "Gujarat", "city": None})])
+def test_a_short_answer_changes_the_search(text, change):
+    before = parse("marketing internships in mumbai").filters
+    assert parse(text, before).filters.model_dump() == before.model_dump() | change
+
+
+def test_unpaid_ends_a_paid_filter_and_is_reported():
+    earlier = parse("paid internships in pune above 10000").filters
+    changed = parse("unpaid ones", earlier)
+    assert (changed.filters.paid, changed.filters.min_pay, changed.filters.city) == (False, None, "Pune")
+    assert changed.unused == ["unpaid"]

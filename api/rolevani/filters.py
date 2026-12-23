@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .classify import topics
-from .places import city_index
+from .places import city_index, city_label, state_index
 
 MAX_PAY = 10_000_000
 Sort = Literal["newest", "oldest", "match", "pay", "nearest"]
@@ -18,10 +18,10 @@ class Filters(BaseModel):
     topic: str | None = None
     words: str = Field("", max_length=120)
     skills: list[str] = Field(default_factory=list, max_length=8)
-    company: str = Field("", max_length=80)
     paid: bool = False
     min_pay: int | None = Field(None, ge=0, le=MAX_PAY)
     city: str | None = None
+    state: str | None = None
     km: int = Field(50, ge=5, le=500)
     lat: float | None = Field(None, ge=-90, le=90)
     lon: float | None = Field(None, ge=-180, le=180)
@@ -47,7 +47,16 @@ class Filters(BaseModel):
         city = city_index().get(value.strip().lower())
         if city is None:
             raise ValueError("unknown city")
-        return city.name
+        return city_label(city)
+
+    @field_validator("state")
+    @classmethod
+    def known_state(cls, value):
+        if value is None:
+            return None
+        if value.strip().lower() not in state_index():
+            raise ValueError("unknown state")
+        return state_index()[value.strip().lower()]
 
     @field_validator("skills")
     @classmethod

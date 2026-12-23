@@ -29,6 +29,8 @@ CONDITIONAL = re.compile(
     re.I,
 )
 AFTER_CONVERSION = re.compile(r"\b(lpa|ctc|per annum|full[- ]time (offer|role|employment|position))\b", re.I)
+# "Stipend: ₹15,000 per month + PPO" states the stipend first and what may follow after it.
+LABELLED = re.compile(r"^\W*(\w+ ){0,2}(stipend|remuneration|pay|salary)\W{0,2}[:–-]", re.I)
 SAYS_PAID = re.compile(
     r"\b(paid internship|paid intern|stipend (will be|is) (provided|paid|offered)|stipend[- ]based|"
     r"(competitive|attractive|monthly|fixed) stipend|this is a paid)\b",
@@ -44,6 +46,7 @@ MONTHLY = re.compile(r"(per[- ]month|a month|/ ?-? ?month|/ ?mo\b|\bp\.?m\.?\b|m
 YEARLY = re.compile(
     r"(per annum|per[- ]year|a year|/ ?year|/ ?yr|\bp\.?a\.?\b|yearly|annual(ly)?(?! (bonus|leave|increment|hike|incentive|review))|annum)", re.I)
 IS_YEARLY = re.compile(r"\b(lpa|ctc)\b", re.I)
+OTHER_PERIOD = re.compile(r"(per[- ](day|week|hour|fortnight)|(a|every|each) (day|week|hour|fortnight)|/ ?-? ?(day|week|hour|hr|fortnight)\b|\b(daily|weekly|hourly)\b)", re.I)
 IN_TOTAL = re.compile(r"\b(one[- ]time|lump ?sum|(entire|whole|full|complete) (internship|duration|period|programme?|term)|in total|total stipend)\b", re.I)
 SCALE = {"k": 1e3, "l": 1e5, "lakh": 1e5, "lac": 1e5, "lpa": 1e5, "crore": 1e7, "cr": 1e7}
 FOREIGN = re.compile(r"(?:[$€£]|\b(?:usd|eur|gbp|cad|aud|sgd|aed)\b)\s?\$?\s?\d[\d,.]*\s?k?", re.I)
@@ -55,6 +58,10 @@ PERK = re.compile(
 # A short line such as "- Singapore: USD $100,000 - $175,000" is a pay range even without a pay word.
 FOREIGN_RANGE = re.compile(r"^.{0,60}:\s*(usd |eur |sgd )?[$€£]\d{2,3},\d{3}\s?[-–—]\s?[$€£]\d{2,3},\d{3}.{0,20}$", re.I)
 STARTS_WITH_AMOUNT = re.compile(r"^\W{0,3}(₹|rs\.?|inr|usd|[$€£])\s?\d", re.I)
+NAMES_AMOUNT = re.compile(r"\b(stipend|salary|ctc|remuneration|in[- ]hand)\W{1,4}((of|is|range|up ?to|will be|between)\W{1,3}){0,2}$", re.I)
+OTHER_CURRENCY = re.compile(r"[$€£]|\b(usd|eur|gbp|cad|aud|sgd|aed)\b", re.I)
+PERIOD_FOLLOWS = re.compile(r"\W{0,3}(per[- ]month|a month|/ ?month|p\.?m\b|per annum|per[- ]year|p\.?a\b)", re.I)
+JOINT = re.compile(r"\s*(,(?!\d)|;|\+|&|\b(plus|and|with|along with|as well as)\b)", re.I)
 MONTHLY_BOUNDS = (500, 1_000_000)
 YEARLY_BOUNDS = (50_000, 50_000_000)
 MAX_QUOTE = 240
@@ -85,9 +92,11 @@ def _statements(text):
 def _period(sentence, start, end):
     """Return the period named nearest to the amount, or the one its pay word implies, or None."""
     named = [(max(start - word.end(), word.start() - end, 0), period)
-             for period, pattern in (("month", MONTHLY), ("year", YEARLY)) for word in pattern.finditer(sentence)]
+             for period, pattern in (("month", MONTHLY), ("year", YEARLY), ("other", OTHER_PERIOD)) for word in pattern.finditer(sentence)]
     if named:
-        return min(named)[1]
+        nearest = min(named)[1]
+        # A day or a week of pay is quoted, because the number of days worked is not known.
+        return None if nearest == "other" else nearest
     if IN_TOTAL.search(sentence):
         return None
     if IS_YEARLY.search(sentence):
@@ -95,11 +104,29 @@ def _period(sentence, start, end):
     return "month" if re.search(r"\bstipend\b", sentence, re.I) else None
 
 
+def _is_plainly_pay(sentence, match):
+    """An amount without a rupee sign counts right after "Stipend:" or right before "per month"."""
+    if OTHER_CURRENCY.search(sentence) or (re.fullmatch(r"20[2-3]\d", match.group(2)) and not match.group(4)):
+        return False
+    return bool(NAMES_AMOUNT.search(sentence, 0, match.start(2)) or PERIOD_FOLLOWS.match(sentence, match.end()))
+
+
+def _before_benefits(sentence):
+    """Drop a benefit that follows the pay: "Stipend: ₹10,000 per month plus travel allowance"."""
+    benefit = NOT_PAY.search(sentence)
+    if not benefit:
+        return sentence
+    joints = [joint.start() for joint in JOINT.finditer(sentence, 0, benefit.start())]
+    head = sentence[:joints[-1]] if joints else ""
+    return head if PAY_WORD.search(head) and _read_sentence(head) else ""
+
+
 def _read_sentence(sentence):
     for match in RANGE.finditer(sentence):
         currency, low, low_unit, high, high_unit, dash, tail = match.groups()
         units = {(unit or "").lower() for unit in (low_unit, high_unit, tail)}
-        if not (currency or dash or "lpa" in units or {"inr", "rupees"} & units):
+        is_rupees = currency or dash or "lpa" in units or {"inr", "rupees"} & units
+        if not is_rupees and not _is_plainly_pay(sentence, match):
             continue
         # In "3-5 LPA" the unit after the range belongs to both numbers.
         shared = high_unit or ("lpa" if "lpa" in units else None)
@@ -109,7 +136,8 @@ def _read_sentence(sentence):
         if not period and minimum >= MONTHLY_BOUNDS[1] and re.search(r"\b(salary|pay)\b", sentence, re.I):
             # No one is paid ten lakh or more a month here, so a salary this large is a yearly one.
             period = "year"
-        if not period:
+        if not period or (not is_rupees and period == "year" and not re.search(r"\bctc\b", sentence, re.I)):
+            # A yearly figure without a currency may well be in dollars.
             continue
         bounds = YEARLY_BOUNDS if period == "year" else MONTHLY_BOUNDS
         if bounds[0] <= minimum <= maximum <= bounds[1]:
@@ -119,18 +147,24 @@ def _read_sentence(sentence):
 
 def read_pay(text, declared=None, internship=False):
     """Return the pay a listing states. `declared` is the pay field of the feed, when it has one."""
-    quotes = [declared] if declared else []
+    quotes, whole = [declared] if declared else [], {}
     for sentence in _statements(text):
-        if not PAY_WORD.search(sentence) or NOT_PAY.search(sentence):
+        sentence = _before_benefits(sentence)
+        if not PAY_WORD.search(sentence):
             continue
         # In an internship advert, a yearly package or a later amount describes the job offered afterwards.
-        if internship and (AFTER_CONVERSION.search(sentence) or CONDITIONAL.search(sentence)):
-            continue
+        later = [found.start() for found in (AFTER_CONVERSION.search(sentence), CONDITIONAL.search(sentence)) if found]
+        if internship and later:
+            head = sentence[:min(later)]
+            if not LABELLED.search(head) or not _read_sentence(head):
+                continue
+            whole[head] = sentence
+            sentence = head
         quotes.append(sentence)
     for quote in quotes:
         found = _read_sentence(quote)
         if found:
-            return Pay("paid", *found, quote[:MAX_QUOTE])
+            return Pay("paid", *found, whole.get(quote, quote)[:MAX_QUOTE])
     if declared and re.search(r"\d", declared):
         return Pay("paid", quote=declared[:MAX_QUOTE])
     # An amount without a clear period is quoted as it stands.
