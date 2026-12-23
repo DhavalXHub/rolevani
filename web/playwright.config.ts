@@ -19,7 +19,12 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "line",
   timeout: 30_000,
-  use: { baseURL: `http://localhost:${WEB}`, trace: "retain-on-failure" },
+  use: {
+    baseURL: `http://localhost:${WEB}`,
+    trace: "retain-on-failure",
+    // A click on a panel that is still moving makes Playwright scroll, and then it lands beside the panel.
+    contextOptions: { reducedMotion: "reduce" },
+  },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
     { name: "phone", use: devices["Pixel 7"], testMatch: /search\.spec/ },

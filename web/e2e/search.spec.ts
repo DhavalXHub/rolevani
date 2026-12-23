@@ -328,7 +328,7 @@ test("a place chosen before the list of places has loaded still works", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Place", exact: true }).click();
   await page.getByLabel("City or state").fill("Bangalore");
-  await page.getByRole("button", { name: "Show openings here" }).click();
+  await page.getByLabel("City or state").press("Enter");
   await expect(page.getByRole("button", { name: "Within 50 km of Bengaluru" })).toBeVisible();
 });
 
