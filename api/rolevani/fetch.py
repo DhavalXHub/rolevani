@@ -18,7 +18,7 @@ CONNECTIONS = {"api.smartrecruiters.com": 8, "himalayas.app": 1, "apply.workable
 # Himalayas allows only a slow pace without a key, and does not say how long to wait after a refusal.
 PAUSE_AFTER = {"himalayas.app": 1.2, "apply.workable.com": 0.3}
 MAX_WAIT_SECONDS = 30
-RETRY_AFTER = 2
+RETRY_AFTER = 5
 DEFAULT_CONNECTIONS = 6
 HOSTS = {
     "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com", "remotive.com",
@@ -173,4 +173,5 @@ class Fetcher:
 
 
 def new_client():
-    return httpx.AsyncClient(timeout=httpx.Timeout(30, connect=10), follow_redirects=False)
+    # Reading a large feed can keep this program busy for seconds, which also uses up the time to connect.
+    return httpx.AsyncClient(timeout=httpx.Timeout(45, connect=45), follow_redirects=False)
