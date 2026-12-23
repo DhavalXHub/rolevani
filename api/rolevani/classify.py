@@ -64,8 +64,15 @@ def _topic_patterns():
 
 
 def read_topics(title):
-    lowered = title.lower()
-    return [name for name, pattern in _topic_patterns().items() if pattern.search(lowered)]
+    found = []
+    for name, pattern in _topic_patterns().items():
+        # "People operations" is recruitment work, so those words are ignored when looking for operations.
+        text = title.lower()
+        for phrase in topics()[name].get("except", []):
+            text = text.replace(phrase, " ")
+        if pattern.search(text):
+            found.append(name)
+    return found
 
 
 def read_duration_months(text):

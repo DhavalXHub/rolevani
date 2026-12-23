@@ -18,16 +18,18 @@ EXPERIENCED = re.compile(r"\b(experienced|senior|lead|(\d{1,2})\+? years?( of)? 
 UNPAID = re.compile(r"\b(unpaid|without stipend)\b")
 PAID = re.compile(r"\b(paid|stipend|with (a )?(salary|pay)|paise wali|paisa)\b")
 MIN_PAY = re.compile(
-    r"(?:(?:above|over|more than|at least|minimum|min|atleast|from|stipend of|>) ?)(?:rs\.?|₹|inr)? ?(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa|l)?\b"
+    r"(?:(?:above|over|more than|at least|minimum|min|atleast|from|stipend of|paying|pays|>) ?){1,2}(?:rs\.?|₹|inr)? ?(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa|l)?\b"
     r"|(?:rs\.?|₹|inr) ?(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa|l)? ?(?:\+|or more|and above|plus)?"
     r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa) ?(?:\+|or more|and above|plus|per month|stipend|salary|rupees)?"
+    # "20000 se zyada" means more than 20,000.
+    r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa)? ?(?:se (?:zyada|jyada|upar)|or more|and above|plus)\b"
 )
-PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\dk\b")
+PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|paying|pays|package|ctc|lpa|rs|inr|rupees|per month|k)\b|₹|\dk\b")
 DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)? {0,3}(\d{1,3}) {0,3}(?:kms?|kilometers?|kilometres?)\b(?: {0,3}(?:of|from|around))?")
 REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|virtual|ghar se)\b")
 HYBRID = re.compile(r"\bhybrid\b")
 OFFICE = re.compile(r"\b(in[- ]office|on[- ]?site|office based|work from office|wfo|in person)\b")
-MONTHS = re.compile(r"\b(?:(?:for|of|upto|up to|under|less than|within) {0,3})?(\d{1,2}|one|two|three|four|five|six)[- ]{0,3}(?:months?|mahine|mahina)\b")
+MONTHS = re.compile(r"\b(?:(?:for|of|upto|up to|under|less than|within) {0,3})?(\d{1,2}|one|two|three|four|five|six|ek|do|teen|char|chaar|paanch|chhe)[- ]{0,3}(?:months?|mahine|mahina)\b")
 POSTED = (
     (re.compile(r"\b(posted )?(today|last 24 hours|past day|aaj)\b"), 1),
     (re.compile(r"\b(posted )?(this week|last week|past week|last 7 days|recent(ly)?( posted)?)\b"), 7),
@@ -42,13 +44,14 @@ SORTS = (
     ("match", re.compile(r"\bbest match(es)?\b")),
     ("newest", re.compile(r"\b(newest|latest|new)( first| ones)?\b")),
 )
-NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "chhe": 6}
 SKILLS = {
     "python", "java", "javascript", "typescript", "react", "angular", "vue", "node", "nodejs", "django", "flask",
     "fastapi", "spring", "sql", "mysql", "postgres", "mongodb", "excel", "tableau", "power bi", "figma", "photoshop",
     "tensorflow", "pytorch", "pandas", "aws", "azure", "gcp", "docker", "kubernetes", "linux", "git", "c++", "c#",
     "golang", "rust", "php", "laravel", "wordpress", "autocad", "solidworks", "matlab", "sap", "tally", "canva",
-    "flutter", "kotlin", "swift", "selenium", "spark", "hadoop",
+    "kotlin", "swift", "selenium", "spark", "hadoop",
 }
 FILLER = {
     "a", "about", "all", "also", "am", "an", "and", "any", "are", "around", "at", "based", "be", "between", "can",
@@ -61,11 +64,27 @@ FILLER = {
     "want", "which", "with", "within", "work", "would", "you", "field", "domain", "related", "month", "per", "year",
     "after", "chhe", "hai", "hu", "hoon", "batao", "se", "pe", "par", "location", "area", "first", "posted", "than",
     "more", "less", "above", "below", "rupees", "stipend", "salary", "pay", "years", "experience", "anywhere",
+    "kaam", "koi", "achhi", "achha", "liye", "nayi", "naya", "naye", "zyada", "jyada", "upar", "kam", "using", "use",
+    "learn", "where", "what", "how", "sort", "by", "short", "paying", "pays", "summer", "winter", "systems",
+    "available", "currently", "best", "top", "real", "right", "tell", "if", "has", "will", "should", "could",
     "include", "but", "not", "no", "now", "instead", "make", "change", "them", "those", "ek", "aur", "ya", "sirf",
 }
+NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
 RESET = re.compile(r"\b(start over|clear (all|everything|filters)|reset|new search)\b")
 FOLLOW_UP = re.compile(r"^\s*(only|just|sirf|also|and|but|now|instead|make it|change|what about|how about|show only|with|within|in|near|remote|paid|sort|no)\b")
+# Words that look like a small town's name but are not one, such as "manager" and Maner.
+JOB_WORDS = {
+    "manager", "management", "developer", "designer", "engineer", "engineering", "executive", "associate", "analyst",
+    "assistant", "officer", "trainee", "scientist", "mahine", "mahina", "months", "month", "entry", "computer",
+    "business", "science", "student", "company", "startup", "startups", "teacher", "teaching", "writer", "writing",
+    "driver", "nurse", "doctor", "pharmacy", "banking", "government", "private", "travel", "tourism", "fashion",
+    "hotel", "medical", "hospital", "sports", "music", "media", "editor", "editing", "learning", "skills", "without",
+    "training", "certificate", "college", "school", "summer", "winter", "after", "before", "starting", "january",
+    "february", "march", "april", "august", "september", "october", "november", "december", "final", "third",
+}
 FUZZY_CITY_SCORE = 82
+# Only larger cities are guessed from a misspelling. Smaller ones must be typed correctly.
+FUZZY_CITIES = 400
 FUZZY_WORD_SCORE = 86
 
 
@@ -86,14 +105,16 @@ def _topic_words():
 
 @cache
 def _fuzzy_words():
-    single = {word for word, _ in _topic_words() if len(word) >= 5 and " " not in word}
+    single = {part for word, _ in _topic_words() for part in word.split() if len(part) >= 5}
     return sorted(single | {"internship", "internships", "remote", "stipend", "fresher", "engineer", "marketing", "machine", "learning"}
                   | {skill for skill in SKILLS if len(skill) >= 5})
 
 
 @cache
 def _city_names():
-    return [name for name in city_index() if len(name) >= 5 and "," not in name]
+    names = [name for name in city_index() if len(name) >= 5 and "," not in name]
+    largest = {city.name for city in sorted(set(city_index().values()), key=lambda city: -city.population)[:FUZZY_CITIES]}
+    return [name for name in names if city_index()[name].name in largest]
 
 
 def _amount(number, unit):
@@ -117,7 +138,7 @@ class _Reader:
 
 def _correct_spelling(text, corrections):
     """Replace close misspellings of cities and known words. Short words are left alone."""
-    known = set(_fuzzy_words()) | FILLER | set(_city_names())
+    known = set(_fuzzy_words()) | FILLER | JOB_WORDS | set(_city_names())
     fixed = []
     for token in text.split():
         bare = token.strip(".,!?")
@@ -143,6 +164,7 @@ def parse(text, previous=None):
     found = {}
 
     starts_over = bool(reader.take(RESET))
+    refused = reader.take(NOT_WANTED)
     if match := reader.take(DISTANCE):
         found["km"] = min(500, max(5, int(match.group(1))))
     if match := reader.take(MONTHS):
@@ -167,7 +189,7 @@ def parse(text, previous=None):
     if reader.take(EXPERIENCED):
         found["level"] = "experienced"
     if PAY_CONTEXT.search(reader.text) and (match := reader.take(MIN_PAY)):
-        number, unit = next((match.group(i), match.group(i + 1)) for i in (1, 3, 5) if match.group(i))
+        number, unit = next((match.group(i), match.group(i + 1)) for i in (1, 3, 5, 7) if match.group(i))
         amount, unit = _amount(number, unit)
         yearly = unit in {"lakh", "lpa", "l"} or amount >= 100_000
         # The filter is monthly, so a yearly figure is divided by twelve.
@@ -218,4 +240,6 @@ def parse(text, previous=None):
         filters = Filters(**merged)
     else:
         filters = Filters(**found)
-    return Parsed(filters, corrections, left, set(found))
+    # There is no filter for "not", so say that it was left out.
+    unexplained = [refused.group(), *left] if refused else left
+    return Parsed(filters, corrections, unexplained, set(found))

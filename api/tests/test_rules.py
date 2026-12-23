@@ -59,6 +59,10 @@ def test_ahmedabad_at_50_km_includes_gandhinagar_but_not_surat():
     (["London, United Kingdom"], "", False, False, False),
     (["Salem, Oregon"], "US", False, False, False),
     (["Noida, Uttar Pradesh"], "IN", False, True, False),
+    (["Remote", "Boise, Idaho", "Reno, Nevada"], "", True, False, False),
+    (["San Francisco", "Remote (Asia)"], "", False, False, True),
+    (["Remote", "Anywhere"], "", False, False, True),
+    (["Remote", "United States", "India"], "", False, True, False),
 ])
 def test_read_location(texts, country, remote, in_india, open_remote):
     location = read_location(texts, country, remote)
@@ -181,3 +185,35 @@ def test_read_apply_email(text, expected):
 ])
 def test_read_warnings(text, email, codes):
     assert [warning["code"] for warning in read_warnings(text, email)] == codes
+
+
+@pytest.mark.parametrize("text, amounts", [
+    ("Stipend\nINR 30,000/month + food", (30_000, 30_000, "month")),
+    ("Salary Range\n₹3,000,000—₹3,570,000 INR", (3_000_000, 3_570_000, "year")),
+])
+def test_pay_below_a_heading(text, amounts):
+    pay = read_pay(text)
+    assert (pay.minimum, pay.maximum, pay.period) == amounts
+
+
+@pytest.mark.parametrize("text, status", [
+    ("Compensation: $5 per hour", "paid"),
+    ("- Singapore: USD $100,000 - $175,000", "paid"),
+    ("We've raised $194m from top investors.", "unstated"),
+    ("- A USD$500 home office setup per year", "unstated"),
+    ("Monthly Stipend: USD $150 per month via a Brex Card", "unstated"),
+])
+def test_foreign_amounts_that_are_pay(text, status):
+    assert read_pay(text).status == status
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("People Operations Specialist", ["hr"]),
+    ("Customer Success Specialist", ["support"]),
+    ("Procurement & SCM Lead", ["supply"]),
+    ("Billing Analyst", []),
+    ("Content Writer", ["writing"]),
+    ("BIM Specialist (Structures)", ["civil"]),
+])
+def test_topics_do_not_mix_different_work(title, expected):
+    assert [topic for topic in read_topics(title) if topic != "marketing"] == expected

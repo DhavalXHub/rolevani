@@ -162,6 +162,20 @@ def test_the_same_opening_from_two_feeds_shows_once_with_both_links(world):
     assert titles(database, topic="ai", city="Ahmedabad").count("AI Intern") == 1, "the copy takes over when the original closes"
 
 
+def test_shops_with_the_same_text_stay_separate(world):
+    database, fetcher, check = world
+    text = "This is a full-time position for our store in {}. You help customers and keep the shop tidy. " + "We are a welcoming company. " * 20
+    fetcher.feeds["beta"] = [
+        job("wakad", "Sales Advisor", "Pune, India", text=text.format("Wakad Pune"), company="Beta"),
+        job("viman", "Sales Advisor", "Pune, India", text=text.format("Viman Nagar Pune"), company="Beta"),
+        job("again", "Sales Advisor", "Pune, India", text=text.format("Wakad Pune"), company="Beta"),
+        job("town-a", "Sales Advisor", "Unknowntown, India", text="Help customers every day in our shop. " * 20, company="Beta"),
+        job("town-b", "Sales Advisor", "Otherplace, India", text="Help customers every day in our shop. " * 20, company="Beta"),
+    ]
+    assert check("beta")["merged"] == 1
+    assert titles(database, city="Pune").count("Sales Advisor") == 2
+
+
 def test_api(world):
     from main import app
 

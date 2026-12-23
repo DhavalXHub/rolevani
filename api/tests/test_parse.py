@@ -13,7 +13,7 @@ def read(text, previous=None):
     ("Find paid AI internships near Ahmedabad", {"paid": True, "topic": "ai", "kind": "internship", "city": "Ahmedabad"}),
     ("paid ai intership near ahmedebad", {"paid": True, "topic": "ai", "kind": "internship", "city": "Ahmedabad"}),
     ("python developer jobs in bangalore", {"skills": ["python"], "topic": "software", "kind": "job", "city": "Bengaluru"}),
-    ("remote content writing internship for 3 months", {"workplace": "remote", "topic": "marketing", "kind": "internship", "max_months": 3}),
+    ("remote content writing internship for 3 months", {"workplace": "remote", "topic": "writing", "kind": "internship", "max_months": 3}),
     ("work from home data analyst jobs for freshers", {"workplace": "remote", "topic": "data", "kind": "job", "level": "fresher"}),
     ("internship with stipend above 10k in pune", {"paid": True, "min_pay": 10000, "kind": "internship", "city": "Pune"}),
     ("jobs above 6 lpa in Hyderabad", {"paid": True, "min_pay": 50000, "kind": "job", "city": "Hyderabad"}),

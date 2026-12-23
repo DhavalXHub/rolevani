@@ -46,6 +46,10 @@ export default function PrivacyPage() {
           name, email, phone or links. On the free plan Google may use this text to improve its products.
         </li>
         <li>
+          When our own rules cannot read all of a search, its text goes to <strong>Groq</strong>, or{" "}
+          <strong>Google Gemini</strong> as a backup. Your name, profile and account are not sent with it.
+        </li>
+        <li>
           <strong>Your browser’s speech service</strong> turns voice into text, which in Chrome is run by
           Google. If your browser has none, a short recording goes to <strong>Groq</strong>. We never store
           recordings.

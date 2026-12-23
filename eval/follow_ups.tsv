@@ -1,0 +1,17 @@
+# split	first sentence	follow-up	expected filters after both
+tune	ai internships near ahmedabad	only remote ones	{"kind":"internship","topic":"ai","workplace":"remote"}
+tune	ai internships near ahmedabad	only paid	{"kind":"internship","topic":"ai","city":"Ahmedabad","paid":true}
+tune	marketing internships in mumbai	what about pune	{"kind":"internship","topic":"marketing","city":"Pune"}
+tune	software jobs in delhi	within 100 km	{"kind":"job","topic":"software","city":"Delhi","km":100}
+tune	paid internships	sirf ahmedabad mein	{"kind":"internship","paid":true,"city":"Ahmedabad"}
+tune	remote ai internships	posted this week	{"kind":"internship","topic":"ai","workplace":"remote","posted_within_days":7}
+tune	ai internships in pune	finance jobs in delhi	{"kind":"job","topic":"finance","city":"Delhi"}
+tune	data internships in surat	sort by highest pay	{"kind":"internship","topic":"data","city":"Surat","sort":"pay"}
+tune	ai internships in pune	start over design internships	{"kind":"internship","topic":"design"}
+tune	software internships	now show jobs instead	{"kind":"job","topic":"software"}
+# Written after the parser was changed, and not used to change it again.
+test	ai internships in pune	make it hybrid	{"kind":"internship","topic":"ai","city":"Pune","workplace":"hybrid"}
+test	paid design internships	near surat	{"kind":"internship","topic":"design","paid":true,"city":"Surat"}
+test	software jobs in chennai	for freshers	{"kind":"job","topic":"software","city":"Chennai","level":"fresher"}
+test	marketing internships	highest paid first	{"kind":"internship","topic":"marketing","sort":"pay"}
+test	internships in delhi	python	{"kind":"internship","city":"Delhi","skills":["python"]}

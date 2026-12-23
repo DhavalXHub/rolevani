@@ -78,6 +78,7 @@ def read_location(texts, country="", remote=False):
     marked as open_remote so that the page can say the country was not stated.
     """
     cities, in_india, open_remote = [], country.upper() in {"IN", "INDIA", "IND"}, False
+    names_elsewhere = names_region = False
     for text in texts:
         names_india = bool(INDIA.search(text)) or in_india
         # Some Indian city names also exist abroad, so other text must not name a different country.
@@ -85,9 +86,14 @@ def read_location(texts, country="", remote=False):
         found = [city for city in found if names_india or _only_places(text, city)]
         cities += [city for city in found if city not in cities]
         in_india = in_india or names_india or bool(found)
-        if REMOTE.search(text) or remote:
-            rest = re.sub(r"[^a-z ]+", " ", FILLER.sub(" ", text.lower()))
-            open_remote = open_remote or " ".join(rest.split()) in OPEN_REGIONS
+        rest = " ".join(re.sub(r"[^a-z ]+", " ", FILLER.sub(" ", text.lower())).split())
+        if rest not in OPEN_REGIONS:
+            names_elsewhere = True
+        elif REMOTE.search(text) or remote:
+            open_remote = True
+            names_region = names_region or bool(rest) or "anywhere" in text.lower()
+    # "Remote" beside "Boise, Idaho" means remote from Idaho, unless an entry says "Global" or "Asia".
+    open_remote = open_remote and (names_region or not names_elsewhere)
     return Location(tuple(cities), in_india, open_remote and not in_india)
 
 

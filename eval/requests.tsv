@@ -1,0 +1,173 @@
+# split	sentence	expected filters as JSON, only the fields that differ from an empty search
+tune	paid AI internships near Ahmedabad	{"kind":"internship","topic":"ai","paid":true,"city":"Ahmedabad"}
+tune	paid ai internship near Ahmedebad	{"kind":"internship","topic":"ai","paid":true,"city":"Ahmedabad"}
+tune	remote software internships	{"kind":"internship","topic":"software","workplace":"remote"}
+tune	marketing internship in mumbai with stipend	{"kind":"internship","topic":"marketing","paid":true,"city":"Mumbai"}
+tune	fresher jobs in bangalore	{"kind":"job","level":"fresher","city":"Bengaluru"}
+tune	web development internship in gurgaon	{"kind":"internship","topic":"frontend","city":"Gurugram"}
+tune	data analyst jobs in pune for freshers	{"kind":"job","topic":"data","level":"fresher","city":"Pune"}
+tune	python internship within 100 km of surat	{"kind":"internship","skills":["python"],"city":"Surat","km":100}
+tune	machine learning internship 3 months	{"kind":"internship","topic":"ai","max_months":3}
+tune	graphic design internships posted this week	{"kind":"internship","topic":"design","posted_within_days":7}
+tune	stipend above 10000 internships in delhi	{"kind":"internship","paid":true,"min_pay":10000,"city":"Delhi"}
+tune	internship with at least 15k stipend	{"kind":"internship","paid":true,"min_pay":15000}
+tune	mujhe ahmedabad mein paid internship chahiye	{"kind":"internship","paid":true,"city":"Ahmedabad"}
+tune	ghar se kaam wali internship	{"kind":"internship","workplace":"remote"}
+tune	hr internship in noida	{"kind":"internship","topic":"hr","city":"Noida"}
+tune	mechanical internships in vadodara	{"kind":"internship","topic":"mechanical","city":"Vadodara"}
+tune	latest finance internships	{"kind":"internship","topic":"finance"}
+tune	highest paid internships	{"kind":"internship","sort":"pay"}
+tune	work from home content writing internship	{"kind":"internship","topic":"writing","workplace":"remote"}
+tune	cloud jobs hyderabad	{"kind":"job","topic":"cloud","city":"Hyderabad"}
+tune	java developer jobs in chennai	{"kind":"job","topic":"software","skills":["java"],"city":"Chennai"}
+tune	cyber security internships	{"kind":"internship","topic":"security"}
+tune	hybrid internships in bengaluru	{"kind":"internship","workplace":"hybrid","city":"Bengaluru"}
+tune	senior data engineer jobs	{"kind":"job","topic":"data","level":"experienced"}
+tune	unpaid internships	{"kind":"internship"}
+tune	two month summer internship in software	{"kind":"internship","topic":"software","max_months":2}
+tune	product management internships in india	{"kind":"internship","topic":"product"}
+tune	internships for 2027 batch	{"kind":"internship","graduation_year":2027}
+tune	android internship in indore	{"kind":"internship","topic":"mobile","city":"Indore"}
+tune	sales jobs near me	{"kind":"job","topic":"sales"}
+tune	legal internship delhi last 7 days	{"kind":"internship","topic":"legal","city":"Delhi","posted_within_days":7}
+tune	embedded systems internships	{"kind":"internship","topic":"hardware"}
+tune	qa testing fresher jobs pune	{"kind":"job","topic":"testing","level":"fresher","city":"Pune"}
+tune	internsip in machne learning	{"kind":"internship","topic":"ai"}
+tune	react internship remote paid	{"kind":"internship","skills":["react"],"workplace":"remote","paid":true}
+tune	oldest internships first	{"kind":"internship","sort":"oldest"}
+tune	nearest internships to rajkot	{"kind":"internship","city":"Rajkot","sort":"nearest"}
+tune	6 lpa fresher jobs	{"kind":"job","level":"fresher","paid":true,"min_pay":50000}
+tune	civil engineering internship gandhinagar	{"kind":"internship","topic":"civil","city":"Gandhinagar"}
+tune	accounting jobs in kolkata	{"kind":"job","topic":"finance","city":"Kolkata"}
+tune	any paid ML internships around Baroda	{"kind":"internship","topic":"ai","paid":true,"city":"Vadodara"}
+tune	looking for data science internship in hydrabad	{"kind":"internship","topic":"ai","city":"Hyderabad"}
+tune	show me ux design internships in bangalore	{"kind":"internship","topic":"design","city":"Bengaluru"}
+tune	I want a remote python job	{"kind":"job","skills":["python"],"workplace":"remote"}
+tune	backend intership in pune	{"kind":"internship","topic":"software","city":"Pune"}
+tune	devops jobs for freshers in noida	{"kind":"job","topic":"cloud","level":"fresher","city":"Noida"}
+tune	internship in digital marketing, jaipur	{"kind":"internship","topic":"marketing","city":"Jaipur"}
+tune	social media internships work from home	{"kind":"internship","topic":"marketing","workplace":"remote"}
+tune	paid internships in Ahmdabad for computer students	{"kind":"internship","paid":true,"city":"Ahmedabad"}
+tune	surat me data analyst internship	{"kind":"internship","topic":"data","city":"Surat"}
+tune	koi achhi AI internship batao mumbai mein	{"kind":"internship","topic":"ai","city":"Mumbai"}
+tune	delhi mein fresher ke liye job chahiye	{"kind":"job","level":"fresher","city":"Delhi"}
+tune	mujhe remote marketing ki internship chahiye	{"kind":"internship","topic":"marketing","workplace":"remote"}
+tune	stipend wali internship pune me	{"kind":"internship","paid":true,"city":"Pune"}
+tune	ghar se data entry internship	{"kind":"internship","workplace":"remote","topic":"operations"}
+tune	bangalore mein python ki naukri	{"kind":"job","skills":["python"],"city":"Bengaluru"}
+tune	20000 se zyada stipend wali internship	{"kind":"internship","paid":true,"min_pay":20000}
+tune	ahmedabad ke paas web developer internship	{"kind":"internship","topic":"frontend","city":"Ahmedabad"}
+tune	aaj ki nayi internships	{"kind":"internship","posted_within_days":1}
+tune	teen mahine ki internship	{"kind":"internship","max_months":3}
+tune	internships under 6 months in finance	{"kind":"internship","topic":"finance","max_months":6}
+tune	internship within 25 km of Gandhinagar	{"kind":"internship","city":"Gandhinagar","km":25}
+tune	jobs within 200 kilometers of Bhopal	{"kind":"job","city":"Bhopal","km":200}
+tune	ai jobs in navi mumbai	{"kind":"job","topic":"ai","city":"Navi Mumbai"}
+tune	computer vision internship	{"kind":"internship","topic":"ai"}
+tune	nlp internships in bengaluru with pay	{"kind":"internship","topic":"ai","paid":true,"city":"Bengaluru"}
+tune	generative ai internships last 30 days	{"kind":"internship","topic":"ai","posted_within_days":30}
+tune	new internships posted today	{"kind":"internship","posted_within_days":1}
+tune	recently posted fresher jobs	{"kind":"job","level":"fresher","posted_within_days":7}
+tune	entry level software jobs chennai	{"kind":"job","topic":"software","level":"fresher","city":"Chennai"}
+tune	jobs with 5 years experience in java	{"kind":"job","level":"experienced","skills":["java"]}
+tune	experienced product manager jobs in gurgaon	{"kind":"job","topic":"product","level":"experienced","city":"Gurugram"}
+tune	in office internships in kochi	{"kind":"internship","workplace":"office","city":"Kochi"}
+tune	hybrid data jobs in pune	{"kind":"job","topic":"data","workplace":"hybrid","city":"Pune"}
+tune	full stack developer internship with 25k stipend	{"kind":"internship","topic":"software","paid":true,"min_pay":25000}
+tune	internship paying at least rs 8,000 per month	{"kind":"internship","paid":true,"min_pay":8000}
+tune	₹12000 or more internships in delhi	{"kind":"internship","paid":true,"min_pay":12000,"city":"Delhi"}
+tune	jobs above 8 lpa in hyderabad	{"kind":"job","paid":true,"min_pay":66666,"city":"Hyderabad"}
+tune	best paid internships in mumbai	{"kind":"internship","sort":"pay","city":"Mumbai"}
+tune	closest internships to anand	{"kind":"internship","sort":"nearest","city":"Anand"}
+tune	recruiter jobs	{"kind":"job","topic":"hr"}
+tune	human resources internship in lucknow	{"kind":"internship","topic":"hr","city":"Lucknow"}
+tune	business development internship nagpur	{"kind":"internship","topic":"sales","city":"Nagpur"}
+tune	customer support jobs from home	{"kind":"job","topic":"support","workplace":"remote"}
+tune	supply chain internships	{"kind":"internship","topic":"supply"}
+tune	vlsi internships in bangalore	{"kind":"internship","topic":"hardware","city":"Bengaluru"}
+tune	robotics internship in chennai	{"kind":"internship","topic":"hardware","city":"Chennai"}
+tune	biotech research internships pune	{"kind":"internship","topic":"research","city":"Pune"}
+tune	flutter internship	{"kind":"internship","topic":"mobile"}
+tune	ios developer jobs in bengaluru	{"kind":"job","topic":"mobile","city":"Bengaluru"}
+tune	figma internships	{"kind":"internship","skills":["figma"]}
+tune	internship using sql and tableau	{"kind":"internship","skills":["sql","tableau"]}
+tune	autocad jobs in rajkot	{"kind":"job","skills":["autocad"],"city":"Rajkot"}
+tune	video editing internships	{"kind":"internship","topic":"design"}
+tune	architecture internship in ahmedabad	{"kind":"internship","topic":"civil","city":"Ahmedabad"}
+tune	journalism internships in delhi	{"kind":"internship","topic":"writing","city":"Delhi"}
+tune	internships for final year students	{"kind":"internship","graduation_year":2027}
+tune	2028 batch internships in software	{"kind":"internship","topic":"software","graduation_year":2028}
+tune	internships starting in may	{"kind":"internship","start_month":"2027-05"}
+tune	summer internship from june in finance	{"kind":"internship","topic":"finance","start_month":"2027-06"}
+tune	third year student internship ai	{"kind":"internship","topic":"ai","graduation_year":2028}
+tune	paid cloud intrnship in Benglore	{"kind":"internship","topic":"cloud","paid":true,"city":"Bengaluru"}
+tune	markting internship in Mumbay	{"kind":"internship","topic":"marketing","city":"Mumbai"}
+tune	sofware jobs in Chenai	{"kind":"job","topic":"software","city":"Chennai"}
+tune	cybersecurty internships	{"kind":"internship","topic":"security"}
+tune	remot data scince internship	{"kind":"internship","topic":"ai","workplace":"remote"}
+tune	internships in Kolkatta	{"kind":"internship","city":"Kolkata"}
+tune	jobs in Vishakapatnam	{"kind":"job","city":"Visakhapatnam"}
+tune	internships in trivandrum	{"kind":"internship","city":"Thiruvananthapuram"}
+tune	internship in pondicherry	{"kind":"internship","city":"Puducherry"}
+tune	internships not in sales	{"kind":"internship"}
+tune	an internship where I can learn docker and aws	{"kind":"internship","skills":["docker","aws"]}
+tune	hey can you find me a paid design internship near surat please	{"kind":"internship","topic":"design","paid":true,"city":"Surat"}
+tune	short internships of one month	{"kind":"internship","max_months":1}
+tune	part time internships in ahmedabad	{"kind":"internship","city":"Ahmedabad","words":"part time"}
+tune	government internships in delhi	{"kind":"internship","words":"government","city":"Delhi"}
+tune	internships at google in hyderabad	{"kind":"internship","words":"google","city":"Hyderabad"}
+tune	any openings for freshers in vapi	{"level":"fresher","city":"Vapi"}
+tune	ai	{"topic":"ai"}
+tune	Pune	{"city":"Pune"}
+tune	jobs	{"kind":"job"}
+# Written after the parser was changed to fix every failure above, and not used to change it again.
+test	paid internships in Jaipur for data science	{"kind":"internship","topic":"ai","paid":true,"city":"Jaipur"}
+test	need a content writing internship from home with stipend	{"kind":"internship","topic":"writing","workplace":"remote","paid":true}
+test	frontend internship in Pune, 6 months	{"kind":"internship","topic":"frontend","city":"Pune","max_months":6}
+test	fresher software engineer jobs in Kochi	{"kind":"job","topic":"software","level":"fresher","city":"Kochi"}
+test	mujhe surat mein accounting ki job chahiye	{"kind":"job","topic":"finance","city":"Surat"}
+test	bina experience wali job ahmedabad mein	{"kind":"job","level":"fresher","city":"Ahmedabad"}
+test	remote wali internship dikhao	{"kind":"internship","workplace":"remote"}
+test	do mahine ki paid internship delhi mein	{"kind":"internship","paid":true,"max_months":2,"city":"Delhi"}
+test	10 hazar se zyada stipend wali internship	{"kind":"internship","paid":true,"min_pay":10000}
+test	machine lerning intership bengaluru	{"kind":"internship","topic":"ai","city":"Bengaluru"}
+test	finnance internships in Mumbai	{"kind":"internship","topic":"finance","city":"Mumbai"}
+test	internships in Gandinagar	{"kind":"internship","city":"Gandhinagar"}
+test	jobs in Coimbtore for mechanical engineers	{"kind":"job","topic":"mechanical","city":"Coimbatore"}
+test	grphic designer jobs	{"kind":"job","topic":"design"}
+test	wfh hr internships	{"kind":"internship","topic":"hr","workplace":"remote"}
+test	internships within 30km of vadodara posted in the last 14 days	{"kind":"internship","city":"Vadodara","km":30,"posted_within_days":14}
+test	stipend of at least 20k in AI	{"topic":"ai","paid":true,"min_pay":20000}
+test	software internships paying 30000 per month	{"kind":"internship","topic":"software","paid":true,"min_pay":30000}
+test	jobs with 12 lpa package	{"kind":"job","paid":true,"min_pay":100000}
+test	c++ internships in hyderabad	{"kind":"internship","skills":["c++"],"city":"Hyderabad"}
+test	power bi and excel jobs	{"kind":"job","skills":["power bi","excel"]}
+test	pytorch internship remote	{"kind":"internship","skills":["pytorch"],"workplace":"remote"}
+test	node js backend jobs	{"kind":"job","topic":"software","skills":["node","js"]}
+test	seo internship in Indore	{"kind":"internship","topic":"marketing","city":"Indore"}
+test	law internships in Delhi NCR	{"kind":"internship","topic":"legal","city":"Delhi"}
+test	pharma internship in ahmedabad	{"kind":"internship","topic":"research","city":"Ahmedabad"}
+test	logistics jobs in Mundra	{"kind":"job","topic":"supply","city":"Mundra"}
+test	electronics internships at Vapi	{"kind":"internship","topic":"hardware","city":"Vapi"}
+test	quality assurance internships	{"kind":"internship","topic":"testing"}
+test	ethical hacking internship	{"kind":"internship","topic":"security"}
+test	investment banking internship mumbai	{"kind":"internship","topic":"finance","city":"Mumbai"}
+test	animation internships in Thane	{"kind":"internship","topic":"design","city":"Thane"}
+test	hotel management internships in goa	{"kind":"internship","words":"hotel management","city":"Panaji"}
+test	photography internship in jaipur	{"kind":"internship","words":"photography","city":"Jaipur"}
+test	teaching jobs in rajkot	{"kind":"job","words":"teaching","city":"Rajkot"}
+test	psychology internships	{"kind":"internship","words":"psychology"}
+test	2026 passout fresher jobs in software	{"kind":"job","topic":"software","level":"fresher","graduation_year":2026}
+test	second year btech internships	{"kind":"internship","graduation_year":2029}
+test	internships starting next month	{"kind":"internship","start_month":"2027-01"}
+test	can join immediately, marketing internship	{"kind":"internship","topic":"marketing","start_month":"2026-12"}
+test	internship in february in ai	{"kind":"internship","topic":"ai","start_month":"2027-02"}
+test	oldest software jobs first	{"kind":"job","topic":"software","sort":"oldest"}
+test	internships with highest stipend in bengaluru	{"kind":"internship","city":"Bengaluru","sort":"pay"}
+test	jobs nearest to anand	{"kind":"job","city":"Anand","sort":"nearest"}
+test	office based sales jobs in lucknow	{"kind":"job","topic":"sales","workplace":"office","city":"Lucknow"}
+test	senior devops jobs in pune	{"kind":"job","topic":"cloud","level":"experienced","city":"Pune"}
+test	jobs for 3 years experience in testing	{"kind":"job","level":"experienced","topic":"testing"}
+test	i am a student looking for something in robotics near chennai	{"topic":"hardware","city":"Chennai"}
+test	summer training in civil engineering	{"kind":"internship","topic":"civil"}
+test	kuch bhi remote paid ho to batao	{"paid":true,"workplace":"remote"}
