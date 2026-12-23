@@ -131,6 +131,17 @@ def count(connection, filters, section="confirmed", after=None):
     ).fetchone()["total"]
 
 
+def relevant_feeds(connection, filters, limit=30):
+    """Return the feeds that hold the most openings for this search, best first."""
+    where, _, values = build(filters)
+    rows = connection.execute(
+        f"""SELECT listing.feed_id FROM listings listing WHERE {" AND ".join(where)}
+            GROUP BY listing.feed_id ORDER BY count(*) DESC LIMIT %(limit)s""",  # noqa: S608  fixed fragments only
+        values | {"limit": limit},
+    ).fetchall()
+    return [row["feed_id"] for row in rows]
+
+
 def suggestions(connection, filters):
     """Offer specific changes with the number of results for each. Nothing is widened silently."""
     changes = []

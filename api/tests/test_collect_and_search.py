@@ -176,3 +176,32 @@ def test_api(world):
     assert client.get("/api/py/listings/999999").status_code == 404
     for bad in ('{"city": "Atlantis"}', '{"km": 9999}', '{"extra": 1}', "nonsense", '{"sort": "id; DROP TABLE listings"}'):
         assert client.get("/api/py/listings", params={"filters": bad}).status_code == 422
+
+
+def test_live_check_reads_only_stale_sources_behind_the_search(world):
+    database, fetcher, check = world
+    fetcher.feeds = {"acme": ACME, "beta": [job("b1", "Marketing Intern", "Pune, India", company="Beta")]}
+    check("acme", "beta")
+    feeds = search.relevant_feeds(database, Filters(city="Pune"))
+    assert len(feeds) == 1
+    assert asyncio.run(collect.live_check(database, feeds, fetcher))["checked"] == 0, "it was read moments ago"
+
+    database.execute("UPDATE feeds SET last_checked_at = now() - interval '11 minutes'")
+    fetcher.feeds["beta"].append(job("b9", "Design Intern", "Pune, India", company="Beta"))
+    assert asyncio.run(collect.live_check(database, feeds, fetcher))["checked"] == 1
+    assert set(titles(database, city="Pune")) == {"Marketing Intern", "Design Intern"}
+
+
+def test_live_check_gives_up_on_a_slow_source(world, monkeypatch):
+    database, _, _ = world
+
+    class SlowFetcher:
+        async def feed(self, *_):
+            await asyncio.sleep(5)
+
+    monkeypatch.setattr(collect, "LIVE_SECONDS", 0.05)
+    before = search.count(database, Filters())
+    database.execute("UPDATE feeds SET last_checked_at = now() - interval '11 minutes'")
+    feeds = search.relevant_feeds(database, Filters())
+    assert asyncio.run(collect.live_check(database, feeds, SlowFetcher()))["slow"] == len(feeds)
+    assert search.count(database, Filters()) == before
