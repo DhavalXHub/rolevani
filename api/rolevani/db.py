@@ -11,7 +11,7 @@ from psycopg_pool import ConnectionPool
 def _pool():
     # The hosted database pools connections itself, so prepared statements stay off.
     return ConnectionPool(
-        os.environ["DATABASE_URL"], min_size=0, max_size=4, max_idle=60, timeout=10, open=True,
+        os.environ["DATABASE_URL"], min_size=0, max_size=10, max_idle=60, timeout=10, open=True,
         kwargs={"row_factory": dict_row, "prepare_threshold": None}, check=ConnectionPool.check_connection,
     )
 

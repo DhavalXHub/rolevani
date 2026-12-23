@@ -209,39 +209,49 @@ def merge_repeats(connection, touched):
     return merged
 
 
-async def check_feeds(connection, feeds, fetcher=None):
-    """Check the claimed feeds and return counts of what happened."""
-    counts, touched = Counter(), []
+def saved_versions(connection, feeds):
+    """For each feed, map its saved listings to (hash, is closed)."""
     known = {feed["id"]: {} for feed in feeds}
     for row in connection.execute(
         "SELECT feed_id, external_id, content_hash, closed_at IS NOT NULL AS closed FROM listings WHERE feed_id = ANY(%s)",
-        ([feed["id"] for feed in feeds],),
+        (list(known),),
     ):
         known[row["feed_id"]][row["external_id"]] = (row["content_hash"], row["closed"])
     connection.commit()
+    return known
 
-    async def attempt(feed):
-        try:
-            return feed, await read_feed(fetcher, feed, known[feed["id"]])
-        except (FeedError, httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
-            return feed, error
 
+async def try_feed(fetcher, feed, known):
+    try:
+        return feed, await read_feed(fetcher, feed, known[feed["id"]])
+    except (FeedError, httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return feed, error
+
+
+def store(connection, feed, result, counts):
+    """Save what one feed gave, add it to the counts and return the ids that were touched."""
+    counts["checked"] += 1
+    if isinstance(result, Exception):
+        record_failure(connection, feed, result)
+        counts["failed"] += 1
+        print(f"{feed['source']}/{feed['slug']} failed: {type(result).__name__} {str(result)[:120]}", file=sys.stderr)
+        return []
+    counts["unchanged"] += bool(result.get("unchanged"))
+    counts["added"] += result.get("new", 0)
+    counts["changed"] += len(result.get("rows", [])) - result.get("new", 0)
+    counts["closed"] += len(result.get("removed", []))
+    counts["unfinished"] += result.get("unfinished", False)
+    return save_feed(connection, feed, result)
+
+
+async def check_feeds(connection, feeds, fetcher=None):
+    """Check the claimed feeds and return counts of what happened."""
+    counts, touched = Counter(), []
+    known = saved_versions(connection, feeds)
     async with new_client() as client:
         fetcher = fetcher or Fetcher(client)
-        for next_done in asyncio.as_completed([attempt(feed) for feed in feeds]):
-            feed, result = await next_done
-            counts["checked"] += 1
-            if isinstance(result, Exception):
-                record_failure(connection, feed, result)
-                counts["failed"] += 1
-                print(f"{feed['source']}/{feed['slug']} failed: {type(result).__name__} {str(result)[:120]}", file=sys.stderr)
-                continue
-            touched += save_feed(connection, feed, result)
-            counts["unchanged"] += bool(result.get("unchanged"))
-            counts["added"] += result.get("new", 0)
-            counts["changed"] += len(result.get("rows", [])) - result.get("new", 0)
-            counts["closed"] += len(result.get("removed", []))
-            counts["unfinished"] += result.get("unfinished", False)
+        for next_done in asyncio.as_completed([try_feed(fetcher, feed, known) for feed in feeds]):
+            touched += store(connection, *await next_done, counts)
     return counts, touched
 
 
@@ -257,20 +267,31 @@ def clean_up(connection):
                AND NOT EXISTS (SELECT 1 FROM applications WHERE applications.listing_id = listings.id)""", (KEEP_CLOSED_DAYS,))
 
 
-async def live_check(connection, feed_ids, fetcher=None):
-    """Recheck a few feeds while someone waits. A slow source is left for the background refresh."""
-    feeds = claim_feeds(connection, LIVE_FEEDS, feed_ids, LIVE_STALE_MINUTES)
+async def live_check(connect, choose_feeds, fetcher=None):
+    """Recheck a few feeds while someone waits. A slow source is left for the background refresh.
+
+    `connect` opens a database connection and `choose_feeds` names the feeds. No connection is held while
+    waiting for a source, because a few waiting visitors would otherwise use up the whole pool.
+    """
+    with connect() as connection:
+        feeds = claim_feeds(connection, LIVE_FEEDS, choose_feeds(connection), LIVE_STALE_MINUTES)
+        known = saved_versions(connection, feeds)
     if not feeds:
         return {"checked": 0, "failed": 0, "slow": 0}
+    async with new_client() as client:
+        fetcher = fetcher or Fetcher(client)
+        tasks = [asyncio.create_task(try_feed(fetcher, feed, known)) for feed in feeds]
+        done, slow = await asyncio.wait(tasks, timeout=LIVE_SECONDS)
+        for task in slow:
+            task.cancel()
+        await asyncio.gather(*slow, return_exceptions=True)
     counts, touched = Counter(), []
-    try:
-        async with asyncio.timeout(LIVE_SECONDS):
-            counts, touched = await check_feeds(connection, feeds, fetcher)
-    except TimeoutError:
-        connection.rollback()
-        return {"checked": 0, "failed": 0, "slow": len(feeds)}
-    merge_repeats(connection, touched)
-    return {"checked": counts["checked"], "failed": counts["failed"], "slow": 0}
+    if done:
+        with connect() as connection:
+            for task in done:
+                touched += store(connection, *task.result(), counts)
+            merge_repeats(connection, touched)
+    return {"checked": counts["checked"], "failed": counts["failed"], "slow": len(slow)}
 
 
 async def run(url, trigger, limit, everything=False):

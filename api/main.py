@@ -180,8 +180,7 @@ def list_cities():
 @app.post("/api/py/listings/check", dependencies=[limit("check")])
 def check_sources(filters: Filters):
     """Recheck the sources behind this search that were last read more than ten minutes ago."""
-    with connect() as connection:
-        return asyncio.run(live_check(connection, search.relevant_feeds(connection, filters)))
+    return asyncio.run(live_check(connect, lambda connection: search.relevant_feeds(connection, filters)))
 
 
 @app.get("/api/py/listings", dependencies=[limit("search")])

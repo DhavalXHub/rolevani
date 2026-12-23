@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -196,17 +197,41 @@ def test_api(world):
         assert client.get("/api/py/listings", params={"filters": bad}).status_code == 422
 
 
+def lend(database):
+    """Lend the test connection the way the pool does, and count how many are out."""
+    @contextmanager
+    def connect():
+        lend.out += 1
+        yield database
+        lend.out -= 1
+    lend.out = 0
+    return connect
+
+
+def test_live_check_holds_no_connection_while_it_waits(world):
+    database, _, _ = world
+
+    class WatchingFetcher:
+        async def feed(self, *_):
+            assert lend.out == 0
+
+    database.execute("UPDATE feeds SET last_checked_at = now() - interval '11 minutes', failures = 0")
+    feeds = search.relevant_feeds(database, Filters())
+    counts = asyncio.run(collect.live_check(lend(database), lambda _: feeds, WatchingFetcher()))
+    assert counts["checked"] == len(feeds) > 0
+
+
 def test_live_check_reads_only_stale_sources_behind_the_search(world):
     database, fetcher, check = world
     fetcher.feeds = {"acme": ACME, "beta": [job("b1", "Marketing Intern", "Pune, India", company="Beta")]}
     check("acme", "beta")
     feeds = search.relevant_feeds(database, Filters(city="Pune"))
     assert len(feeds) == 1
-    assert asyncio.run(collect.live_check(database, feeds, fetcher))["checked"] == 0, "it was read moments ago"
+    assert asyncio.run(collect.live_check(lend(database), lambda _: feeds, fetcher))["checked"] == 0, "it was read moments ago"
 
     database.execute("UPDATE feeds SET last_checked_at = now() - interval '11 minutes'")
     fetcher.feeds["beta"].append(job("b9", "Design Intern", "Pune, India", company="Beta"))
-    assert asyncio.run(collect.live_check(database, feeds, fetcher))["checked"] == 1
+    assert asyncio.run(collect.live_check(lend(database), lambda _: feeds, fetcher))["checked"] == 1
     assert set(titles(database, city="Pune")) == {"Marketing Intern", "Design Intern"}
 
 
@@ -221,5 +246,5 @@ def test_live_check_gives_up_on_a_slow_source(world, monkeypatch):
     before = search.count(database, Filters())
     database.execute("UPDATE feeds SET last_checked_at = now() - interval '11 minutes'")
     feeds = search.relevant_feeds(database, Filters())
-    assert asyncio.run(collect.live_check(database, feeds, SlowFetcher()))["slow"] == len(feeds)
+    assert asyncio.run(collect.live_check(lend(database), lambda _: feeds, SlowFetcher()))["slow"] == len(feeds)
     assert search.count(database, Filters()) == before
