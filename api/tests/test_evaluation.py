@@ -1,11 +1,12 @@
 """The measured scores must not fall. A change to the pay rules once read dollars as rupees, and only these sets noticed."""
+import importlib
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "eval"))
-import run
+run = importlib.import_module("run")
 
 
 @pytest.mark.parametrize("name, floors", [
