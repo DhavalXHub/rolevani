@@ -1,0 +1,113 @@
+name: Security scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+  pull_request:
+    paths: [.github/workflows/scan.yml, api/tests/scan_server.py]
+
+permissions:
+  contents: read
+
+env:
+  ZAP: ghcr.io/zaproxy/zaproxy:stable
+
+jobs:
+  # The full scan attacks only the copy that this job starts on its own machine.
+  local-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        env:
+          POSTGRES_DB: rolevani_test
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      TEST_MIGRATION_DATABASE_URL: postgresql://postgres:ci-only@localhost:5432/rolevani_test
+      DATABASE_URL: postgresql://rolevani_app:ci-only@localhost:5432/rolevani_test
+      TEST_DATABASE_URL: postgresql://rolevani_app:ci-only@localhost:5432/rolevani_test
+      BETTER_AUTH_URL: http://localhost:3123
+      BETTER_AUTH_SECRET: only-for-the-local-scan
+      TOKEN_ENCRYPTION_KEY: only-for-the-local-scan
+      ADMIN_EMAIL: admin@example.test
+      TEST_SIGN_IN: "on"
+      LLM_MOCK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Start the API
+        working-directory: api
+        run: |
+          uv sync --locked
+          uv run python -c "import os, psycopg; psycopg.connect(os.environ['TEST_MIGRATION_DATABASE_URL'], autocommit=True).execute(\"CREATE ROLE rolevani_app LOGIN PASSWORD 'ci-only'\")"
+          uv run python -m tests.seed_browser_tests
+          mkdir -p "$RUNNER_TEMP/zap"
+          uv run python -m tests.scan_server describe > "$RUNNER_TEMP/zap/openapi.json"
+          nohup uv run python -m tests.scan_server > "$RUNNER_TEMP/api.log" 2>&1 &
+      - name: Start the site
+        working-directory: web
+        run: |
+          npm ci
+          LOCAL_API_ORIGIN=http://127.0.0.1:8123 npm run build
+          nohup npx next start -p 3123 > "$RUNNER_TEMP/web.log" 2>&1 &
+          for _ in $(seq 60); do curl -sf http://localhost:3123/api/py/health && break; sleep 1; done
+      - name: Sign in as a test user and scan
+        run: |
+          curl -sSf -c "$RUNNER_TEMP/cookies" -o /dev/null -H 'Content-Type: application/json' -H 'Origin: http://localhost:3123' \
+            -d '{"name":"Scan","email":"scan@example.test","password":"only-for-the-local-scan"}' http://localhost:3123/api/auth/sign-up/email
+          COOKIE="$(awk '$6 ~ /session/ {printf "%s=%s; ", $6, $7}' "$RUNNER_TEMP/cookies")"
+          test -n "$COOKIE"
+          chmod 777 "$RUNNER_TEMP/zap"
+          header() { echo "-config replacer.full_list($1).description=$2 -config replacer.full_list($1).enabled=true -config replacer.full_list($1).matchtype=REQ_HEADER -config replacer.full_list($1).matchstr=$2 -config replacer.full_list($1).regex=false -config replacer.full_list($1).replacement=$3"; }
+          SIGNED_IN="$(header 0 Cookie "${COOKIE// /}") $(header 1 Origin http://localhost:3123)"
+          scan() { docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk" "$ZAP" "$@" || echo "ZAP ended with $?"; }
+          scan zap-api-scan.py -t openapi.json -f openapi -O http://localhost:3123 -J api.json -r api.html -z "$SIGNED_IN" > "$RUNNER_TEMP/zap/api.txt" 2>&1 &
+          scan zap-full-scan.py -t http://localhost:3123 -m 5 -T 25 -J site.json -r site.html -z "$SIGNED_IN" > "$RUNNER_TEMP/zap/site.txt" 2>&1 &
+          wait
+          tail -n 60 "$RUNNER_TEMP/zap/api.txt" "$RUNNER_TEMP/zap/site.txt"
+      - name: List alerts and fail on high ones
+        run: |
+          python3 - "$RUNNER_TEMP/zap" <<'PY'
+          import json, sys
+          high = 0
+          for name in ("api", "site"):
+              for site in json.load(open(f"{sys.argv[1]}/{name}.json"))["site"]:
+                  for alert in site["alerts"]:
+                      print(name, "|", alert["riskdesc"], "|", alert["name"], "|", alert["count"], "|", alert["instances"][0]["method"], alert["instances"][0]["uri"][:140])
+                      high += alert["riskcode"] == "3"
+          sys.exit(1 if high else 0)
+          PY
+          grep -ciE "traceback|error" "$RUNNER_TEMP/api.log" || true
+          tail -n 20 "$RUNNER_TEMP/api.log"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: zap-local
+          path: ${{ runner.temp }}/zap
+
+  # Our own live site gets the passive baseline only: it reads pages and sends no attacks.
+  live-site:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Passive baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm -v "$PWD/zap:/zap/wrk" "$ZAP" zap-baseline.py -t https://rolevani.vercel.app -m 2 -J live.json -r live.html || echo "ZAP ended with $?"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: zap-live
+          path: zap
