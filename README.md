@@ -72,7 +72,7 @@ LinkedIn, Internshala, Naukri, Unstop, Wellfound, Indeed and Glassdoor are **not
 
 | Test, on 2026-12-23 | Result |
 |---|---|
-| Requests read fully right, 55 test sentences | 51 (92.7%), or 47 (85.5%) without a model |
+| Requests read fully right, 55 test sentences | 51 (92.7%), or 49 (89.1%) without a model |
 | Pay read right, 60 test adverts | 60. The first score was 56; the four were then fixed |
 | Results that fit, top ten of 32 searches | 253 of 289 (87.5%) |
 | Same filters from a spoken sentence, 40 synthetic clips | 32 (80%) |
@@ -83,7 +83,7 @@ LinkedIn, Internshala, Naukri, Unstop, Wellfound, Indeed and Glassdoor are **not
 
 At that time the site had 5,321 openings: 225 internships, 260 jobs for freshers, and others that ask for experience or do not say. Around Ahmedabad there were 96, with 1 internship.
 
-**The expected answers were drafted by an AI assistant and not yet checked by a person, and the voice clips are synthetic.** [EVALUATION.md](docs/EVALUATION.md) has every score, how each was measured and sixteen real failures.
+**The expected answers were drafted by an AI assistant and not yet checked by a person, and the voice clips are synthetic.** [EVALUATION.md](docs/EVALUATION.md) has every score, how each was measured and seventeen real failures.
 
 ## Security
 

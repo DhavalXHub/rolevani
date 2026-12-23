@@ -15,6 +15,7 @@
 - **The start page** shows internships and fresher jobs only, as a filter that can be removed.
 - **Two lists, not one.** Openings that do not state something the person asked for go below, under their own heading.
 - **What has no filter is said.** The most pay, "not", "unpaid", "near me" and a second city are reported as "Not used".
+- **"Ahmedabad or remote"** is one filter that keeps both. "Remote internship in Ahmedabad", without "or", still means remote.
 - **Closing.** A listing closes when its source answers without it. A source that fails 12 times in a row is switched off and its listings close.
 - **500 saved openings** for each person, and 1,000 results for each search. Both are far above normal use and keep answers small.
 - **Limits by address are generous for search**, because a hostel or college shares one address.

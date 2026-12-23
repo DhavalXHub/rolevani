@@ -2,6 +2,7 @@ import time
 
 import pytest
 
+from rolevani.filters import Filters
 from rolevani.parse import parse
 
 
@@ -124,6 +125,7 @@ def test_what_cannot_be_used_is_reported():
     assert parse("internship 20272").unused == ["20272"]
     assert parse("internships near me").unused == ["near me"]
     assert parse("internship in mumbai or pune").unused == ["Pune"]
+    assert parse("internship hybrid or remote").unused == ["hybrid"]
     assert parse("internships near pune").unused == []
     assert parse("jobs in delhi ncr").unused == []
 
@@ -139,6 +141,70 @@ def test_a_new_search_does_not_keep_the_old_one(text):
 def test_a_short_answer_changes_the_search(text, change):
     before = parse("marketing internships in mumbai").filters
     assert parse(text, before).filters.model_dump() == before.model_dump() | change
+
+
+PLACE_OR_REMOTE = {"workplace": None, "or_remote": True, "city": "Ahmedabad"}
+
+
+@pytest.mark.parametrize("text", [
+    "Can you find me the internship that is paid and looking for AI role and it should be at Ahmedabad or remote?",
+    "Can you find me the internship that is paid and looking for A I role and it should be at Ahmedabad or it can be remote",
+    "I want paid AI internship either remote or in Ahmedabad",
+    "hey I'm looking for an AI ML internship, it must be paid, and the location should be Ahmedabad or work from home",
+    "find internship related to artificial intelligence with stipend, ahmedabad preferred or remote",
+    "paid ahmedabad/remote ai internship",
+    "paid ai internship in ahmedabad, and also remote",
+    "paid ai internship in ahmedabad as well as remote",
+    "ahmedabad ya ghar se kaam wali paid AI internship",
+])
+def test_a_place_or_remote_keeps_both(text):
+    parsed = parse(text)
+    found = parsed.filters.model_dump()
+    assert found == Filters(kind="internship", topic="ai", paid=True, city="Ahmedabad", or_remote=True).model_dump()
+    assert (parsed.unexplained, parsed.unused) == ([], [])
+
+
+@pytest.mark.parametrize("text", ["remote internship in Pune", "internship in Pune for ml or ai, remote", "remote internship for python or java in Pune"])
+def test_an_or_about_something_else_stays_remote(text):
+    found = parse(text).filters
+    assert (found.workplace, found.or_remote) == ("remote", False)
+
+
+@pytest.mark.parametrize("before, text, change", [
+    ("AI internships in Ahmedabad", "also remote", PLACE_OR_REMOTE),
+    ("AI internships in Ahmedabad", "or remote", PLACE_OR_REMOTE),
+    ("remote AI internships", "or in Ahmedabad", PLACE_OR_REMOTE),
+    ("AI internships in Ahmedabad or remote", "only paid ones", {"paid": True}),
+    ("AI internships in Ahmedabad or remote", "only remote ones", {"workplace": "remote", "or_remote": False, "city": None}),
+    ("AI internships in Ahmedabad or remote", "only in office", {"workplace": "office", "or_remote": False}),
+])
+def test_a_follow_up_can_add_or_drop_remote(before, text, change):
+    earlier = parse(before).filters
+    assert parse(text, earlier).filters.model_dump() == earlier.model_dump() | change
+
+
+@pytest.mark.parametrize("text", [
+    "hello so basically I am looking for something in web development, it should give stipend, Ahmedabad side",
+    "can you please suggest me some good companies offering paid internships for data science students",
+    "okay so I need an internship in finance, preferably in Mumbai, with at least 10000 rupees",
+    "let me know if there are any human resources internships that provide stipend in Delhi",
+])
+def test_small_talk_is_not_searched_for(text):
+    parsed = parse(text)
+    assert (parsed.filters.words, parsed.filters.paid) == ("", True)
+
+
+@pytest.mark.parametrize("text, topic", [
+    ("graphic designer internship", "design"), ("digital marketer internship", "marketing"), ("social media manager internship", "marketing"),
+    ("sales executive job", "sales"), ("data entry operator job", "operations"), ("prompt engineering internship", "ai"),
+])
+def test_job_titles_name_a_field_and_no_other_words(text, topic):
+    found = parse(text).filters
+    assert (found.topic, found.words) == (topic, "")
+
+
+def test_not_unpaid_means_paid():
+    assert parse("AI internship that is not unpaid").filters.paid
 
 
 def test_unpaid_ends_a_paid_filter_and_is_reported():

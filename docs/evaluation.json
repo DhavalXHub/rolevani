@@ -2,30 +2,28 @@
  "requests": {
   "rules_only": {
    "tune": {
-    "right": 130,
-    "of": 131,
+    "right": 131,
+    "of": 132,
     "percent": 99.2
    },
    "test": {
-    "right": 47,
+    "right": 49,
     "of": 55,
-    "percent": 85.5
+    "percent": 89.1
    },
    "wrong_in_test": [
-    "grphic designer jobs",
     "jobs with 12 lpa package",
     "logistics jobs in Mundra",
     "second year btech internships",
     "internships starting next month",
-    "i am a student looking for something in robotics near chennai",
     "kuch bhi remote paid ho to batao",
     "internships in delhi / python"
    ]
   },
   "with_model": {
    "tune": {
-    "right": 128,
-    "of": 131,
+    "right": 129,
+    "of": 132,
     "percent": 97.7
    },
    "test": {

@@ -5,7 +5,7 @@ Every number below was measured by a script in this repository. The evaluation l
 ## Three resume bullets
 
 - Built and deployed Rolevani, an AI-assisted project that searches internships and jobs in India by voice or text, with Next.js, FastAPI and Postgres. It gathers about 5,300 openings from 6 public sources and runs within free limits.
-- Combined rule-based reading with a language model as a helper: 92.7% of 55 test requests in English and mixed Hindi gave exactly the right filters, against 85.5% with rules alone.
+- Combined rule-based reading with a language model as a helper: 92.7% of 55 test requests in English and mixed Hindi gave exactly the right filters, against 89.1% with rules alone.
 - Designed applications that are safe by default: each drafted claim is checked against the user's confirmed profile, no email leaves without approval of the exact message, and a test tries every private route in each role.
 
 ## LinkedIn post
@@ -15,7 +15,7 @@ Every number below was measured by a script in this repository. The evaluation l
 > I built Rolevani for students and freshers in India. You say "paid AI internships near Ahmedabad", and it searches public job sources, newest first. If an advert does not state the pay, Rolevani says so, and never lists it as paid.
 >
 > What I learned:
-> - Rules first, model second. Simple rules read 85.5% of my test sentences correctly. A language model helps only with the rest, which brings it to 92.7%.
+> - Rules first, model second. Simple rules read 89.1% of my test sentences correctly. A language model helps only with the rest, which brings it to 92.7%.
 > - Real data finds real bugs. My second live refresh failed for 344 of 475 feeds because "nothing changed" was treated as an error.
 > - Honest gaps matter. There are still few openings around Ahmedabad, and the app tells you that.
 >

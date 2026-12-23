@@ -18,7 +18,7 @@
 | Check | Tool | Result |
 |---|---|---|
 | Secrets in full history | gitleaks, on every commit, push and pull request | None found |
-| Code flaws | CodeQL, on every pull request | 4 slow patterns found and fixed; none open |
+| Code flaws | CodeQL, on every pull request | 5 slow patterns found and fixed; none open |
 | Code flaws | Semgrep, 547 free rules | 12 results: 3 fixed (update delay for Dependabot), 9 false alarms (SQL built only from constants in the code, with bound values) |
 | Dependencies | npm audit, pip-audit, OSV-Scanner | None found |
 | Running app, local copy | OWASP ZAP full scan | 0 high. Medium: see "Accepted" |

@@ -14,6 +14,8 @@ export type Filters = {
   lat: number | null;
   lon: number | null;
   workplace: "remote" | "hybrid" | "office" | null;
+  /** Remote openings count as well as those near the place. */
+  or_remote: boolean;
   max_months: number | null;
   /** The month in which it starts, as 2027-01. */
   start_month: string | null;
@@ -103,6 +105,7 @@ export const NO_FILTERS: Filters = {
   lat: null,
   lon: null,
   workplace: null,
+  or_remote: false,
   max_months: null,
   start_month: null,
   graduation_year: null,

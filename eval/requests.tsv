@@ -121,6 +121,7 @@ tune	ai	{"topic":"ai"}
 tune	Pune	{"city":"Pune"}
 tune	jobs	{"kind":"job"}
 # Written after the parser was changed to fix every failure above, and not used to change it again.
+tune	Can you find me the internship that is paid and looking for AI role and it should be at Ahmedabad or remote?	{"kind":"internship","topic":"ai","paid":true,"city":"Ahmedabad","or_remote":true}
 test	paid internships in Jaipur for data science	{"kind":"internship","topic":"ai","paid":true,"city":"Jaipur"}
 test	need a content writing internship from home with stipend	{"kind":"internship","topic":"writing","workplace":"remote","paid":true}
 test	frontend internship in Pune, 6 months	{"kind":"internship","topic":"frontend","city":"Pune","max_months":6}

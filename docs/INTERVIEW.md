@@ -24,7 +24,7 @@ The work with text, places and PDFs suits Python. The page suits React. They sha
 There are about 5,300 openings. Postgres does text search, exact filters and distance in one query, and one database is easier to keep free and correct. In a local load test it answered 259 searches a second with 20 connections, p99 122 ms.
 
 **6. Why rules before a language model for reading a request?**
-Rules take a fraction of a second, cost nothing and can be tested. Rules alone got 85.5% of the test sentences fully right. A model is asked only about words that the rules do not know, which raises it to 92.7%. If the model is down, search still works.
+Rules take a fraction of a second, cost nothing and can be tested. Rules alone got 89.1% of the test sentences fully right. A model is asked only about words that the rules do not know, which raises it to 92.7%. If the model is down, search still works.
 
 **7. How do you keep the two apart: "paid" and "does not say"?**
 Each softer filter in [`search.py`](../api/rolevani/search.py) has two conditions: confirmed and unknown. The first list uses only confirmed ones. The second needs at least one unknown. SQL's three-valued logic helps here, and `IS NOT TRUE` matters.

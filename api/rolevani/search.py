@@ -90,10 +90,11 @@ def build(filters):
     if filters.posted_within_days:
         where.append("listing.posted_at >= now() - make_interval(days => %(days)s)")
         values["days"] = filters.posted_within_days
+    or_remote = " OR listing.workplace = 'remote'" if filters.or_remote else ""
     if filters.state and filters.workplace != "remote":
         # Some adverts name only the state, so the text of the place counts too.
-        where.append("""(EXISTS (SELECT 1 FROM listing_places near WHERE near.listing_id = listing.id AND near.state = %(state)s)
-            OR listing.location_text ILIKE '%%' || %(state)s || '%%')""")
+        where.append(f"""(EXISTS (SELECT 1 FROM listing_places near WHERE near.listing_id = listing.id AND near.state = %(state)s)
+            OR listing.location_text ILIKE '%%' || %(state)s || '%%'{or_remote})""")  # noqa: S608  fixed fragments only
         values["state"] = filters.state
     here = position(filters)
     if here:
@@ -105,10 +106,10 @@ def build(filters):
         }
         # A remote opening can be taken from anywhere, so distance does not apply to it.
         if filters.workplace != "remote":
-            where.append(f"""EXISTS (SELECT 1 FROM listing_places near WHERE near.listing_id = listing.id
+            where.append(f"""((EXISTS (SELECT 1 FROM listing_places near WHERE near.listing_id = listing.id
                 AND near.lat BETWEEN %(lat)s - %(lat_span)s AND %(lat)s + %(lat_span)s
                 AND near.lon BETWEEN %(lon)s - %(lon_span)s AND %(lon)s + %(lon_span)s)
-                AND {DISTANCE} <= %(km)s""")  # noqa: S608  fixed fragments only
+                AND {DISTANCE} <= %(km)s){or_remote})""")  # noqa: S608  fixed fragments only
     return where, softer, values
 
 
@@ -165,10 +166,12 @@ def suggestions(connection, filters):
     changes = []
     if position(filters) and filters.workplace != "remote":
         changes += [(f"Search within {km} km", {"km": km}) for km in (100, 200, 500) if km > filters.km][:2]
-        changes.append(("Look at remote openings", {"workplace": "remote", "city": None, "lat": None, "lon": None}))
+        if not filters.or_remote:
+            changes.append(("Include remote openings", {"or_remote": True}))
         changes.append(("Search all of India", {"city": None, "lat": None, "lon": None}))
     elif filters.state and filters.workplace != "remote":
-        changes.append(("Look at remote openings", {"workplace": "remote", "state": None}))
+        if not filters.or_remote:
+            changes.append(("Include remote openings", {"or_remote": True}))
         changes.append(("Search all of India", {"state": None}))
     elif filters.workplace:
         changes.append(("Include office and hybrid openings" if filters.workplace == "remote" else "Include every way of working", {"workplace": None}))
