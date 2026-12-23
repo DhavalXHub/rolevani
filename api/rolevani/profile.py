@@ -8,6 +8,8 @@ from .places import city_index, city_label
 
 
 def _safe_link(value):
+    if value and "://" not in value:
+        value = f"https://{value}"
     if value and not re.fullmatch(r"https?://[^\s<>\"'@]+\.[^\s<>\"'@]+", value):
         raise ValueError("a link must start with https://")
     return value

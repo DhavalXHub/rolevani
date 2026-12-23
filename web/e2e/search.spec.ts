@@ -175,8 +175,8 @@ test("an open page shows a new opening and drops a closed one", async ({ page },
     );
     return rows[0].id;
   };
-  const city = await (await page.request.get("/api/py/cities")).json();
-  expect(city).toContain(place);
+  const city = await (await page.request.get("/api/py/places")).json();
+  expect(Object.keys(city.cities)).toContain(place);
   const spot = {
     Kochi: [9.94, 76.26],
     Jaipur: [26.92, 75.79],
@@ -292,4 +292,39 @@ test("the details name the opening at once, before the full text arrives", async
   await expect(panel.getByRole("heading", { name: title })).toBeVisible({ timeout: 1000 });
   await expect(panel).toHaveAttribute("aria-busy", "true");
   await expect(panel).toHaveAttribute("aria-busy", "false");
+});
+
+test("the place filter takes older city names and states", async ({ page }) => {
+  await page.goto("/");
+  const choose = async (place: string) => {
+    await page
+      .getByRole("button", { name: /^(Place|Within|In )/ })
+      .first()
+      .click();
+    await page.getByLabel("City or state").fill(place);
+    await page.getByRole("button", { name: "Show openings here" }).click();
+  };
+  await choose("Bangalore");
+  await expect(page.getByRole("button", { name: "Within 50 km of Bengaluru" })).toBeVisible();
+  await choose("gujarat");
+  await expect(page.getByRole("button", { name: "In Gujarat" })).toBeVisible();
+  await choose("Atlantis");
+  await expect(page.getByText("That place is not in our list.")).toBeVisible();
+});
+
+test("going back keeps the search that is in the address", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel("What are you looking for?");
+  await box.fill("marketing internships");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/marketing/);
+  const titles = page.locator("[data-listing]");
+  await expect(titles.first()).toContainText("Marketing");
+  const before = await titles.allInnerTexts();
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /privacy/i })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/marketing/);
+  await expect(titles).toHaveCount(before.length);
+  await expect(titles.first()).toContainText("Marketing");
 });

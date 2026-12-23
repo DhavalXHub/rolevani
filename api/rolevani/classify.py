@@ -10,13 +10,17 @@ INTERN_TITLE = re.compile(r"\bintern(ship)?s?\b", re.I)
 RUNS_INTERNSHIPS = re.compile(r"\bintern(ship)?s?\b.{0,12}\b(program|programme) (manager|lead|coordinator)|manager.{0,5}intern", re.I)
 FRESHER_TITLE = re.compile(r"\b(trainee|apprentice(ship)?|graduate|fresher|entry[- ]level|campus|new grad|early career)\b", re.I)
 SENIOR_TITLE = re.compile(
-    r"\b(senior|sr|lead|principal|staff|manager|director|head|vp|vice president|chief|architect|president|"
+    r"\b(senior|sr|lead(?!s? gen)|principal|staff|manager|director|head|vp|vice president|chief|architect|president|"
     r"avp|svp|evp|expert|specialist (ii|iii)|(engineer|developer|analyst|scientist) (ii|iii|iv|[2-5]))\b",
     re.I,
 )
 FRESHER_TEXT = re.compile(r"\b(freshers? (can|may|are|welcome)|recent graduates?|no (prior )?experience (is )?(required|needed)|0 ?(-|–|to) ?[12] ?(years?|yrs?))\b", re.I)
 YEARS = re.compile(r"\b(\d{1,2})\s*(?:\+|(?:-|–|to)\s*\d{1,2}\s*\+?)?\s*(?:years?|yrs?)\b", re.I)
 EXPERIENCE_WORD = re.compile(r"\bexperience\b|\bexp\b", re.I)
+# "We have over 25 years of experience" is about the company, not the applicant.
+BOASTS = re.compile(r"\b(we|our|us|founders?|founded|company|legacy|combined|leadership|team (has|with|brings))\b", re.I)
+ASKS = re.compile(r"\b(you|your|candidates?|applicants?|require[sd]?|requirements?|must|minimum|looking for|seeking|need|should|at least|preferred|ideal)\b", re.I)
+MOST_YEARS_ASKED = 20
 DURATION = re.compile(r"\b(\d{1,2})\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?[- ]?(months?|weeks?)\b", re.I)
 DURATION_CONTEXT = re.compile(r"\b(intern(ship)?|duration|tenure|contract|period|program(me)?)\b", re.I)
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}\b")
@@ -43,8 +47,9 @@ def read_level(title, text, employment_type=""):
         return "fresher"
     if SENIOR_TITLE.search(title):
         return "experienced"
-    years = [int(match.group(1)) for sentence in sentences(text) if EXPERIENCE_WORD.search(sentence)
-             for match in YEARS.finditer(sentence)]
+    years = [int(match.group(1)) for sentence in sentences(text)
+             if EXPERIENCE_WORD.search(sentence) and (ASKS.search(sentence) or not BOASTS.search(sentence))
+             for match in YEARS.finditer(sentence) if int(match.group(1)) <= MOST_YEARS_ASKED]
     if years:
         return "experienced" if max(years) >= 2 else "fresher"
     return "fresher" if FRESHER_TEXT.search(text) else None

@@ -56,6 +56,9 @@ PERK = re.compile(
 # A short line such as "- Singapore: USD $100,000 - $175,000" is a pay range even without a pay word.
 FOREIGN_RANGE = re.compile(r"^.{0,60}:\s*(usd |eur |sgd )?[$€£]\d{2,3},\d{3}\s?[-–—]\s?[$€£]\d{2,3},\d{3}.{0,20}$", re.I)
 STARTS_WITH_AMOUNT = re.compile(r"^\W{0,3}(₹|rs\.?|inr|usd|[$€£])\s?\d", re.I)
+NAMES_AMOUNT = re.compile(r"\b(stipend|salary|ctc|remuneration|in[- ]hand)\W{1,4}((of|is|range|up ?to|will be|between)\W{1,3}){0,2}$", re.I)
+PERIOD_FOLLOWS = re.compile(r"\W{0,3}(per[- ]month|a month|/ ?month|p\.?m\b|per annum|per[- ]year|p\.?a\b)", re.I)
+JOINT = re.compile(r"\s*(,(?!\d)|;|\+|&|\b(plus|and|with|along with|as well as)\b)", re.I)
 MONTHLY_BOUNDS = (500, 1_000_000)
 YEARLY_BOUNDS = (50_000, 50_000_000)
 MAX_QUOTE = 240
@@ -98,11 +101,28 @@ def _period(sentence, start, end):
     return "month" if re.search(r"\bstipend\b", sentence, re.I) else None
 
 
+def _is_plainly_pay(sentence, match):
+    """An amount without a rupee sign counts right after "Stipend:" or right before "per month"."""
+    if re.fullmatch(r"20[2-3]\d", match.group(2)) and not match.group(4):
+        return False
+    return bool(NAMES_AMOUNT.search(sentence, 0, match.start(2)) or PERIOD_FOLLOWS.match(sentence, match.end()))
+
+
+def _before_benefits(sentence):
+    """Drop a benefit that follows the pay: "Stipend: ₹10,000 per month plus travel allowance"."""
+    benefit = NOT_PAY.search(sentence)
+    if not benefit:
+        return sentence
+    joints = [joint.start() for joint in JOINT.finditer(sentence, 0, benefit.start())]
+    head = sentence[:joints[-1]] if joints else ""
+    return head if PAY_WORD.search(head) and _read_sentence(head) else ""
+
+
 def _read_sentence(sentence):
     for match in RANGE.finditer(sentence):
         currency, low, low_unit, high, high_unit, dash, tail = match.groups()
         units = {(unit or "").lower() for unit in (low_unit, high_unit, tail)}
-        if not (currency or dash or "lpa" in units or {"inr", "rupees"} & units):
+        if not (currency or dash or "lpa" in units or {"inr", "rupees"} & units or _is_plainly_pay(sentence, match)):
             continue
         # In "3-5 LPA" the unit after the range belongs to both numbers.
         shared = high_unit or ("lpa" if "lpa" in units else None)
@@ -124,7 +144,8 @@ def read_pay(text, declared=None, internship=False):
     """Return the pay a listing states. `declared` is the pay field of the feed, when it has one."""
     quotes = [declared] if declared else []
     for sentence in _statements(text):
-        if not PAY_WORD.search(sentence) or NOT_PAY.search(sentence):
+        sentence = _before_benefits(sentence)
+        if not PAY_WORD.search(sentence):
             continue
         # In an internship advert, a yearly package or a later amount describes the job offered afterwards.
         if internship and (AFTER_CONVERSION.search(sentence) or CONDITIONAL.search(sentence)):

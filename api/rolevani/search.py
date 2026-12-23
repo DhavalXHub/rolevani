@@ -3,6 +3,7 @@ import math
 
 from .classify import topics
 from .places import city_index
+from .skills import spellings
 from .sources import SOURCES
 
 PAGE_SIZE = 25
@@ -56,13 +57,15 @@ def build(filters):
     if filters.topic:
         where.append("listing.topics @> ARRAY[%(topic)s]")
         values["topic"] = filters.topic
-    words = " ".join([filters.words, *filters.skills]).strip()
-    if words:
-        where.append("listing.search @@ (plainto_tsquery('english', %(words)s) || plainto_tsquery('simple', %(words)s))")
-        values["words"] = words
-    if filters.company:
-        where.append("lower(listing.company) = lower(%(company)s)")
-        values["company"] = filters.company
+    # Used for ranking, and with the words alone for matching. Skills are matched by any of their spellings.
+    values["words"] = " ".join([filters.words, *filters.skills]).strip()
+    if filters.words:
+        where.append("listing.search @@ (plainto_tsquery('english', %(text)s) || plainto_tsquery('simple', %(text)s))")
+        values["text"] = filters.words
+    for number, skill in enumerate(filters.skills):
+        names = [f"skill_{number}_{index}" for index, _ in enumerate(spellings(skill))]
+        values |= dict(zip(names, spellings(skill), strict=True))
+        where.append("listing.search @@ (" + " || ".join(f"phraseto_tsquery('{language}', %({name})s)" for name in names for language in ("simple", "english")) + ")")
     if filters.min_pay:
         softer.append((f"{MONTHLY_PAY} >= %(min_pay)s", "listing.pay_status <> 'unpaid' AND listing.pay_max IS NULL"))
         values["min_pay"] = filters.min_pay
@@ -83,6 +86,11 @@ def build(filters):
     if filters.posted_within_days:
         where.append("listing.posted_at >= now() - make_interval(days => %(days)s)")
         values["days"] = filters.posted_within_days
+    if filters.state and filters.workplace != "remote":
+        # Some adverts name only the state, so the text of the place counts too.
+        where.append("""(EXISTS (SELECT 1 FROM listing_places near WHERE near.listing_id = listing.id AND near.state = %(state)s)
+            OR listing.location_text ILIKE '%%' || %(state)s || '%%')""")
+        values["state"] = filters.state
     here = position(filters)
     if here:
         lat, lon = here
@@ -155,6 +163,9 @@ def suggestions(connection, filters):
         changes += [(f"Search within {km} km", {"km": km}) for km in (100, 200, 500) if km > filters.km][:2]
         changes.append(("Look at remote openings", {"workplace": "remote", "city": None, "lat": None, "lon": None}))
         changes.append(("Search all of India", {"city": None, "lat": None, "lon": None}))
+    elif filters.state and filters.workplace != "remote":
+        changes.append(("Look at remote openings", {"workplace": "remote", "state": None}))
+        changes.append(("Search all of India", {"state": None}))
     elif filters.workplace:
         changes.append(("Include office and hybrid openings" if filters.workplace == "remote" else "Include every way of working", {"workplace": None}))
     if filters.words or filters.skills:

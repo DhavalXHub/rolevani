@@ -33,7 +33,7 @@ ONE_APPLICATION = [
     ("GET", OWN + "/email", None), ("POST", OWN + "/send", {"fingerprint": "0" * 64}),
 ]
 ADMIN_ONLY = [("GET", "/api/py/admin", None), ("PUT", "/api/py/admin/settings/ai_enabled", {"on": True}), ("PUT", "/api/py/admin/feeds/1", {"on": True})]
-PUBLIC = {"/api/py/listings/first", "/api/py/health", "/api/py/understand", "/api/py/topics", "/api/py/cities", "/api/py/listings", "/api/py/listings/check",
+PUBLIC = {"/api/py/listings/first", "/api/py/health", "/api/py/understand", "/api/py/topics", "/api/py/places", "/api/py/listings", "/api/py/listings/check",
           "/api/py/listings/new", "/api/py/listings/{listing_id}", "/api/py/me", "/api/py/transcribe"}
 
 

@@ -265,3 +265,36 @@ def test_a_comparison_is_not_a_tag():
 def test_pay_by_the_day_or_week_is_quoted_and_not_called_monthly(text):
     pay = read_pay(text)
     assert (pay.status, pay.maximum, pay.period, pay.quote) == ("paid", None, None, text)
+
+
+@pytest.mark.parametrize("text, low, high", [
+    ("Stipend: 15000 per month", 15_000, 15_000),
+    ("Stipend: 10k per month", 10_000, 10_000),
+    ("Stipend - 8000 to 12000 per month", 8_000, 12_000),
+    ("Salary: 20,000 to 25,000 per month", 20_000, 25_000),
+    ("Stipend: ₹10,000 per month plus travel allowance", 10_000, 10_000),
+    ("Salary: ₹25,000 per month and medical insurance", 25_000, 25_000),
+])
+def test_pay_without_a_rupee_sign_or_with_a_benefit_after_it(text, low, high):
+    pay = read_pay(text)
+    assert (pay.status, pay.minimum, pay.maximum, pay.period) == ("paid", low, high, "month")
+
+
+@pytest.mark.parametrize("text", [
+    "Stipend 2027 batch", "Compensation includes ₹5,00,000 health insurance", "Salary and ₹5,00,000 accident insurance",
+    "Salary depends on closing 5000 calls per quarter", "Compensation, ₹5,00,000 medical cover",
+])
+def test_other_numbers_near_a_pay_word_are_not_pay(text):
+    assert read_pay(text).status == "unstated"
+
+
+@pytest.mark.parametrize("title, text, level", [
+    ("Software Engineer", "We have over 25 years of experience in logistics.\nFreshers can apply.", "fresher"),
+    ("Software Engineer", "0-1 years of experience required.\nOur founders have 20 years of experience.", "fresher"),
+    ("Lead Generation Executive", "Freshers welcome", "fresher"),
+    ("Software Engineer", "We are looking for someone with 4 years of experience.", "experienced"),
+    ("Software Engineer", "Our ideal candidate has 5+ years of experience.", "experienced"),
+    ("Lead Engineer", "", "experienced"),
+])
+def test_years_a_company_boasts_of_are_not_asked_of_the_applicant(title, text, level):
+    assert read_level(title, text) == level

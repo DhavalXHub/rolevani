@@ -39,6 +39,16 @@ def city_index():
     return index
 
 
+# Goa and the like are states without a city of the same name; Delhi and Chandigarh are read as cities first.
+STATE_NAMES = {"tamilnadu": "Tamil Nadu", "orissa": "Odisha", "uttaranchal": "Uttarakhand", "telengana": "Telangana",
+               "kashmir": "Jammu and Kashmir", "j&k": "Jammu and Kashmir", "andaman": "Andaman and Nicobar"}
+
+
+@cache
+def state_index():
+    return {city.state.lower(): city.state for city in city_index().values()} | STATE_NAMES
+
+
 def city_label(city):
     """Name the state too when a larger city has the same name."""
     return city.name if city_index()[city.name.lower()] == city else f"{city.name}, {city.state}"

@@ -113,7 +113,6 @@ export const uploadResume = (file: File) =>
 export const deleteResume = () => remove("/resume");
 
 export const getApplications = () => api<Application[]>("/applications");
-export const getApplication = (id: number) => api<Application>(`/applications/${id}`);
 export const saveListing = (listingId: number) =>
   send<Application>("/applications", { listing_id: listingId });
 export const savePasted = (listing: { title: string; company: string; text: string; link: string }) =>

@@ -27,7 +27,7 @@ from rolevani.guard import User, is_same_site, limit, optional_user, spend, visi
 from rolevani.llm import transcribe
 from rolevani.match import match
 from rolevani.parse import parse
-from rolevani.places import city_index
+from rolevani.places import city_index, city_label, state_index
 from rolevani.understand import improve
 
 # Replies are data. Nothing in them may run, and other sites may not read them.
@@ -74,7 +74,8 @@ async def record_request(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, error: RequestValidationError):
-    fields = sorted({str(part["loc"][-1]) for part in error.errors()})
+    # The last name in the path; a number there is only a place in a list.
+    fields = sorted({next((step for step in reversed(part["loc"]) if isinstance(step, str)), "input").replace("_", " ") for part in error.errors()})
     return JSONResponse({"detail": f"Check these values: {', '.join(fields)}.", "request_id": request.state.request_id}, 422)
 
 
@@ -180,9 +181,12 @@ def list_topics():
                         headers={"Cache-Control": "public, max-age=3600"})
 
 
-@app.get("/api/py/cities")
-def list_cities():
-    return JSONResponse(sorted({city.name for city in city_index().values()}),
+@app.get("/api/py/places")
+def list_places():
+    """Every name that the place filter accepts, with older names such as Bombay and Gurgaon."""
+    cities = {name.title(): city_label(city) for name, city in city_index().items() if "," not in name}
+    cities |= {name: name for name in map(city_label, city_index().values())}
+    return JSONResponse({"cities": dict(sorted(cities.items())), "states": sorted(set(state_index().values()))},
                         headers={"Cache-Control": "public, max-age=86400"})
 
 

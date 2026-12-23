@@ -8,7 +8,7 @@ from rapidfuzz import fuzz, process
 
 from .classify import topics
 from .filters import MAX_PAY, Filters
-from .places import city_index, city_label, find_cities
+from .places import city_index, city_label, find_cities, state_index
 from .study import AT_ONCE, GRADUATES, MONTH, STUDY_YEAR, finishing_year, next_month
 
 INTERNSHIP = re.compile(r"\b(interns?|internships?|intenships?|internsip|industrial training|summer training)\b")
@@ -24,9 +24,16 @@ MIN_PAY = re.compile(
     r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa) ?(?:\+|or more|and above|plus|per month|stipend|salary|rupees)?"
     # "20000 se zyada" means more than 20,000.
     r"|\b(\d[\d,]{0,11}(?:\.\d{1,2})?) ?(k|thousand|lakhs?|lpa)? ?(?:se (?:zyada|jyada|upar)|or more|and above|plus)\b"
+    # "stipend 10000" and "15000 stipend".
+    r"|\b(?:stipend|salary|package|pay)(?: is| of)? (\d[\d,]{3,11}) ?(k|thousand|lakhs?|lpa)?\b"
+    r"|\b(\d[\d,]{3,11}) ?(k|thousand|lakhs?|lpa)? ?(?:per month|a month|monthly|pm|stipend|salary|rupees|package)\b"
 )
+# There is no filter for the most someone wants to be paid, so this is only reported as not used.
+MOST_PAY = re.compile(r"\b(?:below|under|less than|up ?to|maximum|max) ?(?:rs\.?|₹|inr)? ?(?:\d[\d,]{3,11}|\d{1,3} ?(?:k|thousand|lakhs?|lpa))\b(?: (?:per month|a month))?")
+# A large number after "above" is pay even when no pay word is said.
+BARE_PAY = re.compile(r"\b(?:above|over|more than|at ?least|minimum|min) ?\d[\d,]{3,}\b")
 PER_MONTH = re.compile(r"\b(per month|a month|monthly|every month|p\.?m\.?|mahina|mahine)\b")
-PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|paying|pays|package|ctc|lpa|lakhs?|per annum|rs|inr|rupees|per month|k)\b|₹|\dk\b")
+PAY_CONTEXT = re.compile(r"\b(stipend|salary|pay|paid|paying|pays|package|ctc|lpa|lakhs?|per annum|rs|inr|rupees|thousand|per month|a month|monthly|k)\b|₹|\dk\b")
 DISTANCE = re.compile(r"\b(?:within|in|under|upto|up to)? {0,3}(\d{1,3}) {0,3}(?:kms?|kilometers?|kilometres?)\b(?: {0,3}(?:of|from|around))?")
 REMOTE = re.compile(r"\b(remote|remotely|work from home|wfh|from home|online|virtual|ghar se)\b")
 HYBRID = re.compile(r"\bhybrid\b")
@@ -46,6 +53,7 @@ SORTS = (
     ("match", re.compile(r"\bbest match(es)?\b")),
     ("newest", re.compile(r"\b(newest|latest|new)( first| ones)?\b")),
 )
+JS = re.compile(r"\b(react|node|next|vue|angular|express)[ .]?js\b")
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
                 "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "chhe": 6}
 TENS = {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15, "twenty": 20, "twenty five": 25,
@@ -53,7 +61,7 @@ TENS = {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 1
 # Speech gives "ten thousand" and Hindi gives "das hazar". Both become "10 thousand".
 SPOKEN_AMOUNT = re.compile(r"\b(" + "|".join(sorted(NUMBER_WORDS | TENS, key=len, reverse=True)) + r"|\d{1,3}) (thousand|hazaar|hazar|hajar|lakhs?)\b")
 SKILLS = {
-    "python", "java", "javascript", "typescript", "react", "angular", "vue", "node", "nodejs", "django", "flask",
+    "python", "java", "javascript", "typescript", "react", "angular", "vue", "node", "node.js", "next.js", "express", "django", "flask",
     "fastapi", "spring", "sql", "mysql", "postgres", "mongodb", "excel", "tableau", "power bi", "figma", "photoshop",
     "tensorflow", "pytorch", "pandas", "aws", "azure", "gcp", "docker", "kubernetes", "linux", "git", "c++", "c#",
     "golang", "rust", "php", "laravel", "wordpress", "autocad", "solidworks", "matlab", "sap", "tally", "canva",
@@ -77,7 +85,8 @@ FILLER = {
 }
 NOT_WANTED = re.compile(r"\b(?:not|except|excluding|other than|but not) (?:in |for |from |a |an )?[a-z]+\b")
 RESET = re.compile(r"\b(start over|clear (all|everything|filters)|reset|new search)\b")
-FOLLOW_UP = re.compile(r"^\s*(only|just|sirf|also|and|but|now|instead|make it|change|what about|how about|show only|with|within|in|near|remote|paid|sort|no)\b")
+FOLLOW_UP = re.compile(r"^\s*(only|just|sirf|also|and|but|now|instead|make it|change|what about|how about|show only|within|sort)\b")
+MAYBE_FOLLOW_UP = re.compile(r"^\s*(with|in|near|remote|paid|no)\b")
 # Words that look like a small town's name but are not one, such as "manager" and Maner.
 JOB_WORDS = {
     "manager", "management", "developer", "designer", "engineer", "engineering", "executive", "associate", "analyst",
@@ -99,7 +108,6 @@ class Parsed:
     filters: Filters
     corrections: dict = field(default_factory=dict)
     unexplained: list = field(default_factory=list)
-    said: set = field(default_factory=set)
 
 
 @cache
@@ -172,6 +180,7 @@ def parse(text, previous=None):
     lowered = re.sub(r"[“”\"!?]", " ", text.lower()).replace("’", "'")
     lowered = SPOKEN_AMOUNT.sub(_spoken_amount, lowered)
     corrections = {}
+    lowered = JS.sub(lambda match: match.group(1) + (".js" if match.group(1) in {"node", "next"} else ""), lowered)
     reader = _Reader(_correct_spelling(re.sub(r"[ \t\n]+", " ", lowered), corrections))
     found = {}
 
@@ -202,8 +211,9 @@ def parse(text, previous=None):
         found["level"] = "fresher"
     elif reader.take(EXPERIENCED):
         found["level"] = "experienced"
-    if PAY_CONTEXT.search(reader.text) and (match := reader.take(MIN_PAY)):
-        number, unit = next((match.group(i), match.group(i + 1)) for i in (1, 3, 5, 7) if match.group(i))
+    most_pay = reader.take(MOST_PAY)
+    if (PAY_CONTEXT.search(reader.text) or BARE_PAY.search(reader.text)) and (match := reader.take(MIN_PAY)):
+        number, unit = next((match.group(i), match.group(i + 1)) for i in range(1, 13, 2) if match.group(i))
         amount, unit = _amount(number, unit)
         yearly = (unit in {"lakh", "lpa", "l"} or amount >= 100_000) and not PER_MONTH.search(lowered)
         # The filter is monthly, so a yearly figure is divided by twelve.
@@ -228,6 +238,9 @@ def parse(text, previous=None):
         for name, city in city_index().items():
             if city in cities:
                 reader.take(re.compile(rf"(?<![a-z]){re.escape(name)}(?![a-z])"))
+    for name, state in state_index().items():
+        if reader.take(re.compile(rf"(?<![a-z]){re.escape(name)}(?![a-z])")) and not cities:
+            found["state"] = state
     skills = [skill for skill in sorted(SKILLS, key=len, reverse=True)
               if reader.take(re.compile(rf"(?<![a-z0-9+#]){re.escape(skill)}(?![a-z0-9+#])"))]
     if skills:
@@ -246,17 +259,22 @@ def parse(text, previous=None):
         found["words"] = " ".join(left)[:120]
 
     names_role = any(name in found for name in ("topic", "words", "skills", "kind"))
-    if previous and not starts_over and (FOLLOW_UP.search(lowered) or not names_role):
+    # "Remote software internships" is a new search, but "remote ones" and "with python" change this one.
+    is_change = FOLLOW_UP.search(lowered) or (MAYBE_FOLLOW_UP.search(lowered) and not {"topic", "words", "kind"} & found.keys())
+    if previous and not starts_over and (is_change or not names_role):
         merged = previous.model_dump() | found
-        if found.get("workplace") == "remote" and "city" not in found:
+        if "state" in found:
             merged |= {"city": None, "lat": None, "lon": None}
+        if found.get("workplace") == "remote" and "city" not in found:
+            merged |= {"city": None, "state": None, "lat": None, "lon": None}
         if "city" in found:
-            merged |= {"lat": None, "lon": None}
-            if "workplace" not in found and merged["workplace"] == "remote":
-                merged["workplace"] = None
+            merged |= {"state": None, "lat": None, "lon": None}
+        if ("city" in found or "state" in found) and "workplace" not in found and merged["workplace"] == "remote":
+            merged["workplace"] = None
         filters = Filters(**merged)
     else:
         filters = Filters(**found)
-    # There is no filter for "not", so say that it was left out.
-    unexplained = [refused.group(), *left] if refused else left
-    return Parsed(filters, corrections, unexplained, set(found))
+    # Say what was left out: there is no filter for "not" or for the most pay, and a stray number has no meaning here.
+    numbers = re.findall(r"\b\d[\d,]{3,}\b", reader.text)
+    unexplained = [*(part.group().strip() for part in (refused, most_pay) if part), *left, *numbers]
+    return Parsed(filters, corrections, unexplained)

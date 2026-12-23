@@ -6,10 +6,10 @@ export type Filters = {
   topic: string | null;
   words: string;
   skills: string[];
-  company: string;
   paid: boolean;
   min_pay: number | null;
   city: string | null;
+  state: string | null;
   km: number;
   lat: number | null;
   lon: number | null;
@@ -95,10 +95,10 @@ export const NO_FILTERS: Filters = {
   topic: null,
   words: "",
   skills: [],
-  company: "",
   paid: false,
   min_pay: null,
   city: null,
+  state: null,
   km: 50,
   lat: null,
   lon: null,
